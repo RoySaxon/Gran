@@ -74,6 +74,7 @@ body.boss #hearts{display:flex}
 #lapc{font-size:13px;padding:3px 12px;margin-top:6px;color:#ffcf4a}
 @media (orientation:portrait){#foes{order:3;width:100%;justify-content:flex-end}#toboss{order:2;margin-left:auto}#pbtn{order:2}#slow{order:2}}
 #foes{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+#foes{display:none!important}   /* Roy 19 Dec: the goons' pictures and bars are over their heads now */
 .card{display:flex;align-items:center;gap:6px;background:rgba(20,10,40,.7);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:3px 8px 3px 3px}
 .card .face{position:relative;width:44px;height:44px;border-radius:9px;overflow:hidden;flex:none;background:#3a2560}
 .card .face img,.card .face svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -164,6 +165,8 @@ body.boss #toboss{display:none}
 #bpage .bub.shout{font:400 1.45em/1.05 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.04em}
 #bpage .bub .off{visibility:hidden}
 #bpage svg{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;pointer-events:none}
+#bpage .bhint{position:absolute;z-index:6;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));font:700 14px/1 'Comic Neue',system-ui,sans-serif;color:#fff;opacity:0;text-transform:uppercase;letter-spacing:.08em;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none}
+#bpage .bhint.on{animation:ihint 1.1s ease-in-out infinite alternate}
 #bpage .bsafe{position:absolute;top:env(safe-area-inset-top,0px);height:0;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);visibility:hidden}
 #bpage .bend{position:absolute;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none;text-align:center;opacity:0;
   font:400 min(13vw,17vh)/1 'Bangers','Impact',system-ui,sans-serif;color:#ffcf4a;letter-spacing:.04em;-webkit-text-stroke:2px #14090a;text-shadow:4px 5px 0 #c4231e,7px 9px 0 #14090a}
@@ -260,7 +263,7 @@ body.boss #wave,body.boss #foes{display:none!important}
 /* the brass plate, with its label lettered on in code */
 .mb{display:block;border:0;background:url(menu-btn.webp) center/100% 100% no-repeat;aspect-ratio:760/178;width:100%;cursor:pointer;
   font:400 var(--fs,18px)/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.06em;color:#3d1c05;text-shadow:0 1px 0 rgba(255,236,170,.75),0 -1px 0 rgba(70,30,0,.35);
-  padding:0 8% .1em;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55));touch-action:manipulation;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .08s}
+  padding:0 .6em .1em;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55));touch-action:manipulation;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .08s}
 .mb:active,.mb.prs{transform:scale(.94);filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)) brightness(1.08)}
 #mmain .mlogo{position:absolute;display:block;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 #mmain .mcol{position:absolute;display:grid;gap:var(--gap,8px)}
@@ -270,24 +273,29 @@ body.boss #wave,body.boss #foes{display:none!important}
 #menu.heard .mtap{opacity:0;animation:none}
 #mmain .mlap{position:absolute;margin:0;font:400 20px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.08em;color:#ffcf4a;text-shadow:0 2px 3px #000,0 0 8px rgba(0,0,0,.6);pointer-events:none;transition:translate .4s}
 #menu.heard .mlap{translate:0 28px}
-/* sideways: logo top left, the big button under it, the rest two to a row beneath */
+/* Roy 19 Dec, sideways: the picture a little bigger with the gang and Granny in the middle, the title smaller in the top
+   left corner, Settings, Info and Levels in a row to its right, and a bigger Unleash under the Bruiser's feet.
+   --bw is how wide the picture is drawn (its own box is 106% of the screen); its middle (.53) sits mid screen and the
+   Bruiser stands at .41 of it */
 @media (orientation:landscape){
-  #mmain{--w:min(40vw, calc(100vh - 64px))}   /* Unleash, Settings, Info, Levels: Controls, Upgrades and Collectibles moved into Info (16 Dec) */
-  #mmain .mlogo{left:calc(14px + env(safe-area-inset-left));top:max(10px, env(safe-area-inset-top));width:var(--w)}
-  /* one column on the left, in the space left of the gang (16 Dec) */
-  #mmain .mcol{left:calc(14px + env(safe-area-inset-left) + var(--w) * .04);width:calc(var(--w) * .52);top:calc(max(10px, env(safe-area-inset-top)) + var(--w) * .45);--gap:calc(var(--w) * .02)}
-  #mmain .mb.big{--fs:calc(var(--w) * .046)}
-  #mmain .mb.sm{width:90%;margin:0 auto;--fs:calc(var(--w) * .04)}
+  #menu .mbg{--bw:max(119vw, 188.4vh);background-size:var(--bw) auto;background-position:calc(53vw - .53 * var(--bw)) 70%}
+  #mmain{--lw:min(24vw, 40vh);--bh:min(9vh, 40px);--uw:min(34vw, 62vh);--top:max(8px, env(safe-area-inset-top))}
+  #mmain .mlogo{left:calc(14px + env(safe-area-inset-left));top:var(--top);width:var(--lw)}
+  #mmain .mcol{left:calc(14px + env(safe-area-inset-left) + var(--lw) + 12px);top:var(--top);display:flex;gap:8px}
+  #mmain .mb.sm{flex:none;height:var(--bh);width:calc(var(--bh) * 760 / 178);--fs:calc(var(--bh) * .5)}
+  #mmain .mb.big{position:fixed;z-index:2;left:calc(50vw - .12 * max(119vw, 188.4vh));transform:translateX(-50%);bottom:max(14px, env(safe-area-inset-bottom));width:var(--uw);--fs:calc(var(--uw) * .07)}
+  #mmain .mb.big:active{transform:translateX(-50%) scale(.94)}
   #mmain .mtap{right:calc(18px + env(safe-area-inset-right));bottom:max(12px, env(safe-area-inset-bottom))}
   #mmain .mlap{right:calc(18px + env(safe-area-inset-right));bottom:calc(max(12px, env(safe-area-inset-bottom)) + 28px)}
 }
-/* upright: logo across the top, the small buttons down the right, the big one at the bottom by her feet */
+/* Roy 19 Dec, upright: the title across the top with Settings, Info and Levels in a row under it, the picture moved
+   over so Granny is in the middle (she stands at .44 of its width), the big button at the bottom by her feet */
 @media (orientation:portrait){
-  #menu .mbg{background-image:url(title-port.webp);background-position:80% 50%}
-  #mmain{--w:min(92vw, 62vh)}
-  #mmain .mlogo{left:50%;transform:translateX(-50%);top:max(14px, calc(env(safe-area-inset-top) + 6px));width:var(--w)}
-  #mmain .mcol{right:calc(10px + env(safe-area-inset-right));top:calc(max(14px, env(safe-area-inset-top)) + var(--w) * .455);width:calc(var(--w) * .43);--gap:calc(var(--w) * .02)}
-  #mmain .mb.sm{--fs:calc(var(--w) * .046)}
+  #menu .mbg{background-image:url(title-port.webp);background-position:calc(53vw - .44 * max(106vw, 59.66vh)) 50%}
+  #mmain{--w:min(92vw, 62vh);--top:max(14px, calc(env(safe-area-inset-top) + 6px))}
+  #mmain .mlogo{left:50%;transform:translateX(-50%);top:var(--top);width:var(--w)}
+  #mmain .mcol{left:calc(50% - var(--w) / 2);top:calc(var(--top) + var(--w) * .424);width:var(--w);grid-template-columns:repeat(3,minmax(0,1fr));--gap:calc(var(--w) * .02)}
+  #mmain .mb.sm{--fs:calc(var(--w) * .044)}
   #mmain .mb.big{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:max(18px, calc(env(safe-area-inset-bottom) + 10px));width:calc(var(--w) * .86)}
   #mmain .mb.big:active{transform:translateX(-50%) scale(.94)}
   #mmain .mtap{left:0;right:0;text-align:center;bottom:calc(max(18px, calc(env(safe-area-inset-bottom) + 10px)) + var(--w) * .86 * .234 + 10px)}
@@ -369,14 +377,16 @@ body.boss #wave,body.boss #foes{display:none!important}
 @keyframes mpop{0%{transform:scale(.4);filter:grayscale(1) brightness(.6)}60%{transform:scale(1.25);filter:none}100%{transform:scale(1)}}
 @keyframes brays{0%{opacity:0;transform:scale(.3) rotate(0)}25%{opacity:1}100%{opacity:0;transform:scale(1.15) rotate(70deg)}}
 @media (prefers-reduced-motion:reduce){.badge.fresh .medal::before{animation-duration:1.2s}}
-.bico{display:block;background-image:url(badges.webp);background-size:700% 600%;background-repeat:no-repeat}
+.bico{display:block;background-image:url(badges2.webp);background-size:700% 800%;background-repeat:no-repeat}
 /* the medal's own round gradient (.badge .medal) outranks .bico, so the icon sheet is set again here at the same strength */
-.badge .medal.bico{width:54px;height:54px;border:0;border-radius:0;background-color:transparent;background-image:url(badges.webp);background-size:700% 600%;background-repeat:no-repeat;box-shadow:none;color:transparent;font-size:0}
-.badge.got .medal.bico{background-color:transparent;background-image:url(badges.webp);box-shadow:none;filter:drop-shadow(0 0 6px rgba(255,207,74,.45))}
+.badge .medal.bico{width:54px;height:54px;border:0;border-radius:0;background-color:transparent;background-image:url(badges2.webp);background-size:700% 800%;background-repeat:no-repeat;box-shadow:none;color:transparent;font-size:0}
+.badge.got .medal.bico{background-color:transparent;background-image:url(badges2.webp);box-shadow:none;filter:drop-shadow(0 0 6px rgba(255,207,74,.45))}
 .badge.fresh .medal .was{position:absolute;inset:0;animation:bwas .7s ease-out var(--d,0s) both}
 @keyframes bwas{0%{opacity:1}100%{opacity:0}}
 #upt .upi{display:flex;gap:6px;justify-content:center}#upt .upi[hidden]{display:none}
 #upt .upi .bico{width:48px;height:48px;filter:drop-shadow(0 0 8px rgba(255,207,74,.6))}
+.badge .bstory{margin:5px 0 1px;font:italic 600 13.5px/1.4 'Baloo 2',system-ui,sans-serif;color:#fff4d6;animation:mfade .3s ease-out}
+.badge.open{border-color:rgba(255,207,74,.85)}
 .badge.tapt{cursor:pointer;-webkit-tap-highlight-color:transparent}.badge.tapt:active{transform:scale(.98)}
 .badge.eagle{margin:6px 0 10px;border-color:rgba(255,207,74,.45);background:linear-gradient(90deg,rgba(255,207,74,.10),rgba(255,255,255,.03))}
 .badge.eagle .medal{width:60px;height:60px;font-size:0}
@@ -503,7 +513,7 @@ body.boss #wave,body.boss #foes{display:none!important}
 </section>
 <section class="mscr sub" id="m-badges"><button class="mb back" type="button" data-go="back">Back</button><h2>Collectibles</h2><div class="mcard">
 <p class="mnote" id="badge-count"></p>
-<div class="badge eagle" id="badge-eagle"><span class="medal bico" style="background-position:100% 40%"></span><div><b>The Golden Desert Eagle</b><span id="badge-eagle-what">The ultimate weapon of destruction. Earn 15 badges to unlock it.</span><div class="bprog"><i></i><span></span></div></div></div>
+<div class="badge eagle" id="badge-eagle"><span class="medal bico" style="background-position:0% 42.857%"></span><div><b>The Golden Desert Eagle</b><span id="badge-eagle-what">The ultimate weapon of destruction. Earn 15 badges to unlock it.</span><div class="bprog"><i></i><span></span></div></div></div>
 <h3>Badges</h3>
 <div id="badge-wall" class="bwall"></div>
 <p class="mnote">Each badge pays its coins the moment she earns it. Badges are kept on this phone.</p>
@@ -840,16 +850,26 @@ const BADGES = [
   { k: 'wmax_rapier',   name: 'En Garde',            what: 'Max out the rapier.',                             coins: 25, mark: 'R' },
   { k: 'sweep2',   name: 'Skittles',            what: 'Knock down two goons with one sweep kick.',                coins: 25, mark: '2' },
   { k: 'bagels',   name: 'Elevenses',           what: 'Eat 20 bagels.',                                           coins: 25, mark: '20', need: 20 },
-  { k: 'onebar',   name: 'By a Whisker',        what: 'Finish a wave on one bar of health.',                      coins: 25, mark: '1' }];
+  { k: 'onebar',   name: 'By a Whisker',        what: 'Finish a wave on one bar of health.',                      coins: 25, mark: '1' },
+  // Roy 19 Dec: one more, counted over every run
+  { k: 'pooped',   name: 'Lucky Old Bird',      what: 'Get pooped on by the pigeons 15 times.',                   coins: 25, mark: '15', need: 15 }];
 // Roy 16 Dec: twenty badges unlock the ultimate weapon, the golden desert eagle. Until his art and clips come in it shows
 // on the wall as a locked reward
-// the icons, cut from Roy's sheet (16 Dec): badges.webp holds 7 across, the 21 in colour on rows 1 to 3 (the 21st is the
-// padlock for the locked reward) and the light grey outline of each on rows 4 to 6
-const BADGE_ICO_LOCK = 20;
+// the icons, cut from Roy's sheet (16 Dec): badges2.webp holds 7 across, the 22 in colour on rows 1 to 4 (the 22nd is the
+// padlock for the locked reward) and the light grey outline of each on rows 5 to 8 (19 Dec: the pigeon badge is the 21st)
+const BADGE_ICO_LOCK = 21;
+// Roy 19 Dec: tap a badge and it tells a little story about Granny. Four so far, for Roy to check the voice before the rest
+const BADGE_STORY = {
+  sergei: 'The fur hat was her husband’s. Sergei wore it to the funeral, uninvited. Irina has been meaning to have a word with him about that for forty years.',
+  max_hp: 'These boots have marched through three winters, two borders and one very cross goose. She has had them resoled eleven times. The goose never recovered.',
+  bagels: 'Irina takes her tea at eleven sharp, war or no war. In 1983 a whole patrol learned the hard way that nobody gets between her and a toasted bagel.',
+  pooped: 'Her mother swore a pigeon on the head brings luck. Fifteen pigeons later, Irina is still waiting on the luck, and the headscarf has been through the wash more times than she has.'
+};
+let badgeOpen = null;   // the badge whose story is showing
 // TEST ONLY (Roy 16 Dec): tap a badge on Collectibles to unlock it, tap again to lock it. Set to false, or take out,
 // before the final release
 const BADGE_TAP_TEST = true;
-function badgeIco(i, lit){ const c = i % 7, r = Math.floor(i / 7) + (lit ? 0 : 3); return 'background-position:' + (c * 100 / 6).toFixed(3) + '% ' + (r * 20) + '%'; }
+function badgeIco(i, lit){ const c = i % 7, r = Math.floor(i / 7) + (lit ? 0 : 4); return 'background-position:' + (c * 100 / 6).toFixed(3) + '% ' + (r * 100 / 7).toFixed(3) + '%'; }
 const EAGLE_AT = 15;   // Roy 16 Dec: fifteen of the twenty. Say nothing of what it is before it's unlocked
 const BADGE = (() => {
   // got: when each was earned; n: counts towards counted badges; clean: no hit on her since wave 1 of this run;
@@ -964,7 +984,7 @@ const MUSIC = (() => {
     panel: { f: 'music/panel2.mp3', end: 115.77, xf: 1.5 },
     story: { f: 'music/story.mp3', end: 154.8, xf: 1.5 },   // Roy's intro track (Dec 15): under the story pictures after Unleash; the menu keeps panel
     waves: { f: 'music/waves2.mp3', end: 158.48, xf: 2 },
-    bintro: { f: 'music/bintro2.mp3' },
+    bintro: { f: 'music/bintro3.mp3' },   // Roy 19 Dec: the slow, quiet first 5.8 s cut off, so it opens on the big hit
     fight: { f: 'music/fight.mp3', end: 163.3, xf: 1 },
     win: { f: 'music/win.mp3' }
   };
@@ -1231,11 +1251,11 @@ const INTRO = (() => {
   const AR = 1112 / 626;
   const cap = document.createElement('div'); cap.className = 'icap';
   const on = document.createElement('span'), off = document.createElement('span'); off.className = 'off'; cap.append(on, off);
-  const hint = document.createElement('div'); hint.className = 'ihint'; hint.textContent = 'Tap ›';
+  const hint = document.createElement('div'); hint.className = 'ihint'; hint.textContent = 'Tap to teach them a lesson';   // Roy 19 Dec: nothing moves on by itself
   box.append(cap, hint); cap.style.opacity = 0;
   const live = new Set();
   let introStop = null;
-  let cur = null, next = null, k = -1, done = false, shownAt = 0, typed = 0, typeTo = 0, advTo = 0, tc = 0, ending = false;
+  let cur = null, next = null, k = -1, done = false, shownAt = 0, typed = 0, typeTo = 0, advTo = 0, tc = 0, ending = false, slamAt = 0, titleTap = false;
   const now = () => performance.now();
 
   // every picture and clip of the intro is fetched first, one after another, so each panel is in hand before it is due
@@ -1321,7 +1341,7 @@ const INTRO = (() => {
       // sideways the caption is a small strip along the bottom edge of the picture, so the picture stays in view
       Object.assign(cap.style, { left: (bx + 10) + 'px', right: 'auto', top: 'auto', bottom: (vh - by - bh + 8) + 'px', maxWidth: (bw - 90) + 'px',
         fontSize: Math.max(11, Math.min(15, bw / 60)) + 'px', padding: '.35em .6em .4em' });
-      Object.assign(hint.style, { right: (vw - bx - bw + 14) + 'px', left: 'auto', top: (by + bh - 30) + 'px' });
+      Object.assign(hint.style, { right: (vw - bx - bw + 14) + 'px', left: 'auto', top: (by + 14) + 'px', textAlign: 'right' });
     }
     Object.assign(o.el.style, { left: bx + 'px', top: by + 'px', width: bw + 'px', height: bh + 'px' });
     o.layer.style.width = bw + 'px'; o.layer.style.height = bh + 'px';
@@ -1344,7 +1364,7 @@ const INTRO = (() => {
   const TYPEMS = t => [...t].reduce((s, c) => s + (c === '.' ? 160 : c === ',' ? 120 : 34), 0);
   function typeOn(){
     const t = P[k].t;
-    if (typed >= t.length){ tc = now(); hint.classList.add('on'); advTo = setTimeout(advance, HOLD(t)); return; }
+    if (typed >= t.length){ tc = now(); hint.classList.add('on'); return; }   // Roy 19 Dec: it waits for a tap
     typed++;
     on.textContent = t.slice(0, typed); off.textContent = t.slice(typed);
     const c = t[typed - 1];
@@ -1397,7 +1417,7 @@ const INTRO = (() => {
   function slam(){
     if (ending || done) return;
     clearTimeout(typeTo); clearTimeout(advTo);
-    ending = true; hint.classList.remove('on'); sfx('s_slam', { vol: 0.7 });
+    ending = true; hint.classList.remove('on'); sfx('s_slam', { vol: 0.7 }); slamAt = now();
     if (introStop){ introStop(0.6); introStop = null; }
     MUSIC.duck(false);
     // the intro is over bar the title: its clips stop and the panels behind are let go, so the game can unpack its pictures now
@@ -1415,7 +1435,12 @@ const INTRO = (() => {
       if (done || !SETTINGS.get('shake')) return;
       box.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-9px,6px)' }, { transform: 'translate(8px,-7px)' }, { transform: 'translate(-6px,-3px)' }, { transform: 'translate(4px,5px)' }, { transform: 'translate(0,0)' }], { duration: 320 });
     }, 310);
-    advTo = setTimeout(() => finish(false), 2300);
+    // Roy 19 Dec: the title stays until it is tapped
+    advTo = setTimeout(() => {
+      if (done) return;
+      Object.assign(hint.style, { left: '0', right: '0', top: 'auto', bottom: 'calc(5% + env(safe-area-inset-bottom, 0px))', textAlign: 'center', fontSize: '17px', zIndex: 4 });
+      hint.classList.add('on'); titleTap = true;
+    }, 900);
   }
   // everything the intro holds is let go here, and only then may the game unpack its sheets
   function finish(fast){
@@ -1448,6 +1473,7 @@ const INTRO = (() => {
   document.getElementById('iskip').addEventListener('click', e => { e.stopPropagation(); if (!ending) slam(); else finish(true); });
   document.getElementById('iskip').addEventListener('pointerup', e => e.stopPropagation());
   box.addEventListener('pointerup', e => {
+    if (ending && titleTap && !done && e.target.id !== 'iskip'){ hint.classList.remove('on'); finish(false); return; }
     if (done || ending || waiting || !cur || e.target.id === 'iskip' || now() - shownAt < 450) return;
     if (!tc){ clearTimeout(typeTo); typed = P[k].t.length - 1; cap.style.opacity = 1; typeOn(); }
     else advance();
@@ -1882,7 +1908,7 @@ function ambient(dt){
     d.vy += 1100 * dt; d.y += d.vy * dt;
     let done = false;
     for (const t of standingTargets()){
-      if (y0 < t.top && d.y >= t.top && Math.abs(d.x - t.who.x) < t.half){ t.who.splat = { t: 0, dx: d.x - t.who.x }; done = true; break; }
+      if (y0 < t.top && d.y >= t.top && Math.abs(d.x - t.who.x) < t.half){ t.who.splat = { t: 0, dx: d.x - t.who.x }; if (t.who === granny) BADGE.add('pooped'); done = true; break; }
     }
     if (!done && d.y >= d.land){ splats.push({ x: d.x, y: d.land, t: 0 }); done = true; }
     if (done){
@@ -2428,6 +2454,7 @@ function drawCallout(dt){
 }
 
 let last = 0;
+const streetHidden = () => { const m = document.getElementById('menu'); return !!(document.getElementById('bpage') || document.getElementById('intro') || (m && !m.hidden)); };
 let paused = false, gameOn = false;   // gameOn: the street has come up, after the intro
 function tick(now){
   const dt0 = Math.min(0.05, (now - (last || now)) / 1000); last = now;
@@ -2448,7 +2475,7 @@ function tick(now){
   if (zim){ const el = zimEl(); shake = Math.max(shake, el < CHARGE ? 0.06 : el < ZIM_END ? 0.12 : 0); }   // the street trembles while she's powered up
   hud(); bossHud();
   portraits();
-  ambient(dt);
+  if (!streetHidden()) ambient(dt);   // Roy 19 Dec: no pigeon sounds under the story pages or the menu
   lootStep(dt);
 
   const viewW = vw / s, maxCam = Math.max(0, BG_W - viewW);
@@ -2495,7 +2522,8 @@ function startMove(kind){
 function grannyStep(g, dirIn, L, dt){
   g.safe -= dt; g.zimSafe = Math.max(0, (g.zimSafe || 0) - dt / PACE);   // real seconds, not the game's quickened ones
   sinceHurt += dt; g.jig = Math.max(0, g.jig - dt); if (g.xf && (g.xf.t -= dt) <= 0) g.xf = null;
-  if (combo && (comboT += dt / PACE) > COMBO.gap) comboBreak();   // real seconds: the old count ran on the game's quickened clock, so 2.5 was under 2
+  // Roy 19 Dec: the combo's clock stands still through a zimmer strike, from the charge until she can fight again
+  if (combo && !zim && g.mode !== 'power' && (comboT += dt / PACE) > COMBO.gap) comboBreak();   // real seconds: the old count ran on the game's quickened clock, so 2.5 was under 2
   if (g.mode === 'power'){ g.it += dt; return; }   // charging or loosing the zimmer, she stands her ground
   if (g.knock > 0){ const t = Math.min(dt, g.knock); g.knock -= dt; g.x = Math.max(L.min, Math.min(L.max, g.x + g.knockV * t)); }
   if (g.shove > 0){ const t = Math.min(dt, g.shove); g.shove -= dt; g.x = Math.max(L.min, Math.min(L.max, g.x + g.dir * SHOVE_D / SHOVE_T * t)); }
@@ -2728,7 +2756,14 @@ function canToss(o){
   return true;   // Roy 16 Dec: back to his old pace, so no waiting on other cans or on her last hit
 }
 function canMan(g, o, dt){
-  const d = g.x - o.x, gap = Math.abs(d), face = d >= 0 ? 1 : -1, viewW = vw / s;
+  const d = g.x - o.x, gap = Math.abs(d), viewW = vw / s;
+  // Roy 19 Dec, still flickering: with her right on top of him (walking through him, or jumping over) the side she's on
+  // changed every frame, and he flipped round every frame with it. Now he turns only once she's clearly past him, and
+  // never twice within a third of a second
+  o.turnT = Math.max(0, (o.turnT || 0) - dt);
+  let face = d >= 0 ? 1 : -1;
+  if (face !== o.face && (gap < 70 || o.turnT > 0)) face = o.face;
+  if (face !== o.face) o.turnT = 0.35;
   const lo = Math.max(140, camX + 60), hi = Math.min(BG_W - 140, camX + viewW - 60);
   const cornered = face > 0 ? o.x <= lo + 10 : o.x >= hi - 10;   // his back to the edge of the screen
   if (o.pause > 0){ o.pause -= dt; o.gt += dt; return; }
@@ -3234,6 +3269,69 @@ function star(x, y, r, a){
   cx.closePath(); cx.fillStyle = '#ffd84a'; cx.strokeStyle = '#5a2a00'; cx.lineWidth = Math.max(1.5, r * 0.18); cx.fill(); cx.stroke(); cx.restore();
 }
 
+// ---- Roy 19 Dec: each fighter's health over their head, following them about. The goons get their picture and bar
+// there instead of in the row at the top; Granny and Sergei keep theirs in the corner and the top too
+const OH_PIC = {};
+function ohPic(src){ if (!src) return null; let i = OH_PIC[src]; if (!i){ i = OH_PIC[src] = new Image(); i.src = src; } return i.complete && i.naturalWidth ? i : null; }
+function ohRound(x, y, w, h, r){ cx.beginPath(); if (cx.roundRect) cx.roundRect(x, y, w, h, r); else cx.rect(x, y, w, h); }
+function ohBar(x, y, w, h, frac, c0, c1, flash, glow){
+  cx.save();
+  if (glow){ cx.shadowColor = 'rgba(255,40,20,.9)'; cx.shadowBlur = 8; }
+  ohRound(x - 1, y - 1, w + 2, h + 2, (h + 2) / 2); cx.fillStyle = 'rgba(10,4,20,.72)'; cx.fill();
+  cx.shadowBlur = 0;
+  if (frac > 0){ const g = cx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, c0); g.addColorStop(1, c1);
+    cx.save(); ohRound(x, y, w, h, h / 2); cx.clip(); cx.fillStyle = g; cx.fillRect(x, y, w * Math.min(1, frac), h); cx.restore(); }
+  ohRound(x - 1, y - 1, w + 2, h + 2, (h + 2) / 2); cx.lineWidth = 1.2; cx.strokeStyle = flash > 0 ? '#fff' : 'rgba(255,255,255,.55)'; cx.stroke();
+  cx.restore();
+}
+// eased towards where it should be, so a cut between two clips never makes it jump
+function ohEase(o, key, to, dt){ if (!Number.isFinite(o[key])) o[key] = to; else o[key] += (to - o[key]) * Math.min(1, dt * 14); return o[key]; }
+function drawOverheads(dt){
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const u = Math.max(0.8, Math.min(1.25, s * 1.75)), viewW = vw / s;
+  // the goons: picture and bar side by side, over the head; lower when he's knocked down
+  for (const o of goons){
+    if (o.mode === 'gone' || o.mode === 'dead' || !o.t || o.x < camX - 80 || o.x > camX + viewW + 80) continue;
+    const left = Math.max(0, 1 - o.hp / o.t.die); if (left <= 0) continue;
+    let top = FEET.goon - o.t.top;
+    goon = o; const F = o.t.F(goonFrame()); if (F) top = Math.max(top, FEET.goon + (o.dy || 0) + F[6] * o.t.K + 10);
+    const y = ohEase(o, 'ohY', top, dt), X = sx(o.x), Y = sy(y) - 8 * u;
+    if (o.ohHp !== o.hp){ if (o.ohHp !== undefined && o.hp > o.ohHp) o.ohFl = 0.3; o.ohHp = o.hp; }
+    o.ohFl = Math.max(0, (o.ohFl || 0) - dt);
+    const d = 24 * u, bw = 44 * u, bh = 6 * u, gap = 4 * u, w = d + gap + bw, x0 = X - w / 2, cy = Y - d / 2;
+    // the picture, in a ring
+    cx.save(); cx.beginPath(); cx.arc(x0 + d / 2, cy, d / 2, 0, Math.PI * 2);
+    cx.fillStyle = o.kind === 'her' ? '#6b3f98' : o.kind === 'him' ? '#45536c' : '#3a2560'; cx.fill();
+    const im = ohPic(o.pic);
+    if (im){ cx.save(); cx.clip(); cx.drawImage(im, x0, cy - d / 2, d, d); cx.restore(); }
+    cx.lineWidth = 1.6 * u; cx.strokeStyle = o.ohFl > 0 ? '#fff' : 'rgba(255,255,255,.8)'; cx.stroke(); cx.restore();
+    ohBar(x0 + d + gap, cy - bh / 2, bw, bh, left, '#ff9a4a', '#e0362a', o.ohFl, false);
+  }
+  // Granny: her bars, in their segments, as in the corner
+  const g = granny;
+  if (g && g.mode !== 'gone'){
+    const X = sx(g.x), y = ohEase(g, 'ohY', FEET.granny - 280, dt), Y = sy(y) - 12 * u;
+    const n = Math.max(1, G_HP), gp = 1.5 * u, w = Math.min(90, Math.max(56, n * 6)) * u, sw = (w - gp * (n - 1)) / n, h = 7 * u, x0 = X - w / 2, low = gHP <= 3;
+    if (g.ohHp !== gHP){ if (g.ohHp !== undefined && gHP < g.ohHp) g.ohFl = 0.3; g.ohHp = gHP; }
+    g.ohFl = Math.max(0, (g.ohFl || 0) - dt);
+    cx.save(); ohRound(x0 - 2, Y - 2, w + 4, h + 4, 3 * u); cx.fillStyle = 'rgba(10,4,20,.72)'; cx.fill();
+    cx.lineWidth = 1.2; cx.strokeStyle = g.ohFl > 0 ? '#fff' : 'rgba(255,255,255,.55)'; cx.stroke();
+    const gr = cx.createLinearGradient(0, Y, 0, Y + h);
+    if (low){ gr.addColorStop(0, '#ffd166'); gr.addColorStop(1, '#e08a1c'); } else { gr.addColorStop(0, '#9fe870'); gr.addColorStop(1, '#3f9a2a'); }
+    cx.fillStyle = gr;
+    for (let i = 0; i < n; i++){ const part = Math.max(0, Math.min(1, gHP - i)); if (part > 0) cx.fillRect(x0 + i * (sw + gp), Y, sw * part, h); }
+    cx.restore();
+  }
+  // Sergei: one long bar, glowing red when he's in a rage
+  const b = boss;
+  if (b && !b.dead && b.x > camX - 150 && b.x < camX + viewW + 150){
+    const left = Math.max(0, 1 - b.hp / BOSS.hp);
+    if (b.ohHp !== b.hp){ if (b.ohHp !== undefined && b.hp > b.ohHp) b.ohFl = 0.3; b.ohHp = b.hp; }
+    b.ohFl = Math.max(0, (b.ohFl || 0) - dt);
+    const X = sx(b.x), Y = sy(FEET_BOSS - 445) - 10 * u, w = 96 * u, h = 9 * u;
+    ohBar(X - w / 2, Y, w, h, left, '#ff7a4a', '#b0141a', b.ohFl, !!b.raged);
+  }
+}
 function draw(dt0, live, dt){
   const viewW = vw / s;
   if (shake > 0) shake -= dt0;
@@ -3264,6 +3362,7 @@ function draw(dt0, live, dt){
   cx.setTransform(dpr,0,0,dpr,0,0);
   drawShocks(); drawCans(); drawBolts(dt0); drawTeeth();
   drawDroppings();
+  drawOverheads(dt0);
 
   cx.setTransform(dpr,0,0,dpr,0,0);
   if (spark){
@@ -3759,16 +3858,20 @@ function renderBadges(stay){
   el.innerHTML = BADGES.map(b => { const on = BADGE.has(b.k), n = b.need ? Math.min(BADGE.count(b.k), b.need) : 0, fi = fresh.indexOf(b.k);
     const when = on ? new Date(BADGE.when(b.k)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
     const i = BADGES.indexOf(b);
-    return '<div data-bk="' + b.k + '" class="badge' + (on ? ' got' : '') + (BADGE_TAP_TEST ? ' tapt' : '') + (fi >= 0 ? ' fresh" style="--d:' + (0.25 + fi * 0.35).toFixed(2) + 's' : '') + '"><span class="medal bico" style="' + badgeIco(i, on) + '">'
+    const st = badgeOpen === b.k ? '<p class="bstory">' + (on ? (BADGE_STORY[b.k] || 'Her story for this one is still being written.') : 'Earn this badge to hear Granny’s story.') + '</p>' : '';
+    return '<div data-bk="' + b.k + '" class="badge tapt' + (on ? ' got' : '') + (badgeOpen === b.k ? ' open' : '') + (fi >= 0 ? ' fresh" style="--d:' + (0.25 + fi * 0.35).toFixed(2) + 's' : '') + '"><span class="medal bico" style="' + badgeIco(i, on) + '">'
       + (fi >= 0 ? '<i class="bico was" style="' + badgeIco(i, false) + '"></i>' : '') + '</span><div><b>' + b.name + '</b><span>' + b.what + '</span>'
-      + '<em>' + (on ? 'Earned ' + when + ' \u00b7 ' + b.coins + ' coins' : (b.need ? n + ' of ' + b.need + ' \u00b7 ' : '') + b.coins + ' coins') + '</em></div></div>'; }).join('');
+      + '<em>' + (on ? 'Earned ' + when + ' \u00b7 ' + b.coins + ' coins' : (b.need ? n + ' of ' + b.need + ' \u00b7 ' : '') + b.coins + ' coins') + '</em>' + st + '</div></div>'; }).join('');
   BADGE.markSeen(fresh);
   const first = !stay && el.querySelector && el.querySelector('.badge.fresh'); if (first && first.scrollIntoView) setTimeout(() => { try { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_){} }, 150);
 }
-// TEST ONLY: the tap that locks and unlocks a badge (see BADGE_TAP_TEST)
-if (BADGE_TAP_TEST){ const bw = document.getElementById('badge-wall');
+// a tap on a badge opens its story under it; a second tap on it closes the story again. TEST ONLY (BADGE_TAP_TEST): the
+// second tap also locks the badge, or unlocks a locked one
+{ const bw = document.getElementById('badge-wall');
   if (bw && bw.addEventListener) bw.addEventListener('click', e => { const t = e.target && e.target.closest ? e.target.closest('.badge[data-bk]') : null; if (!t) return;
-    e.stopPropagation(); const k = t.dataset.bk; if (BADGE.has(k)) BADGE.unearn(k); else BADGE.earnTest(k); sfx('s_tap', { gap: 0 });
+    e.stopPropagation(); const k = t.dataset.bk; sfx('s_tap', { gap: 0 });
+    if (badgeOpen !== k) badgeOpen = k;
+    else { badgeOpen = null; if (BADGE_TAP_TEST){ if (BADGE.has(k)) BADGE.unearn(k); else BADGE.earnTest(k); } }
     const sc = bw.closest ? bw.closest('.mcard') : null, top = sc ? sc.scrollTop : 0; renderBadges(true); if (sc) sc.scrollTop = top; }); }
 function renderShop(){
   BADGE.sweep();
@@ -4003,7 +4106,8 @@ function COMIC(P, closing, opt = {}){
     const skip = document.createElement('button'); skip.id = 'bskip'; skip.type = 'button'; skip.textContent = 'Skip ›';
     // a hidden ruler for the notch, so sideways panels clear it
     const safe = document.createElement('div'); safe.className = 'bsafe';
-    page.append(safe, strip, skip);
+    const hint = document.createElement('div'); hint.className = 'bhint'; hint.textContent = opt.tap || 'Tap ›';
+    page.append(safe, strip, skip, hint);
     strip.style.transition = 'transform ' + (opt.slide || 0.45) + 's cubic-bezier(.3,.7,.2,1)';
     document.body.appendChild(page);
     const panels = P.map(p => {
@@ -4075,7 +4179,7 @@ function COMIC(P, closing, opt = {}){
     }
     function typeOn(){
       const o = panels[k], t = o.p.t;
-      if (typed >= t.length){ tc = now(); advTo = setTimeout(advance, HOLD(t)); return; }
+      if (typed >= t.length){ tc = now(); hint.classList.add('on'); return; }   // Roy 19 Dec: it waits for a tap
       typed++;
       o.on.textContent = t.slice(0, typed); o.off.textContent = t.slice(typed);
       const ch = t[typed - 1];
@@ -4090,7 +4194,7 @@ function COMIC(P, closing, opt = {}){
       ready.then(go, go); setTimeout(go, 1500);
     }
     function reveal(n){
-      k = n; typed = 0; tc = 0; shownAt = now();
+      k = n; typed = 0; tc = 0; shownAt = now(); hint.classList.remove('on');
       const o = panels[n]; o.shown = true;
       slide();
       if (opt.page) o.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 750, easing: 'ease-in-out', fill: 'forwards' });   // each panel fades in and stays
@@ -4120,8 +4224,7 @@ function COMIC(P, closing, opt = {}){
       page.appendChild(endCard);
       strip.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(.45)' }], { duration: 500, fill: 'forwards' });
       endCard.animate([{ transform: 'rotate(-3deg) scale(2.6)', opacity: 0 }, { transform: 'rotate(-3deg) scale(.95)', opacity: 1, offset: .72 }, { transform: 'rotate(-3deg) scale(1)', opacity: 1 }], { duration: 450, easing: 'ease-in', fill: 'forwards' });
-      tc = now(); shownAt = now();
-      advTo = setTimeout(advance, HOLD(closing));
+      tc = now(); shownAt = now(); hint.classList.remove('on'); advTo = setTimeout(() => hint.classList.add('on'), 700);
     }
     function finish(fast){
       if (done) return;
@@ -4156,7 +4259,7 @@ const BRU = COMIC([
     { m: 'bru-3', t: 'Sergei. You have grown.', x: .6, y: .06, w: .34, to: [.6, .33] },
     { m: 'bru-2', t: 'Long time no see, Irina. Ready to meet your late husband?', x: .03, y: .04, w: .54, to: [.54, .42] },
     { m: 'bru-4', t: 'HA HA HA! Want your locket? Come and get it!', shout: 1, x: .33, y: .04, w: .4, to: [.27, .28] }
-  ], null, { hold: t => 1200 + 25 * t.length, delay: [400, 380], slide: 0.35, cut: { music: 'fight', xf: 0 } });
+  ], null, { hold: t => 1200 + 25 * t.length, delay: [400, 380], slide: 0.35, cut: { music: 'fight', xf: 0 }, tap: 'Tap to teach them a lesson' });
 const OUTRO = COMIC([
   { m: 'out-1', t: 'Down goes Sergei.', box: 1, x: .03, y: .05, w: .42 },
   { m: 'out-2', t: 'Bus ticket... kebab... fluff. WHERE is my locket?!', x: .05, y: .04, w: .52, to: [.6, .43] },
