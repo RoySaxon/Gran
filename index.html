@@ -1710,7 +1710,9 @@ const hurtLean = t => 0.2 * Math.sin(Math.min(1, t / 0.12) * Math.PI / 2) * Math
   + 0.035 * Math.sin(t * 5) * Math.min(1, t / 0.6) * Math.max(0, 1 - t / 3);
 function grannyFrame(){
   const g = granny;
-  if (g.mode === 'clip') return clipF(g);   // hit with any weapon she plays her own flinch (hurtW kept for when weapon hit clips come)
+  // Roy 19 Dec: no bag in her hands when she's staggered holding another weapon. Until her weapon hit clips come, she reels
+  // back through her weapon's own walk (no bag in it), leaning back as the blow lands; the flinch's timing stays the same
+  if (g.mode === 'clip'){ const hw = g.kind === 'hurt' && weapKey(WEAP()) !== 'bag' && wWalk(); return hw ? hurtW(g, hw) : clipF(g); }
   // the zimmer strike plays her clip on the strike's own clock, twelve frames a second
   if (g.mode === 'power' && zim) return BZ + Math.min(216, 2 * Math.floor(zimEl() * 12));
   const ww = (g.mode === 'walk' || g.mode === 'idle') && wWalk();
