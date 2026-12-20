@@ -32,7 +32,7 @@ html,body{height:100%;background:#1b0f2e;color:#fff;overflow:hidden;font:600 15p
 #stick.live{background:rgba(20,10,40,.5);border-color:rgba(255,255,255,.8)}
 #pad{position:fixed;left:0;bottom:0;width:44vw;height:64vh;z-index:2;touch-action:none}
 [hidden]{display:none!important}
-html.sa,html.sa body{height:var(--apph,100%)}
+html,body{overscroll-behavior:none}
 html.sa #game,html.sa #load,html.sa #fx,html.sa #end,html.sa #pmenu,html.sa #intro,html.sa #blk,html.sa #bpage,html.sa #brk,html.sa #menu,html.sa .lpop{bottom:auto;height:var(--apph,100%)}
 #knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#fff,#d9c8ff 60%,#9a7ad6);box-shadow:0 3px 8px rgba(0,0,0,.45)}
@@ -324,7 +324,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 }
 /* the sub-screens: a dark card in the middle, Back at the top */
 #menu .sub{padding:max(12px, env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
-#menu .sub.on{display:flex;flex-direction:column;align-items:center}
+#menu .sub.on{display:flex;flex-direction:column;align-items:center;overflow-y:auto}
 #menu .sub .back{position:absolute;left:calc(12px + env(safe-area-inset-left));top:max(10px, env(safe-area-inset-top));width:min(34vw, 150px);--fs:min(5.4vw, 21px);z-index:2}
 #menu .sub h2{margin:2px 0 8px;font:400 min(10vw, 44px)/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.06em;color:#ffcf4a;-webkit-text-stroke:1.5px #14090a;text-shadow:3px 4px 0 #c4231e,5px 7px 0 #14090a;padding-left:min(30vw,0px)}
 #menu .mcard{width:min(620px, 100%);flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:rgba(18,8,32,.78);border:2px solid rgba(255,207,74,.55);
@@ -480,32 +480,41 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 #pbtn.art{background-image:url(ctl-pause.webp)}#pbtn.art svg{display:none}
 #block{background-image:url(ctl-block.webp)}
 #toss{background-image:url(ctl-teeth.webp);position:fixed}
-#toss.art span{position:absolute;right:-4px;bottom:-2px;font:800 13px/1 'Baloo 2',system-ui,sans-serif!important;color:#fff!important;background:rgba(62,22,6,.9);border:2px solid #f2dfae;border-radius:999px;padding:2px 7px}
-/* where they sit: the attack button in the corner, Block left of it, Teeth above it and pause above that (Roy 20 Dec: no kick buttons,
-   the kicks are the stick's flicks; everything bigger when held sideways) */
+#toss.art:not(.empty){filter:drop-shadow(0 4px 5px rgba(0,0,0,.5));opacity:1}
+#toss.art.empty{filter:grayscale(1) brightness(.7) drop-shadow(0 4px 5px rgba(0,0,0,.5));opacity:.6}
+#toss.art span{position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;font:800 13px/1 'Baloo 2',system-ui,sans-serif!important;color:#fff!important;background:rgba(62,22,6,.9);border:2px solid #f2dfae;border-radius:999px;padding:2px 7px}
+/* where they sit (Roy 20 Dec): the attack button in the corner; Block and then Teeth on a curve round its left and upper left; pause
+   at the right edge above them. No kick buttons (the kicks are the stick's flicks). The stick is bigger, and twice its old size sideways;
+   the combo count sits higher, clear of the buttons */
 #atk{width:100px;height:100px;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom))}
 #ring{width:136px;height:136px;right:calc(-4px + env(safe-area-inset-right));bottom:calc(-4px + env(safe-area-inset-bottom))}
-#block{width:66px;height:66px;font-size:14px;right:calc(120px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
-#toss{width:64px;height:64px;font-size:13px;right:calc(24px + env(safe-area-inset-right));bottom:calc(122px + env(safe-area-inset-bottom))}
-#pbtn{width:42px;height:42px;right:calc(35px + env(safe-area-inset-right));bottom:calc(200px + env(safe-area-inset-bottom))}
+#block{width:66px;height:66px;font-size:14px;right:calc(121px + env(safe-area-inset-right));bottom:calc(55px + env(safe-area-inset-bottom))}
+#toss{width:64px;height:64px;font-size:13px;right:calc(71px + env(safe-area-inset-right));bottom:calc(115px + env(safe-area-inset-bottom))}
+#pbtn{width:42px;height:42px;right:calc(14px + env(safe-area-inset-right));bottom:calc(191px + env(safe-area-inset-bottom))}
+#stick{width:176px;height:176px}#knob{width:106px;height:106px;margin:-53px 0 0 -53px}
+#combo{top:24vh}
 @media (orientation:landscape) and (max-height:520px){
-  #knob{width:68px;height:68px;margin:-34px 0 0 -34px}
+  #knob{width:136px;height:136px;margin:-68px 0 0 -68px}
   #atk{width:108px;height:108px;right:calc(14px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
   #ring{width:146px;height:146px;right:calc(-5px + env(safe-area-inset-right));bottom:calc(-7px + env(safe-area-inset-bottom))}
-  #block{width:80px;height:80px;font-size:16px;right:calc(134px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
-  #toss{width:76px;height:76px;font-size:15px;right:calc(30px + env(safe-area-inset-right));bottom:calc(134px + env(safe-area-inset-bottom))}
+  #block{width:80px;height:80px;font-size:16px;right:calc(130px + env(safe-area-inset-right));bottom:calc(53px + env(safe-area-inset-bottom))}
+  #toss{width:76px;height:76px;font-size:15px;right:calc(74px + env(safe-area-inset-right));bottom:calc(122px + env(safe-area-inset-bottom))}
   #toss span{font-size:13px}
-  #pbtn{width:46px;height:46px;right:calc(45px + env(safe-area-inset-right));bottom:calc(222px + env(safe-area-inset-bottom))}
+  #pbtn{width:46px;height:46px;right:calc(14px + env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom))}
+  #stick{width:224px;height:224px}
+  #combo{top:calc(112px + env(safe-area-inset-top))}#combo b{font-size:44px}
   #qn{font-size:40px}.qf{width:56px;height:56px;border-radius:11px}
   #queue{order:3;width:100%;margin-top:-2px}#toboss,#slow{order:2}   /* the faces get a row of their own under the top bar, right-aligned, so they never squeeze the rest */
 }
 @media (orientation:landscape) and (max-height:300px){
-  #knob{width:60px;height:60px;margin:-30px 0 0 -30px}
+  #knob{width:116px;height:116px;margin:-58px 0 0 -58px}
   #atk{width:88px;height:88px;right:calc(12px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
   #ring{width:120px;height:120px;right:calc(-4px + env(safe-area-inset-right));bottom:calc(-8px + env(safe-area-inset-bottom))}
-  #block{width:64px;height:64px;font-size:13px;right:calc(110px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
-  #toss{width:60px;height:60px;font-size:12px;right:calc(26px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom))}
-  #pbtn{width:38px;height:38px;right:calc(37px + env(safe-area-inset-right));bottom:calc(172px + env(safe-area-inset-bottom))}
+  #block{width:64px;height:64px;font-size:13px;right:calc(107px + env(safe-area-inset-right));bottom:calc(42px + env(safe-area-inset-bottom))}
+  #toss{width:60px;height:60px;font-size:12px;right:calc(61px + env(safe-area-inset-right));bottom:calc(98px + env(safe-area-inset-bottom))}
+  #pbtn{width:38px;height:38px;right:calc(12px + env(safe-area-inset-right));bottom:calc(122px + env(safe-area-inset-bottom))}
+  #stick{width:192px;height:192px}
+  #combo{top:calc(88px + env(safe-area-inset-top))}#combo b{font-size:36px}
   #qn{font-size:32px}.qf{width:44px;height:44px;border-radius:9px}
 }
 </style>
@@ -515,6 +524,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 // Roy 20 Dec (his screenshot): in the Home Screen app, held upright, the page stopped one status bar short of the bottom of
 // the screen, so the menu picture ended early with an empty strip under it. Here the page is given the screen's full height
 (function(){
+  addEventListener('scroll', () => { if (window.scrollY) window.scrollTo(0, 0); });   // the page itself never scrolls
   const sa = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
   if (!sa || !window.screen || !screen.width) return;
   const d = Object.getOwnPropertyDescriptor(Window.prototype, 'innerHeight') || Object.getOwnPropertyDescriptor(window, 'innerHeight');
@@ -524,7 +534,8 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
   try { Object.defineProperty(window, 'innerHeight', { configurable: true, get: H }); } catch (_){}
   const root = document.documentElement, set = () => root.style.setProperty('--apph', H() + 'px');
   root.classList.add('sa'); set();
-  addEventListener('resize', set); addEventListener('orientationchange', () => setTimeout(set, 250));
+  const home = () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); };   // Roy 20 Dec: menus pushed off the top: the page had scrolled
+  addEventListener('resize', () => { set(); home(); }); addEventListener('orientationchange', () => setTimeout(() => { set(); home(); }, 250)); addEventListener('scroll', home);
 })();
 </script>
 <canvas id="game"></canvas>
@@ -1024,14 +1035,14 @@ const BADGE = (() => {
 // ---- sound: every effect is a short mp3 in sfx/, decoded once into Web Audio. A phone lets a page make sound only
 // after a touch, so nothing plays until the first tap; the speaker button turns it all off, and this phone remembers that
 const SFX = (() => {
-  const NAMES = ['bomb_boom', 'bomb_whistle', 'sat_dial', 'sat_squelch', 'bag_hit', 'bag_swing', 'bat_swing', 'bru_punch1', 'bru_punch2', 'bru_punch3', 'can_throw', 'goon_knock', 'goon_land', 'goon_land2', 'goon_oof', 'goon_stars', 'her_gasp', 's_block', 's_break', 's_bump', 's_can_hit', 's_can_land', 's_can_ping', 's_clang', 's_coin', 's_eff1', 's_eff2', 's_eff3', 's_eff4', 's_heal', 's_hurt', 's_kick', 's_kick_swish', 's_lose', 's_munch', 's_ouch1', 's_ouch2', 's_ouch3', 's_ouch4', 's_punch', 's_punch2', 's_rage', 's_roar', 's_slam', 's_slap', 's_splat_big', 's_splat_small', 's_spin', 's_step', 's_tap', 's_teeth', 's_teeth_hit', 's_thud', 's_tooth', 's_wave', 's_whoosh', 's_whoosh_big', 's_win', 's_windup', 'shield_up', 'teeth_chatter', 'zim_strike', 's_warcry'];
+  const NAMES = ['bomb_boom', 'bomb_whistle', 'sat_dial', 'sat_gab', 'sat_squelch', 'bag_hit', 'bag_swing', 'bat_swing', 'bru_punch1', 'bru_punch2', 'bru_punch3', 'can_throw', 'goon_knock', 'goon_land', 'goon_land2', 'goon_oof', 'goon_stars', 'her_gasp', 's_block', 's_break', 's_bump', 's_can_hit', 's_can_land', 's_can_ping', 's_clang', 's_coin', 's_eff1', 's_eff2', 's_eff3', 's_eff4', 's_heal', 's_hurt', 's_kick', 's_kick_swish', 's_lose', 's_munch', 's_ouch1', 's_ouch2', 's_ouch3', 's_ouch4', 's_punch', 's_punch2', 's_rage', 's_roar', 's_slam', 's_slap', 's_splat_big', 's_splat_small', 's_spin', 's_step', 's_tap', 's_teeth', 's_teeth_hit', 's_thud', 's_tooth', 's_wave', 's_whoosh', 's_whoosh_big', 's_win', 's_windup', 'shield_up', 'teeth_chatter', 'zim_strike', 's_warcry'];
   // how loud each one plays, against the rest (1 is as made)
   const VOL = { s_spin: 0.85, s_splat_big: 0.9, s_splat_small: 0.45, s_lose: 0.45, s_win: 0.6, s_wave: 0.55, s_slam: 0.9, s_roar: 0.8, s_tap: 0.4, s_step: 0.6, s_munch: 0.9, s_heal: 0.5,
     s_coin: 0.55, s_tooth: 0.55, s_break: 0.5, bag_swing: 0.55, s_whoosh: 0.45, s_kick_swish: 0.5, bat_swing: 0.6, can_throw: 0.6,
     s_can_land: 0.4, teeth_chatter: 0.5, goon_stars: 0.45, goon_oof: 0.7, s_windup: 0.8, shield_up: 0.6, zim_strike: 0.9, s_rage: 0.6,
     s_eff1: 0.28, s_eff2: 0.28, s_eff3: 0.28, s_eff4: 0.28, her_gasp: 0.8,
     s_ouch1: 0.36, s_ouch2: 0.36, s_ouch3: 0.36, s_ouch4: 0.36, s_warcry: 0.85,
-    bomb_boom: 1, bomb_whistle: 0.5, sat_dial: 0.55, sat_squelch: 0.45 };
+    bomb_boom: 1, bomb_whistle: 0.5, sat_dial: 0.55, sat_gab: 0.9, sat_squelch: 0.45 };
   const AC = window.AudioContext || window.webkitAudioContext;
   let ctx = null, out = null, fx = null, on = true;
   try { on = localStorage.getItem('gvh-sound') !== 'off'; } catch (_){}
@@ -1791,10 +1802,10 @@ let queued = false, hits = 0, freeze = 0, shake = 0, spark = null;
 let camX = 0, slow = false, input = 0, keyL = 0, keyR = 0;
 
 function limits(){
-  const stickTop = vh - 14 - 112;
-  const overlaps = oy + FEET.granny * s > stickTop - 8;
-  const ctrl = (overlaps ? 200 : 70) / s;
-  return { min: Math.min(ctrl, BG_W/2), max: BG_W - (overlaps ? 200 : 70)/s };
+  const st = document.getElementById('stick'), stickTop = st && st.getBoundingClientRect ? (st.getBoundingClientRect().top || vh - 126) : vh - 126;
+  const overlaps = oy + FEET.granny * s > stickTop - 8, edge = overlaps ? Math.max(200, st && st.getBoundingClientRect ? st.getBoundingClientRect().width + 30 : 200) : 70;
+  const ctrl = edge / s;
+  return { min: Math.min(ctrl, BG_W/2), max: BG_W - edge / s };
 }
 
 // --- poses for this frame ---
@@ -2369,7 +2380,7 @@ function bombStart(){
   if (boss && !boss.dead && boss.x > camX - 80 && boss.x < camX + viewW + 80) xs.push(boss.x);
   zim.bt = 0; zim.bx = xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : camX + viewW / 2;   // it lands among them
   // the phone: she dials, the line crackles, she barks her order, the line goes dead
-  sfx('sat_dial', { at: 0.35, gap: 0 }); sfx('s_warcry', { at: 1.15, rate: 0.95, gap: 0 }); sfx('s_eff2', { at: 1.85, rate: 0.9, gap: 0 }); sfx('sat_squelch', { at: 2.5, gap: 0 });
+  sfx('sat_dial', { at: 0.3, gap: 0 }); sfx('sat_gab', { at: 0.95, gap: 0 }); sfx('sat_squelch', { at: 2.6, gap: 0 });   // Roy 20 Dec: her own voice, sped up and squeaky, gabbling down the line
 }
 function bombLand(){
   const viewW = vw / s; let n = 0;
@@ -2478,7 +2489,7 @@ function zimStep(dt){
     if (n !== zim.n){ zim.n = n; callout = { text: String(4 - n), t: 0 }; shake = Math.max(shake, 0.12); sfx('s_tap', { vol: 1.6, rate: 0.7 + 0.15 * n }); }
     if (el >= CHARGE && zim.bomb){
       zim.phase = 'strike'; zim.x0 = g.x; zim.hit = new Set();
-      rage = 0; callout = { text: 'Tsar|Bomb!', t: 0, big: true }; shake = 0.2; sfx('s_warcry');
+      rage = 0; callout = { text: 'Tsar|Bomb!', t: 0, big: true }; shake = 0.2;   // no war cry: that's the zimmer's
       bombStart(); return;
     }
     if (el >= CHARGE){
@@ -2580,7 +2591,8 @@ function hud(){
   if (rage !== hudRage){ hudRage = rage; rageFill.style.width = (rage * 100) + '%'; rageEl.classList.toggle('full', rage >= 1); }
   atkLook();
   crackle(rage >= 1 && !over);
-  if (haul.tooth !== hudTeeth){ hudTeeth = haul.tooth; tossN.textContent = haul.tooth; tossBtn.classList.toggle('empty', haul.tooth <= 0); }
+  if (haul.tooth !== hudTeeth){ hudTeeth = haul.tooth; tossN.textContent = haul.tooth; }
+  if (tossBtn.classList.contains('empty') !== (haul.tooth <= 0)) tossBtn.classList.toggle('empty', haul.tooth <= 0);   // grey only with no teeth to throw
   const charging = zim && zim.phase === 'charge';
   ringEl.hidden = !charging;
   if (charging){ const p = Math.min(1, zimClock(performance.now() / 1000) / CHARGE); ringC.style.strokeDashoffset = 395.8 * (1 - p); }
