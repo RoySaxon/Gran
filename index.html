@@ -541,7 +541,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 </script>
 <canvas id="game"></canvas>
 <div id="top"><div id="left"><div class="card" id="g-card"><div class="face"><img alt="" src="face-granny.webp"></div><div class="who"><span class="nm">Granny</span><div class="bar seg" id="g-bar"></div><div class="bar rage" id="g-rage"><b></b></div><div id="hearts" aria-label="Goes at the Bruiser"><i><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21.3 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg></i><i><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21.3 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg></i><i><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21.3 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg></i></div></div></div><div id="loot"><span class="chip" id="loot-penny"><i style="width:26.3px;background-position:-0.0px 0"></i><span>0</span></span><span class="chip" id="loot-bagel"><i style="width:29.6px;background-position:-27.0px 0"></i><span>0</span></span><span class="chip" id="loot-tooth"><i style="width:23.2px;background-position:-57.4px 0"></i><span>0</span></span></div></div><span id="lapc" class="chip">Playthrough 1</span><div id="queue" aria-label="Goons left"><span id="qn">0<i>/0</i></span><div id="qfaces"></div></div><div id="foes"></div><button id="toboss" class="chip" type="button">Skip to boss ›</button><button id="slow" class="chip" aria-pressed="false">Slow</button></div>
-<div id="bossbar"><span>SERGEI THE BRUISER</span><div class="bar"><b></b></div></div>
+<div id="bossbar"><span id="bossname">SERGEI THE BRUISER</span><div class="bar"><b></b></div></div>
 <div id="brk" hidden><div><h2></h2><div class="ask"><p>Eat a bagel?</p><div class="hp"><div class="bar"><b></b></div></div><div class="row"><button id="brk-eat" type="button"><i></i>+2 <span class="n">0</span> left</button><button id="brk-go" type="button">Carry on</button></div></div></div></div>
 <div id="combo" class="out" aria-hidden="true"><b>0</b>hit combo<i></i></div>
 <div id="end" hidden><div><h2></h2><p></p><div class="erow"><button id="again">Go again</button><button id="tomenu" type="button">Main menu</button></div></div></div>
@@ -653,6 +653,14 @@ const GRANNYVID5 = {"fps":24,"sheets":11,"r":0.82,"frames":{"10001":[0,585,0,169
 const BG_W = 12 * 1070, BG_H = 724;   // the street runs for twelve lamp-to-lamp stretches
 // which level is being played (Roy 20 Dec: level 4, the countryside, is the second for the demo). Picked on the Levels screen
 let LEVEL = 1; try { if (localStorage.getItem('gvh-level') === '4') LEVEL = 4; } catch (_){}
+if (LEVEL === 4){ const n = document.getElementById('bossname'); if (n) n.textContent = 'JIMMY DU\u2019HALFWIT'; }
+const C4 = Object.assign({"road": [[0, 0, 712, 494], [716, 0, 708, 494], [1428, 0, 711, 494]], "props": {"boghut": [0, 0, 1060, 701], "oak": [1064, 0, 500, 470], "deadtree": [1568, 0, 362, 444], "signpost": [1934, 0, 318, 387], "pubsign": [2256, 0, 177, 366], "scarecrow": [0, 705, 312, 356], "well": [316, 705, 247, 308], "tractor": [567, 705, 314, 253], "haybales": [885, 705, 262, 225], "sheepbones": [1151, 705, 160, 129], "cowbones": [1315, 705, 270, 125]}, "propsK": 0.7, "geese": [113, 95, 8], "foes": {"poacher": [0, 0, 388, 440, 198.5], "stag": [392, 0, 367, 440, 183.0], "quad": [763, 0, 440, 440, 217.0], "morris": [1207, 0, 481, 440, 240.5], "eggwife": [0, 444, 422, 440, 183.5], "sheep4": [426, 444, 483, 260, 241.5], "sheep1": [913, 444, 414, 260, 207.0], "sheep2": [1331, 444, 307, 260, 153.5], "sheep3": [0, 888, 417, 260, 208.5], "goose1": [421, 888, 311, 260, 155.5], "goose2": [736, 888, 317, 260, 158.5], "goose3": [1057, 888, 347, 260, 173.5]}}, {
+  sky: { K: 1.5, base: 470, par: 0.15 }, fields: { K: 0.55, base: 500, par: 0.4 }, roadK: 0.75, roadTop: 410, propK: 0.75 / 0.7,
+  order: [0, 1, 0, 2, 0, 2, 1, 0],
+  boss: { ride: [0, 0, 608, 560, 304.0], foot: [612, 0, 537, 560, 221.0], chew: [1153, 0, 466, 300, 233.0], K: 0.74 },
+  line: [['signpost', 320, 600], ['oak', 1250, 600], ['well', 2300, 604], ['cowbones', 3300, 618], ['scarecrow', 4350, 600], ['tractor', 5400, 604],
+    ['boghut', 6500, 604, 0.8], ['deadtree', 7550, 600], ['sheepbones', 8600, 618], ['pubsign', 9650, 600], ['haybales', 10700, 604], ['oak', 11800, 600], ['well', 12500, 604]]
+});
 // Granny is frames from her own video clip too
 const GG = GRANNYVID;
 // her moves, cut from her clip. Every change of move is a straight cut between the two frames that look
@@ -794,6 +802,57 @@ const TYPES = {
 // the can man's numbers: he keeps between near and far from her, backs off at this share of her walking pace,
 // and throws every so many seconds (shortened in later waves like everyone's attacks). The can flies at vx along the street
 const CAN = { near: 380, far: 750, dwell: 0.9, backOff: 0.55, every: [1.6, 2.8], vx: 650, gravity: 1500, spin: 14 };
+
+// ---- Roy's countryside foes (20 Dec), as stills until their clips come: each still bobs as it walks, leans back to raise,
+// lunges to strike, shakes when startled, and topples over (the beasts flip onto their backs, legs in the air), then gets
+// up. Their frame numbers stand for poses: walk 0-23, guard 100-123, raise 200-211, strike 300 on, startle 400-429,
+// fall and get up 500-556 (lying from 508, flat for good at 520)
+const PUP = {
+  poacher: { kind: 'man', K: 0.75, reach: 115 }, stag: { kind: 'man', K: 0.75, reach: 110 }, morris: { kind: 'man', K: 0.75, reach: 150 },
+  quad: { kind: 'quad', K: 0.72, ranged: true, shot: 'stone' }, eggwife: { kind: 'man', K: 0.75, ranged: true, shot: 'egg' },
+  sheep1: { kind: 'beast', K: 0.75, reach: 120 }, sheep2: { kind: 'beast', K: 0.75, reach: 110 }, sheep3: { kind: 'beast', K: 0.75, reach: 120 }, sheep4: { kind: 'beast', K: 0.7, reach: 130 },
+  goose1: { kind: 'bird', K: 0.6, reach: 100 }, goose2: { kind: 'bird', K: 0.6, reach: 100 }, goose3: { kind: 'bird', K: 0.6, reach: 100 }
+};
+function pupPose(f, h, kind, ranged){
+  const TAU = Math.PI * 2, P = { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, pv: 0 };
+  if (f < 100){ const ph = f / 24 * TAU, bob = kind === 'quad' ? 0.006 : kind === 'man' ? 0.025 : 0.05;
+    P.dy = -Math.abs(Math.sin(ph)) * h * bob; P.rot = Math.sin(ph) * (kind === 'quad' ? 0.01 : 0.04); return P; }
+  if (f < 200){ P.sy = 1 + 0.012 * Math.sin((f - 100) / 24 * TAU); return P; }
+  if (f < 300){ const p = (f - 200) / 11; P.dx = -h * 0.03 * p; P.rot = -0.08 * p; return P; }
+  if (f < 400){
+    if (ranged){ const p = (f - 300) / 27; P.rot = p < 0.4 ? -0.12 * p / 0.4 : p < 0.5 ? -0.12 + 0.24 * (p - 0.4) / 0.1 : 0.12 * (1 - (p - 0.5) / 0.5); P.dx = P.rot * h * 0.2; return P; }
+    const p = (f - 300) / 18, q = p < 0.5 ? p / 0.5 : 1 - (p - 0.5) / 0.5;
+    P.dx = h * (kind === 'man' ? 0.12 : 0.2) * q; P.rot = (kind === 'man' ? 0.14 : 0.06) * q; return P; }
+  if (f < 500){ const p = (f - 400) / 29; P.dx = Math.sin(p * 30) * h * 0.015 * (1 - p); P.rot = -0.06 * (1 - p); return P; }
+  const t = f - 500, flat = kind === 'beast' || kind === 'bird' || kind === 'quad';
+  let p = t <= 8 ? t / 8 : t <= 40 ? 1 : Math.max(0, 1 - (t - 40) / 16);
+  if (flat){ P.pv = 0.5; P.sy = 1 - 2 * p; P.dy = -Math.sin(Math.PI * Math.min(1, t / 8)) * h * 0.25 * (t <= 8); }   // over onto its back
+  else { P.rot = -Math.PI / 2 * p; P.dy = -Math.sin(Math.PI * Math.min(1, t / 8)) * h * 0.06 * (t <= 8); }
+  return P;
+}
+function puppet(key){
+  const D = PUP[key], R = C4.foes[key], [sx0, sy0, w, h, fx] = R, K = D.K, ranged = !!D.ranged, beast = D.kind !== 'man' && D.kind !== 'quad';
+  const F0 = ['c4-foes', sx0, sy0, w, h, -fx, -h, [-w * 0.28, w * 0.28], 0, 0];
+  const guard = range(100, 123);
+  return { F: () => F0, IMG: () => 'c4-foes', K, r: 1, height: h, fps: 24, walk: range(0, 23), guard, lieEnd: 520, ranged, shot: D.shot,
+    pose: f => pupPose(f, h, D.kind, ranged),
+    SEQ: { raise: range(200, 211), lower: range2(211, 200), jab: range(300, ranged ? 327 : 318), startle: range(400, 429),
+      fall: range(500, 556), kicked: range(500, 556), sweep: range(500, 556), die: range(500, 520), kickedDie: range(500, 520), sweepDie: range(500, 520) },
+    GUARD_AT: { raise: 100, jab: 100, startle: 100, fall: 100, kicked: 100, sweep: 100 },
+    LIE: { die: 520, kickedDie: 520, sweepDie: 520 },
+    LEAVE_GUARD: { jab: guard, walk: guard }, NEXT: ranged ? { fall: 'raise', kicked: 'raise', sweep: 'raise' } : {}, walkFrom: 0,
+    speed: () => SPEED.goon * (beast ? 1.3 : 1), step: () => beast ? 9 : 13,
+    canRaise: k => k % 12 >= 9, jabLands: f => f >= 309, tip: () => ranged ? w * K * 0.45 : D.reach, tipY: ranged ? h * K * 0.7 : h * K * 0.6,
+    release: 312, jabKeep: true, fallKeep: true,
+    down: ranged ? 1.5 : beast ? 2 : 3, die: ranged ? 3 : beast ? 4 : 6, top: h * K, half: Math.max(36, w * K * 0.22) };
+}
+// the countryside's cast: the farmhands take six hits, the animals four and are quicker, the two who throw take three
+const ROSTER4 = {
+  him: [['Nobby', 'poacher'], ['Ferret Fred', 'poacher'], ['Stag Gaz', 'stag'], ['Cider Craig', 'stag'], ['Jingle Jim', 'morris'], ['Morris Morris', 'morris']],
+  her: [['Rabid Rita', 'sheep1'], ['Mutton', 'sheep2'], ['Lamb Chop', 'sheep3'], ['Baa-rbara', 'sheep4'], ['Honk', 'goose1'], ['Gander', 'goose2'], ['Goosey Lucy', 'goose3']],
+  third: [['Quad Kyle', 'quad'], ['Mud Wayne', 'quad'], ['Eggy Peg', 'eggwife'], ['Mrs Bramble', 'eggwife']]
+};
+if (LEVEL === 4) for (const k in PUP) TYPES['c4' + k] = puppet(k);
 
 const cv = document.getElementById('game'), cx = cv.getContext('2d');
 const imgs = {};
@@ -1761,11 +1820,13 @@ function newWave(i){
     MUSIC.warm('bintro', 'fight');
   }
   const nHer = W.girls[0] + Math.floor(Math.random() * (W.girls[1] - W.girls[0] + 1));
-  const nThird = TYPES.third ? W.thirds : 0;   // the new goon's slot: empty until his clips are in
+  const nThird = LEVEL === 4 ? [1, 2, 4][i] || 4 : TYPES.third ? W.thirds : 0;   // the new goon's slot: empty until his clips are in; in the country they throw from the start
   const kinds = shuffle(Array.from({ length: W.n }, (_, i) => i < nHer ? 'her' : i < nHer + nThird ? 'third' : 'him'));
-  const pool = { him: shuffle(ROSTER.him.slice()), her: shuffle(ROSTER.her.slice()), third: shuffle((ROSTER.third || ROSTER.him).slice()) };
-  const take = k => { if (!pool[k].length) pool[k] = shuffle(ROSTER[k].slice()); return pool[k].pop(); };   // a short list starts over
-  wave = { list: kinds.map(k => { const [name, pic] = take(k); return { k, name, pic }; }), next: 0, down: 0 };
+  const RO = LEVEL === 4 ? ROSTER4 : ROSTER;
+  const pool = { him: shuffle(RO.him.slice()), her: shuffle(RO.her.slice()), third: shuffle((RO.third || RO.him).slice()) };
+  const take = k => { if (!pool[k].length) pool[k] = shuffle(RO[k].slice()); return pool[k].pop(); };   // a short list starts over
+  wave = { list: kinds.map(k => { const e = take(k);
+    return LEVEL === 4 ? { k, name: e[0], pic: 'face-c4-' + e[1] + '.webp', ty: 'c4' + e[1] } : { k, name: e[0], pic: e[1] }; }), next: 0, down: 0 };
 }
 // 'WAVE 1', 'WAVE 2'... slams in mid-screen with a shake
 function callWave(){ BLACK.whenClear(() => { sfx('s_wave'); callout = lap && !waveNo ? { text: 'PLAYTHROUGH ' + (lap + 1), t: 0, life: 1.5, size: 140 } : { text: 'WAVE ' + (waveNo + 1), t: 0, life: 1.5, size: 190 }; shake = Math.max(shake, 0.2); }); }
@@ -1789,7 +1850,7 @@ function enlist(o){   // the next goon of the wave takes this slot
     for (; j < L.length; j++) if (L[j].k !== 'third' && !on.includes(L[j].name)){ [L[i], L[j]] = [L[j], L[i]]; break; }
     if (j >= L.length) return false;
   }
-  const w = wave.list[wave.next++]; o.t = TYPES[w.k]; o.kind = w.k; o.name = w.name; o.pic = w.pic; o.w = w;
+  const w = wave.list[wave.next++]; o.t = TYPES[w.ty] || TYPES[w.k]; o.kind = w.k; o.name = w.name; o.pic = w.pic; o.w = w;
   return true;
 }
 newWave(0); newWave.ready = true; enlist(goons[0]);   // the second comes in a moment later, from the other side, a step nearer the front
@@ -2124,23 +2185,72 @@ function shopReflection(n){
 // ---- level 4, the countryside (Roy 20 Dec): a distant horizon of green hills with sheep, corn fields, crop circles, barns
 // and farm animals, geese flying over, and a dirt road for her to walk, with trees, wells and the odd carcass by it.
 // Drawn here in code, in golden-hour colours, until Roy's layer pictures come in; then it takes the same layers as level 1
-const C4 = { sky: 0.06, far: 0.15, mid: 0.35, hedge: 0.6 };   // how fast each layer slides as she walks: the far ones slowest
+const C4P = { sky: 0.06, far: 0.15, mid: 0.35, hedge: 0.6 };   // how fast each layer slides as she walks: the far ones slowest
 const geese = []; let geeseWait = 2;
 const hash = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };   // a fixed random number for each n
 function hillY(x, base, amp, seed){ return base - amp * (0.55 + 0.25 * Math.sin(x * 0.0021 + seed) + 0.15 * Math.sin(x * 0.0057 + seed * 2.3) + 0.05 * Math.sin(x * 0.013 + seed)); }
+// Roy's countryside pictures (20 Dec): where each piece sits on its sheet, and how big it is drawn. Sky (his far-hills
+// picture cut above its wall) slides at 0.15, the fields at 0.4, mirrored every other copy so no join shows; the road's three
+// stretches take turns under her feet; the roadside things stand one by each lamp-post place; the bog hut once, mid-way
 function drawCountry(){
+  const sk = imgs['c4-sky'], fi = imgs['c4-fields'], ro = imgs['c4-road'], pr = imgs['c4-props'];
+  if (!sk || !fi || !ro || !pr) return drawCountryCode();   // until the pictures are in
+  const viewW = vw / s, lx = (par, x) => (x - camX * par) * s + jigX;
+  cx.fillStyle = '#8aa6d8'; cx.fillRect(0, 0, vw, vh);   // above the picture, in a tall screen: more of its blue
+  // the sky and far hills: one copy, with a mirrored one after it if a wide screen runs past its end
+  { const k = C4.sky.K, w = sk.width * k, h = sk.height * k, top = C4.sky.base - h;
+    for (let i = 0; lx(C4.sky.par, i * w) < vw; i++){
+      const X = lx(C4.sky.par, i * w);
+      if (X + w * s < 0) continue;
+      if (i % 2){ cx.save(); cx.translate(X + w * s, 0); cx.scale(-1, 1); cx.drawImage(sk, 0, sy(top), w * s, h * s); cx.restore(); }
+      else cx.drawImage(sk, X, sy(top), w * s, h * s);
+    } }
+  // the fields, copy after copy, every other one mirrored
+  { const k = C4.fields.K, w = fi.width * k, h = fi.height * k, top = C4.fields.base - h, par = C4.fields.par;
+    const i0 = Math.floor(camX * par / w) - 1;
+    for (let i = i0; lx(par, i * w) < vw; i++){
+      const X = lx(par, i * w); if (X + w * s < 0) continue;
+      if (i & 1){ cx.save(); cx.translate(X + w * s, 0); cx.scale(-1, 1); cx.drawImage(fi, 0, sy(top), w * s + 1, h * s); cx.restore(); }
+      else cx.drawImage(fi, X, sy(top), w * s + 1, h * s);
+    } }
+  // the dirt road with its fence, wall and gate behind it, and the same dirt on down past the bottom of the picture
+  { const k = C4.roadK, R = C4.road, w = R[0][2] * k, h = R[0][3] * k, top = C4.roadTop;
+    cx.fillStyle = '#84690f'; cx.fillRect(0, sy(top + h) - 2, vw, vh);
+    for (let i = Math.floor(camX / w) - 1; i * w < camX + viewW + w; i++){
+      const r = R[C4.order[((i % 8) + 8) % 8]];
+      cx.drawImage(ro, r[0], r[1], r[2], r[3], sx(i * w), sy(top), w * s + 1, h * s);
+    } }
+  // what stands by the road
+  for (const [n, x, base, kk] of C4.line){
+    const r = C4.props[n], k = C4.propK * (kk || 1), w = r[2] * k, h = r[3] * k;
+    if (x + w / 2 < camX - 50 || x - w / 2 > camX + viewW + 50) continue;
+    cx.drawImage(pr, r[0], r[1], r[2], r[3], sx(x - w / 2), sy(base - h), w * s, h * s);
+  }
+  // Trevor, off in the corn once he's thrown Jimmy, chewing
+  const bi = imgs['c4-boss'];
+  if (bi && C4.trevorX && boss){ const r = C4.boss.chew, k = 0.42, w = r[2] * k, h = r[3] * k, X = lx(C4.fields.par, C4.trevorX);
+    cx.drawImage(bi, r[0], r[1], r[2], r[3], X - w * s / 2, sy(425 - h) + Math.sin(performance.now() / 300) * 2 * s, w * s, h * s); }
+  // geese over the hills: Roy's eight wingbeat frames, or the drawn ones until they're in
+  const ge = imgs['c4-geese'];
+  for (const f of geese){ for (let j = 0; j < f.n; j++){
+      const rank = Math.ceil(j / 2), side = j % 2 ? 1 : -1, X = lx(0.3, f.x - f.dir * rank * 46), Y = sy(f.y + (j ? side * rank * 16 : 0) + rank * 5);
+      if (ge){ const [fw, fh, n] = C4.geese, fr = Math.floor(f.t * 11 + j * 3) % n, gw = 58 * s, gh = gw * fh / fw;
+        cx.save(); cx.translate(X, Y); cx.scale(f.dir, 1); cx.drawImage(ge, fr * fw, 0, fw, fh, -gw / 2, -gh / 2, gw, gh); cx.restore(); }
+    } }
+}
+function drawCountryCode(){
   const viewW = vw / s, W = vw, X0 = -40, X1 = viewW + 40;
   const lx = (par, x) => (x - camX * par) * s + jigX;   // a layer's own x to the screen
   // the sky: deep blue overhead to a warm gold low down, and a low sun
   const top = sy(-260), hz = sy(420), g = cx.createLinearGradient(0, top, 0, hz);
   g.addColorStop(0, '#3b4c9a'); g.addColorStop(0.45, '#c9788f'); g.addColorStop(0.75, '#ffad6b'); g.addColorStop(1, '#ffd98a');
   cx.fillStyle = g; cx.fillRect(0, 0, W, vh);
-  const sunX = lx(C4.sky, camX * C4.sky + viewW * 0.72), sunY = sy(250);
+  const sunX = lx(C4P.sky, camX * C4P.sky + viewW * 0.72), sunY = sy(250);
   const sg = cx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 160 * s); sg.addColorStop(0, 'rgba(255,248,210,.95)'); sg.addColorStop(0.25, 'rgba(255,226,150,.6)'); sg.addColorStop(1, 'rgba(255,200,120,0)');
   cx.fillStyle = sg; cx.beginPath(); cx.arc(sunX, sunY, 160 * s, 0, Math.PI * 2); cx.fill();
   cx.fillStyle = '#fff4d0'; cx.beginPath(); cx.arc(sunX, sunY, 34 * s, 0, Math.PI * 2); cx.fill();
   // the far hills, two rows, hazy green, with barns and sheep dotted on them
-  for (const [par, base, amp, seed, col] of [[C4.far, 400, 120, 1.3, '#7fa36a'], [C4.far * 1.6, 430, 90, 4.1, '#5f8c4c']]){
+  for (const [par, base, amp, seed, col] of [[C4P.far, 400, 120, 1.3, '#7fa36a'], [C4P.far * 1.6, 430, 90, 4.1, '#5f8c4c']]){
     const off = camX * par;
     cx.fillStyle = col; cx.beginPath(); cx.moveTo(lx(par, off + X0), sy(520));
     for (let x = X0; x <= X1; x += 24) cx.lineTo(lx(par, off + x), sy(hillY(off + x, base, amp, seed)));
@@ -2164,7 +2274,7 @@ function drawCountry(){
     }
   }
   // the fields: corn in gold stripes, crop circles pressed into some of it, green pasture with cows and sheep, a barn now and then
-  { const par = C4.mid, off = camX * par, y0 = 448, y1 = 520, step = 520, i0 = Math.floor((off + X0) / step), i1 = Math.floor((off + X1) / step);
+  { const par = C4P.mid, off = camX * par, y0 = 448, y1 = 520, step = 520, i0 = Math.floor((off + X0) / step), i1 = Math.floor((off + X1) / step);
     for (let i = i0; i <= i1; i++){
       const r = hash(i * 3.7), x = i * step, corn = r < 0.55, xs = lx(par, x), xe = lx(par, x + step + 1);
       cx.fillStyle = corn ? '#d9b04a' : '#77a84f'; cx.fillRect(xs, sy(y0), xe - xs, sy(y1) - sy(y0));
@@ -2190,7 +2300,7 @@ function drawCountry(){
         cx.fillStyle = '#f2e6c8'; cx.fillRect(bx - 10 * k, by - 26 * k, 20 * k, 26 * k); }
     } }
   // a hedgerow along the back of the road's verge
-  { const par = C4.hedge, off = camX * par;
+  { const par = C4P.hedge, off = camX * par;
     cx.fillStyle = '#3f6b33'; cx.beginPath(); cx.moveTo(lx(par, off + X0), sy(560));
     for (let x = X0; x <= X1; x += 18) cx.lineTo(lx(par, off + x), sy(500 - 14 * (0.5 + 0.5 * Math.sin((off + x) * 0.05)) - 8 * hash(Math.floor((off + x) / 18))));
     cx.lineTo(lx(par, off + X1), sy(560)); cx.closePath(); cx.fill(); }
@@ -3281,11 +3391,12 @@ function throwCan(o){
   sfx('can_throw', { vary: 0.06 });
   const T = o.t, x0 = o.x + o.face * T.tip(), y0 = FEET.goon + o.dy - T.tipY;
   const tx = granny.x, ty = FEET.granny - 170, t = Math.max(0.25, Math.min(1.4, Math.abs(tx - x0) / CAN.vx));
-  cans.push({ o, x: x0, y: y0, vx: (tx - x0) / t, vy: (ty - y0 - 0.5 * CAN.gravity * t * t) / t, a: 0, live: true, bounces: 0, fade: 1 });
+  cans.push({ o, x: x0, y: y0, vx: (tx - x0) / t, vy: (ty - y0 - 0.5 * CAN.gravity * t * t) / t, a: 0, live: true, bounces: 0, fade: 1, shot: T.shot });
 }
 function canFly(dt){
   for (let i = cans.length - 1; i >= 0; i--){
     const c = cans[i];
+    if (c.shot === 'egg' && c.splat){ c.fade -= dt * 0.7; if (c.fade <= 0) cans.splice(i, 1); continue; }   // a broken egg stays a moment, then fades
     c.vy += CAN.gravity * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.a += CAN.spin * dt * Math.sign(c.vx || 1);
     if (c.live && Math.abs(c.x - granny.x) < 42 && c.y > FEET.granny - 290 && c.y < FEET.granny - 20){
       c.live = false;
@@ -3293,7 +3404,9 @@ function canFly(dt){
       if (r === 'blocked'){ c.vx = -c.vx * 0.45; c.vy = -420; spark = { x: c.x, y: c.y, t: 0 }; }
       else if (r === true){ c.vx *= -0.2; c.vy = -120; shake = 0.08; spark = { x: c.x, y: c.y, t: 0 }; }
       // in the air, or still reeling, it flies on past her
+      if (c.shot === 'egg' && r === true){ c.splat = 1; sfx('s_splat_small', { vary: 0.1, gap: 0 }); }   // an egg breaks on her
     }
+    if (c.shot === 'egg' && c.y >= LOOT_Y - 6 && c.vy > 0){ sfx('s_splat_small', { vary: 0.1, gap: 0.1 }); c.splat = 1; c.y = LOOT_Y - 6; c.live = false; continue; }
     if (c.y >= LOOT_Y - 6 && c.vy > 0){ if (c.bounces === 0) sfx('s_can_land', { vary: 0.1, gap: 0.1 }); c.y = LOOT_Y - 6; c.vy = -c.vy * 0.35; c.vx *= 0.5; c.live = false; c.bounces++; }
     if (c.bounces >= 2 || c.x < -200 || c.x > BG_W + 200) c.fade -= dt * 1.5;
     if (c.fade <= 0) cans.splice(i, 1);
@@ -3303,6 +3416,13 @@ function canFly(dt){
 function drawCans(){
   for (const c of cans){
     const px = (c.x - camX) * s + jigX, py = oy + c.y * s, w = 15 * s, h = 26 * s;
+    if (c.shot){   // the country's: an egg (a yellow splat once it breaks) or a stone from the catapult
+      cx.save(); cx.globalAlpha = Math.max(0, c.fade); cx.translate(px, py);
+      if (c.shot === 'egg' && c.splat){ cx.fillStyle = '#fff8e8'; cx.beginPath(); cx.ellipse(0, 0, 22 * s, 7 * s, 0, 0, Math.PI * 2); cx.fill(); cx.fillStyle = '#ffc928'; cx.beginPath(); cx.arc(2 * s, -1 * s, 7 * s, 0, Math.PI * 2); cx.fill(); }
+      else if (c.shot === 'egg'){ cx.rotate(c.a); cx.fillStyle = '#fbf3e2'; cx.strokeStyle = '#8a6a48'; cx.lineWidth = 1.5 * s; cx.beginPath(); cx.ellipse(0, 0, 8 * s, 11 * s, 0, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
+      else { cx.rotate(c.a); cx.fillStyle = '#8b8178'; cx.strokeStyle = '#4a423c'; cx.lineWidth = 1.5 * s; cx.beginPath(); cx.ellipse(0, 0, 8 * s, 6 * s, 0, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
+      cx.restore(); continue;
+    }
     cx.save(); cx.globalAlpha = Math.max(0, c.fade); cx.translate(px, py); cx.rotate(c.a);
     if (!drawCans.g || drawCans.w !== w){ const gr = drawCans.g = cx.createLinearGradient(-w / 2, 0, w / 2, 0); drawCans.w = w;
       gr.addColorStop(0, '#7d848c'); gr.addColorStop(0.35, '#f2f5f8'); gr.addColorStop(0.6, '#c3c9cf'); gr.addColorStop(1, '#5d636a'); }
@@ -3590,8 +3710,33 @@ function grannyJolt(){
   const g = granny;
   g.mode = 'clip'; g.kind = 'jolt'; g.seq = SH_JOLT; g.ct = 0; g.rate = SH_JOLT_RATE; g.hit = 0; g.hitDone = false; g.tv = 0;
 }
+// Roy 20 Dec, level 4: Jimmy on Trevor the boar, thrown off at half health to fight on with his rake (Trevor wanders
+// off into the corn). Stills until their clips come: they bob, rear back before the charge, lunge, wobble and topple
+function drawJimmy(){
+  const b = boss, im = imgs['c4-boss'], B = C4.boss, onFoot = b.hp >= BOSS.hp / 2 || b.dead;
+  if (onFoot && !b.c4off){ b.c4off = true; C4.trevorX = camX * C4.fields.par + vw / s * 0.7; shake = Math.max(shake, 0.25); sfx('s_whoosh_big', { gap: 0 }); }
+  const R = onFoot ? B.foot : B.ride, k = B.K * s * dpr, face = b.face, a = b.anim, t = performance.now() / 1000;
+  const X = ((b.x - camX) * s + jigX) * dpr, groundY = (oy + FEET_BOSS * s) * dpr, h = R[3];
+  shadow(X, groundY, R[2] * 0.3 * k);
+  let dx = 0, dy = 0, rot = 0;
+  if (a === 'walk' || a === 'walkOut') dy = -Math.abs(Math.sin(t * 8)) * h * 0.02;
+  else if (a === 'run') { dy = -Math.abs(Math.sin(t * 16)) * h * 0.04; rot = 0.05; }
+  else if (a === 'chargeIn' || a === 'roar') { rot = -0.12; dx = -h * 0.04; }
+  else if (a === 'slam' || a === 'bump' || a === 'knock') { const q = Math.abs(Math.sin(b.ct * 7)); rot = 0.14 * q; dx = h * 0.1 * q; }
+  else if (a === 'stagger' || a === 'daze' || a === 'bumpZ') { rot = Math.sin(t * 14) * 0.07; dx = -h * 0.03; }
+  else if (a === 'fall') rot = -Math.PI / 2 * Math.min(1, b.ct * 3);
+  else if (a === 'getUp') rot = -Math.PI / 2 * Math.max(0, 1 - b.ct * 1.5);
+  else dy = Math.sin(t * 3) * h * 0.006;
+  const tint = b.flash > 0 ? 'rgba(255,255,255,' + (0.6 * b.flash / BOSS.flash).toFixed(2) + ')' : b.raged ? 'rgba(200,20,10,.32)' : '';
+  const RR = Math.max(R[2], R[3]) * k * 1.15;
+  lit((c, ox, oy2) => {
+    c.setTransform(face * k, 0, 0, k, X - ox, groundY - oy2); c.translate(dx, dy); c.rotate(rot);
+    c.drawImage(im, R[0], R[1], R[2], R[3], -R[4], -R[3], R[2], R[3]);
+  }, groundY - h * k, groundY, [X - RR, groundY - RR, X + RR, groundY + RR * 0.3], 0, tint);
+}
 function drawBoss(){
   const b = boss; if (!b) return;
+  if (LEVEL === 4 && imgs['c4-boss']) return drawJimmy();
   const f = bFrame(), F = BF(f), im = imgs['bru' + F[0]]; if (!im) return;
   const face = b.face, k = s * dpr, r = BV2.r;
   const X = ((b.x - camX) * s + jigX) * dpr, groundY = (oy + FEET_BOSS * s) * dpr;
@@ -3724,6 +3869,7 @@ function goonPaint(c, f, face, x, ox, oy2, dy){
   const F = goon.t.F(f), k = goon.t.K * s * dpr;
   c.setTransform(face * k, 0, 0, k, ((x - camX) * s + jigX) * dpr - ox, (oy + (FEET.goon + dy) * s) * dpr - oy2);
   const im = imgs[goon.t.IMG(f)], r = goon.t.r || VR; if (!im) return;
+  if (goon.t.pose){ const P = goon.t.pose(f), pv = P.pv * F[4]; c.translate(P.dx, P.dy - pv); if (P.rot) c.rotate(P.rot); c.scale(P.sx, P.sy); c.translate(0, pv); }
   c.drawImage(im, F[1], F[2], F[3] * r, F[4] * r, F[5], F[6], F[3], F[4]);
 }
 function drawGoon(){
@@ -3735,7 +3881,8 @@ function drawGoon(){
   const X = ((o.x - camX) * s + jigX) * dpr, groundY = (oy + (FEET.goon + o.dy) * s) * dpr;
   const fa = F[7][0] * face * k, fb = F[7][1] * face * k;
   shadow(X + (fa + fb) / 2, groundY + F[9] * k * 0.8, Math.abs(fb - fa) / 2 + 20 * SZ * s * dpr);
-  lit((c, ox, oy2) => goonPaint(c, f, face, o.x, ox, oy2, o.dy), groundY - o.t.height * k, groundY, frameBox(F, face, k, X, groundY));
+  const bx = o.t.pose ? (R => [X - R, groundY - R, X + R, groundY + R * 0.3])(Math.max(F[3], F[4]) * k * 1.15) : frameBox(F, face, k, X, groundY);
+  lit((c, ox, oy2) => goonPaint(c, f, face, o.x, ox, oy2, o.dy), groundY - o.t.height * k, groundY, bx);
   const xf = o.xf;
   if (xf && xf.t > 0 && o.mode !== 'dead'){
     const G = o.t.F(xf.f), X2 = ((xf.x - camX) * s + jigX) * dpr, gy2 = (oy + (FEET.goon + xf.dy) * s) * dpr;
@@ -3977,7 +4124,7 @@ const isStat = k => STATS.some(s => s.k === k);
 // sheets are in; health, speed and the weapons turn round on the spot in Roy's clips (STAGE_CLIPS): a spin that loops,
 // and a one-off played when it's bought. An item with no clips yet turns as a drawn stand-in
 const STAGE_CLIPS = Object.assign(Object.fromEntries(['hp', 'cucumber', 'turkey', 'rapier'].map(k => [k, { spin: 'shop/' + k + '-spin.mp4', buy: 'shop/' + k + '-buy.mp4' }])),
-  { speed: { spin: 'shop/speed-spin.mp4', buy: 'shop/speed-buy.mp4' }, bag: { spin: 'shop/bag-spin.mp4' }, granny: { spin: 'shop/granny-spin.mp4' }, bomb: { spin: 'shop/bomb-spin.mp4' } });   // Roy 20 Dec: the Tzar Bomba turning
+  { speed: { spin: 'shop/speed-spin.mp4', buy: 'shop/speed-buy.mp4' }, bag: { spin: 'shop/bag-spin.mp4', buy: 'shop/bag-buy.mp4' }, granny: { spin: 'shop/granny-spin.mp4' }, bomb: { spin: 'shop/bomb-spin.mp4' } });   // Roy 20 Dec: the Tzar Bomba turning
 const STAGE = (() => {
   const cv = document.getElementById('ustage'), c = cv && cv.getContext ? cv.getContext('2d') : null;
   const scr = document.getElementById('m-upgrades'), menuEl = document.getElementById('menu');
@@ -4835,7 +4982,7 @@ function bruiser(){
   BLACK.cut(() => {
     freeList(GOON_LIST);
     const ready = loadList(BOSS_LIST);
-    BRU.run(() => ready.then(() => { warmUp(); startBoss(); }, e => {
+    (LEVEL === 4 ? f => f() : BRU.run)(() => ready.then(() => { warmUp(); startBoss(); }, e => {   // Jimmy's comic page comes with Roy's panels
       endEl.querySelector('h2').textContent = 'The Bruiser didn\u2019t load';
       endEl.querySelector('p').textContent = 'His pictures did not load (' + ((e && e.message) || e) + '). Try reopening the page.';
       againBtn.hidden = true; endEl.hidden = false;
@@ -4844,6 +4991,7 @@ function bruiser(){
 }
 // his fight starts: he walks in from the side of her with more street; her health carries over from the waves
 function startBoss(){
+  if (LEVEL === 4) C4.trevorX = 0;   // Trevor back under Jimmy for a new go
   BADGE.bossStart();
   const g = granny;
   let bx = g.x + 650; if (bx > BG_W - 200) bx = g.x - 650;
@@ -4859,7 +5007,7 @@ function startBoss(){
 // beaten: he lies there a moment, then the last page, then the cleared card
 function bossWon(){
   over = true; endStick(); blockHeld = false; queued = false; pend = null; holdT0 = -1; atkDown = false;
-  BLACK.cut(() => OUTRO.run(() => { freeList(BOSS_LIST); boss = null; shocks.length = 0; document.body.classList.remove('boss'); endFight(true); }), { music: 'win' });
+  BLACK.cut(() => (LEVEL === 4 ? f => f() : OUTRO.run)(() => { freeList(BOSS_LIST); boss = null; shocks.length = 0; document.body.classList.remove('boss'); endFight(true); }), { music: 'win' });
 }
 // the end of a wave: a short break, with the chance to eat a bagel or two if she has any and isn't at full health
 const brkEl = document.getElementById('brk');
@@ -5012,7 +5160,7 @@ addEventListener('keyup', e => { if (e.key === 'v') blockHeld = false; });
 const slowBtn = document.getElementById('slow');
 slowBtn.addEventListener('click', () => { slow = !slow; slowBtn.setAttribute('aria-pressed', slow); });
 
-const gameReady = INTRO.go.then(() => Promise.all(['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer'].map(n => load(n, n + '.webp')).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
+const gameReady = INTRO.go.then(() => Promise.all(['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer'].concat(LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss'] : []).map(n => load(n, n + '.webp')).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
     .concat(Array.from({ length: GG2.sheets }, (_, i) => load('grannyB' + i, 'gB3-' + i + '.webp')))
     .concat(Array.from({ length: GG3.sheets }, (_, i) => load('grannyC' + i, 'gC2-' + i + '.webp')))
     .concat(Array.from({ length: GV3.sheets }, (_, i) => load('goonw' + i, 'vB2-' + i + '.webp')))
