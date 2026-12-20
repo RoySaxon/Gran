@@ -445,6 +445,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 .upg .srow{cursor:pointer;padding:9px 10px;-webkit-tap-highlight-color:transparent}
 .upg .srow.sel{background:rgba(255,207,74,.2);border-color:#ffcf4a;box-shadow:inset 0 0 0 2px rgba(255,207,74,.55)}
 .upg .sinfo span.sw{font-size:12px;color:#d9c9f2}
+.qico{flex:none;width:34px;height:34px;filter:drop-shadow(0 0 6px rgba(255,207,74,.5))}
 .qspin{flex:none;width:30px;text-align:center;font:400 30px/1 'Bangers','Impact',system-ui,sans-serif;color:#ffcf4a;-webkit-text-stroke:1px #2a1450;text-shadow:0 0 8px rgba(255,207,74,.6);animation:qspin 2.4s linear infinite;display:inline-block}
 @keyframes qspin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
 @media (prefers-reduced-motion:reduce){.qspin{animation:none}}
@@ -600,7 +601,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 </section>
 <section class="mscr sub" id="m-badges"><button class="mb back" type="button" data-go="back">Back</button><h2>Collectibles</h2><div class="mcard">
 <p class="mnote" id="badge-count"></p>
-<div class="badge bomb" id="badge-bomb"><span class="medal bico" style="background-position:0% 42.857%"></span><div><b>The Tsar Bomb</b><span id="badge-bomb-what">The ultimate weapon of destruction. Earn 15 badges and fully upgrade the zimmer strike to unlock it.</span><div class="bprog"><i></i><span></span></div></div></div>
+<div class="badge bomb" id="badge-bomb"><span class="medal bico" style="background-position:33.333% 42.857%"></span><div><b>The Tsar Bomb</b><span id="badge-bomb-what">The ultimate weapon of destruction. Earn 15 badges and fully upgrade the zimmer strike to unlock it.</span><div class="bprog"><i></i><span></span></div></div></div>
 <h3>Badges</h3>
 <div id="badge-wall" class="bwall"></div>
 <p class="mnote">Each badge pays its coins the moment she earns it. Badges are kept on this phone.</p>
@@ -944,8 +945,8 @@ const BADGES = [
   { k: 'onebar',   name: 'By a Whisker',        what: 'Finish a wave on one bar of health.',                      coins: 25, mark: '1' },
   // Roy 19 Dec: one more, counted over every run
   { k: 'pooped',   name: 'Lucky Old Bird',      what: 'Get pooped on by the pigeons 15 times.',                   coins: 25, mark: '15', need: 15 },
-  // Roy 20 Dec: one for unlocking the Tsar Bomb. Its icon is still to come (ico -1: the medal shows its mark till then)
-  { k: 'tsar',     name: 'Tsar Bomba',          what: 'Unlock the Tsar Bomb.',                                    coins: 150, mark: 'TB', ico: -1 }];
+  // Roy 20 Dec: one for unlocking the Tsar Bomb. Its icon is the 23rd on the sheet (the 22nd is the padlock)
+  { k: 'tsar',     name: 'Tsar Bomba',          what: 'Unlock the Tsar Bomb.',                                    coins: 150, mark: 'TB', ico: 22 }];
 // Roy 20 Dec: 15 badges and a fully upgraded zimmer strike unlock the ultimate weapon, the Tsar Bomb (it replaced the golden
 // desert eagle). It shows on the wall as a locked reward until then
 // the icons, cut from Roy's sheet (16 Dec): badges2.webp holds 7 across, the 22 in colour on rows 1 to 4 (the 22nd is the
@@ -980,6 +981,8 @@ let badgeOpen = null;   // the badge whose story is showing
 // TEST ONLY (Roy 16 Dec): tap a badge on Collectibles to unlock it, tap again to lock it. Set to false, or take out,
 // before the final release
 const BADGE_TAP_TEST = true;
+const BADGE_ICO_BOMB = 23;   // the upright bomb, for the Tsar Bomb's own slot in Collectibles and on Upgrades
+const icoOf = b => b.ico !== undefined ? b.ico : BADGES.indexOf(b);   // where a badge's icon sits on the sheet
 function badgeIco(i, lit){ const c = i % 7, r = Math.floor(i / 7) + (lit ? 0 : 4); return 'background-position:' + (c * 100 / 6).toFixed(3) + '% ' + (r * 100 / 7).toFixed(3) + '%'; }
 const BADGE = (() => {
   // got: when each was earned; n: counts towards counted badges; clean: no hit on her since wave 1 of this run;
@@ -997,7 +1000,7 @@ const BADGE = (() => {
     const b = BADGES.find(x => x.k === k); if (!b || v.got[k]) return false;
     v.got[k] = Date.now(); save();
     setHaul('penny', haul.penny + b.coins);
-    news.push(b.name + ' · +' + b.coins + ' coins'); newsIc.push(BADGES.indexOf(b)); clearTimeout(newsT);
+    news.push(b.name + ' · +' + b.coins + ' coins'); newsIc.push(icoOf(b)); clearTimeout(newsT);
     newsT = setTimeout(() => { if (news.length){ upToast(news.join('  ·  '), news.length > 1 ? 'Badges earned' : 'Badge earned', newsIc); news = []; newsIc = []; } sfx('s_win', { vol: 0.5, gap: 0 }); }, 0);
     return true;
   }
@@ -3784,7 +3787,7 @@ const isStat = k => STATS.some(s => s.k === k);
 // sheets are in; health, speed and the weapons turn round on the spot in Roy's clips (STAGE_CLIPS): a spin that loops,
 // and a one-off played when it's bought. An item with no clips yet turns as a drawn stand-in
 const STAGE_CLIPS = Object.assign(Object.fromEntries(['hp', 'cucumber', 'turkey', 'rapier'].map(k => [k, { spin: 'shop/' + k + '-spin.mp4', buy: 'shop/' + k + '-buy.mp4' }])),
-  { speed: { spin: 'shop/speed-spin.mp4', buy: 'shop/speed-buy.mp4' }, bag: { spin: 'shop/bag-spin.mp4' }, granny: { spin: 'shop/granny-spin.mp4' } });
+  { speed: { spin: 'shop/speed-spin.mp4', buy: 'shop/speed-buy.mp4' }, bag: { spin: 'shop/bag-spin.mp4' }, granny: { spin: 'shop/granny-spin.mp4' }, bomb: { spin: 'shop/bomb-spin.mp4' } });   // Roy 20 Dec: the Tsar Bomb turning
 const STAGE = (() => {
   const cv = document.getElementById('ustage'), c = cv && cv.getContext ? cv.getContext('2d') : null;
   const scr = document.getElementById('m-upgrades'), menuEl = document.getElementById('menu');
@@ -4020,7 +4023,7 @@ const STAGE = (() => {
     c.save(); c.translate(W / 2, cy + bob); c.scale(Math.max(0.04, Math.abs(cs)) * Math.sign(cs || 1) * pop, pop);
     c.drawImage(cs >= 0 ? front : back, -S / 2, -S / 2, S, S); c.restore();
   }
-  // the locked Tsar Bomb: a gold question mark turning on the stand until it is unlocked
+  // a gold question mark turning on the stand (was the locked reward's, before Roy's bomb clip)
   function drawQ(t){
     const S = Math.min(W, H) * 0.5, cy = H * 0.46, cs = Math.cos(t * 2.1), bob = Math.sin(t * 2.4) * S * 0.03;
     shadowAt(W / 2, Math.min(H * 0.92, cy + S * 0.7), S * 0.3 * (0.55 + 0.45 * Math.abs(cs)));
@@ -4103,7 +4106,6 @@ const STAGE = (() => {
       if (doing && hasSheets(k)) drawMove(k, T - once.t + m.from / m.fps, dt);
       else if (!(gs && drawGran(gs, t, k))){ if (hasSheets(k)) drawMove(k, t, dt); else drawWait(t); }
     }
-    else if (k === 'bomb') drawQ(t);
     else drawTurn(k, t);
     drawCele(dt);
   }
@@ -4160,8 +4162,8 @@ function renderBadges(stay){
     const when = on ? new Date(BADGE.when(b.k)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
     const i = BADGES.indexOf(b);
     const st = badgeOpen === b.k ? '<p class="bstory">' + (on ? (BADGE_STORY[b.k] || 'Her story for this one is still being written.') : 'Earn this badge to hear Granny’s story.') + '</p>' : '';
-    return '<div data-bk="' + b.k + '" class="badge tapt' + (on ? ' got' : '') + (badgeOpen === b.k ? ' open' : '') + (fi >= 0 ? ' fresh" style="--d:' + (0.25 + fi * 0.35).toFixed(2) + 's' : '') + '"><span class="medal' + (b.ico === -1 ? '">' + b.mark : ' bico" style="' + badgeIco(i, on) + '">')
-      + (fi >= 0 && b.ico !== -1 ? '<i class="bico was" style="' + badgeIco(i, false) + '"></i>' : '') + '</span><div><b>' + b.name + '</b><span>' + b.what + '</span>'
+    return '<div data-bk="' + b.k + '" class="badge tapt' + (on ? ' got' : '') + (badgeOpen === b.k ? ' open' : '') + (fi >= 0 ? ' fresh" style="--d:' + (0.25 + fi * 0.35).toFixed(2) + 's' : '') + '"><span class="medal' + ' bico" style="' + badgeIco(icoOf(b), on) + '">'
+      + (fi >= 0 ? '<i class="bico was" style="' + badgeIco(icoOf(b), false) + '"></i>' : '') + '</span><div><b>' + b.name + '</b><span>' + b.what + '</span>'
       + '<em>' + (on ? 'Earned ' + when + ' \u00b7 ' + b.coins + ' coins' : (b.need ? n + ' of ' + b.need + ' \u00b7 ' : '') + b.coins + ' coins') + '</em>' + st + '</div></div>'; }).join('');
   BADGE.markSeen(fresh);
   const first = !stay && el.querySelector && el.querySelector('.badge.fresh'); if (first && first.scrollIntoView) setTimeout(() => { try { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_){} }, 150);
@@ -4188,7 +4190,7 @@ function renderShop(){
     const lv = UPG.wl(k), pips = own ? '<span class="pips">' + '<i class="on"></i>'.repeat(lv) + '<i></i>'.repeat(UP_MAX - lv) + '</span>' : '<span class="sw">' + w.short + '</span>';
     return row(k, '<div class="sinfo"><b>' + w.name + '</b>' + pips + '</div>',
       on ? 'In hand' : own ? 'Yours' : w.price + ' coins', on ? 'eq' : !own && haul.penny < w.price ? 'no' : ''); }).join('')
-    + row('bomb', '<span class="qspin" aria-hidden="true">?</span><div class="sinfo"><b>Tsar Bomb</b><span class="sw">' + (bombOn() ? 'Unlocked' : 'Locked') + '</span></div>',
+    + row('bomb', '<span class="bico qico" aria-hidden="true" style="' + badgeIco(BADGE_ICO_BOMB, true) + '"></span><div class="sinfo"><b>Tsar Bomb</b><span class="sw">' + (bombOn() ? 'Unlocked' : 'Locked') + '</span></div>',
       bombOn() ? 'Ready' : badgesGot() >= BOMB_AT ? 'Max the zimmer' : Math.min(badgesGot(), BOMB_AT) + ' / ' + BOMB_AT + ' badges', bombOn() ? 'eq' : 'no');
   renderStage();
   STAGE.start();
@@ -4317,7 +4319,7 @@ function upToast(text, title, ic){
   const next = () => { const m = upQ.shift(); if (!m){ upBusy = false; return; }
     const hd = el.querySelector('b'); if (hd) hd.textContent = m[1];
     // a badge's notice shows its icon (up to three when several come at once)
-    const pi = el.querySelector('.upi'); if (pi){ pi.innerHTML = m[2].filter(i => !BADGES[i] || BADGES[i].ico !== -1).slice(0, 3).map(i => '<i class="bico" style="' + badgeIco(i, true) + '"></i>').join(''); pi.hidden = !m[2].length; }
+    const pi = el.querySelector('.upi'); if (pi){ pi.innerHTML = m[2].slice(0, 3).map(i => '<i class="bico" style="' + badgeIco(i, true) + '"></i>').join(''); pi.hidden = !m[2].length; }
     el.querySelector('span').textContent = m[0]; el.hidden = true; void el.offsetWidth; el.hidden = false;
     setTimeout(() => { el.hidden = true; setTimeout(next, 250); }, 3300); };
   BLACK.whenClear(() => setTimeout(next, 1500));
