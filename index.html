@@ -1941,7 +1941,9 @@ function respawn(){
 
 // ---- the street: sky, river and bridge, and the riverside pavement, each scrolling at its own pace ----
 const BGD = BGDATA, BV = BIRDVID;
-const SLOTS = ['A', 'S0', 'B', 'S1', 'C', 'S2', 'A', 'S3', 'B', 'S4', 'C', 'S5'];   // a bench, a shop, plain railing...; no shop twice
+// Roy 20 Dec: the street now starts at the Blooms of London florist and ends at Scoops (ENDS below), so the small Scoops
+// front is gone from the middle and the last stretch is left plain for the ice cream parlour to stand over
+const SLOTS = ['A', 'S0', 'B', 'S5', 'C', 'S2', 'A', 'S3', 'B', 'S4', 'C', 'C'];   // a bench, a shop, plain railing...; no shop twice
 const SLOT_W = 1070;      // lamp to lamp along the railing
 const BACK = 585;         // where the railings and shop fronts stand on the pavement
 const PAVE_K = 1.6, SHOP_K = 1.66, RIVER_K = 1.2, SKY_K = 0.85;   // street pixels per picture pixel; the shops' doors come to about his height
@@ -1956,6 +1958,18 @@ const bus = { on: false, wait: rnd(2, 6) }, boat = { on: false, wait: rnd(1, 4) 
 const birds = [], drops = [], splats = [];
 let birdWait = rnd(3, 7);
 const shopRect = n => BGD.shops.rects[n];
+// the two buildings at the ends of the street, from Roy's picture (ends.webp): [x, y, w, h on the picture, the y where the shop
+// meets the pavement]. ENDS_K street pixels per picture pixel puts the doors at about her height
+const ENDS = { florist: [0, 0, 642, 620, 565], scoops: [646, 0, 480, 614, 592] }, ENDS_K = 2;
+function drawEnds(){
+  if (!imgs.ends) return;
+  const viewW = vw / s;
+  for (const [k, atEnd] of [['florist', false], ['scoops', true]]){
+    const r = ENDS[k], w = r[2] * ENDS_K, x = atEnd ? BG_W - w : 0;
+    if (x > camX + viewW || x + w < camX) continue;
+    cx.drawImage(imgs.ends, r[0], r[1], r[2], r[3], sx(x), sy(BACK + 3 - r[4] * ENDS_K), w * s, r[3] * ENDS_K * s);
+  }
+}
 const shopLeft = i => i * SLOT_W + SLOT_W / 2 - shopRect(+SLOTS[i].slice(1))[2] * SHOP_K / 2;
 const sx = x => (x - camX) * s + jigX, sy = y => oy + y * s;   // street to screen
 function flipDraw(img, a, b, c, d, X, Y, W, H, flip){
@@ -2000,9 +2014,13 @@ function ambient(dt){
           if (near(R, -1)) hits.push({ x: R, dir: -1 });
         }
         const lamp = i * SLOT_W;
+        if (lamp < ENDS.florist[2] * ENDS_K || lamp > BG_W - ENDS.scoops[2] * ENDS_K) continue;   // that lamp is behind an end building
         if (near(lamp, 1)) hits.push({ x: lamp - 12, dir: 1 });
         if (near(lamp, -1)) hits.push({ x: lamp + 12, dir: -1 });
       }
+      // and the walls of the two end buildings
+      const fR = ENDS.florist[2] * ENDS_K, sL = BG_W - ENDS.scoops[2] * ENDS_K;
+      if (near(fR, -1)) hits.push({ x: fR, dir: -1 }); if (near(sL, 1)) hits.push({ x: sL, dir: 1 });
       if (hits.length) wall = hits[Math.floor(Math.random() * hits.length)];
     }
     const dir = wall ? wall.dir : (Math.random() < 0.5 ? 1 : -1);
@@ -2100,6 +2118,7 @@ function drawStreet(){
   }
   for (let i = i0; i <= i1 + 1; i++)
     cx.drawImage(imgs.pave, (i % 4) * PV.lw, PV.sh, PV.lw, PV.lh, sx(i * SLOT_W - PV.lw / 2 * PAVE_K), sy(BACK + (PV.ly0 - PV.base) * PAVE_K), PV.lw * PAVE_K * s, PV.lh * PAVE_K * s);
+  drawEnds();   // the florist and the ice cream parlour close off each end, in front of the lamps there
   // splats on the pavement fade out after a few seconds
   const sp = BV.frames[BV.splat];
   for (const p of splats){
@@ -4801,7 +4820,7 @@ addEventListener('keyup', e => { if (e.key === 'v') blockHeld = false; });
 const slowBtn = document.getElementById('slow');
 slowBtn.addEventListener('click', () => { slow = !slow; slowBtn.setAttribute('aria-pressed', slow); });
 
-const gameReady = INTRO.go.then(() => Promise.all(['sky', 'river', 'pave', 'shops', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer'].map(n => load(n, n + '.webp')).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
+const gameReady = INTRO.go.then(() => Promise.all(['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer'].map(n => load(n, n + '.webp')).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
     .concat(Array.from({ length: GG2.sheets }, (_, i) => load('grannyB' + i, 'gB3-' + i + '.webp')))
     .concat(Array.from({ length: GG3.sheets }, (_, i) => load('grannyC' + i, 'gC2-' + i + '.webp')))
     .concat(Array.from({ length: GV3.sheets }, (_, i) => load('goonw' + i, 'vB2-' + i + '.webp')))
