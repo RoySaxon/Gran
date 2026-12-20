@@ -50,7 +50,7 @@ html.sa #game,html.sa #load,html.sa #fx,html.sa #end,html.sa #pmenu,html.sa #int
 #block{right:calc(134px + env(safe-area-inset-right));bottom:calc(32px + env(safe-area-inset-bottom));background:radial-gradient(circle at 35% 30%,#d7f5c4,#55a83c 60%,#2a6a1d)}
 #toss{right:calc(30px + env(safe-area-inset-right));bottom:calc(138px + env(safe-area-inset-bottom));background:radial-gradient(circle at 35% 30%,#fff4f4,#f3a7b8 60%,#c4566f);color:#5a1430;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #toss span{font-size:13px;background:rgba(90,20,48,.75);color:#fff;border-radius:999px;padding:1px 7px}
-#toss.empty{filter:grayscale(1) brightness(.75);opacity:.5}
+#toss.empty{}
 #ring{position:fixed;right:calc(0px + env(safe-area-inset-right));bottom:calc(0px + env(safe-area-inset-bottom));width:140px;height:140px;z-index:4;pointer-events:none;transform:rotate(-90deg)}
 #ring circle{fill:none;stroke:#ffcf4a;stroke-width:8;stroke-linecap:round;filter:drop-shadow(0 0 5px #ffe58a)}
 .bar.rage{width:104px;height:8px;margin-top:1px}
@@ -481,7 +481,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 #block{background-image:url(ctl-block.webp)}
 #toss{background-image:url(ctl-teeth.webp);position:fixed}
 #toss.art:not(.empty){filter:drop-shadow(0 4px 5px rgba(0,0,0,.5));opacity:1}
-#toss.art.empty{filter:grayscale(1) brightness(.7) drop-shadow(0 4px 5px rgba(0,0,0,.5));opacity:.6}
+#toss.art.empty{background-image:url(ctl-teeth-empty.webp)}
 #toss.art span,#toss span#toss-n{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);display:block;z-index:2;min-width:22px;text-align:center;font:800 14px/1 'Baloo 2',system-ui,sans-serif!important;color:#fff!important;-webkit-text-fill-color:#fff;background:rgba(62,22,6,.92)!important;border:2px solid #f2dfae;border-radius:999px;padding:2px 7px;visibility:visible;opacity:1}
 #toss{overflow:visible}
 /* where they sit (Roy 20 Dec): the attack button in the corner; Block and then Teeth on a curve round its left and upper left; pause
@@ -2667,6 +2667,7 @@ function sootOf(el){ return el < CHARGE ? 0 : el < CHARGE + 0.2 ? 0.72 * (el - C
 // the meter and the teeth button follow the game
 const rageEl = document.getElementById('g-rage'), rageFill = rageEl.querySelector('b');
 const tossBtn = document.getElementById('toss'), tossN = document.getElementById('toss-n');
+{ const p = new Image(); p.src = 'ctl-teeth.webp'; }   // fetched now, so the colour picture is ready the moment she has a tooth
 const ringEl = document.getElementById('ring'), ringC = ringEl.querySelector('circle');
 let hudRage = -1, hudTeeth = -1;
 let hudBagel = null;
@@ -2740,8 +2741,11 @@ function teethLook(){
   if (tossN.textContent !== String(n)) tossN.textContent = n;
   if (tossWas === has) return; tossWas = has;
   tossBtn.classList.toggle('empty', !has);
-  tossBtn.style.setProperty('filter', has ? 'drop-shadow(0 4px 5px rgba(0,0,0,.5))' : 'grayscale(1) brightness(.7) drop-shadow(0 4px 5px rgba(0,0,0,.5))', 'important');
-  tossBtn.style.setProperty('opacity', has ? '1' : '.6', 'important');
+  // Roy 20 Dec (third time, with a screenshot): Safari kept the grey filter on screen after the teeth came in. So no filter
+  // does the greying any more: the button swaps between two pictures, the full-colour one and a grey one made from it
+  tossBtn.style.setProperty('background-image', 'url(' + (has ? 'ctl-teeth.webp' : 'ctl-teeth-empty.webp') + ')', 'important');
+  tossBtn.style.setProperty('filter', 'drop-shadow(0 4px 5px rgba(0,0,0,.5))', 'important');
+  tossBtn.style.setProperty('opacity', '1', 'important');
 }
 function hud(){
   teethLook();
