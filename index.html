@@ -1744,6 +1744,7 @@ function grannyFrame(){
     return clipF(g);
   }
   // the zimmer strike plays her clip on the strike's own clock, twelve frames a second
+  if (g.mode === 'power' && zim && zim.eagle){ const w0 = wWalk(); return w0 ? (w0.seq.includes(g.hold) ? g.hold : w0.seq[0]) : GG.idle[Math.floor(g.it * GG.fps) % GG.idle.length]; }   // she stands and calls them in
   if (g.mode === 'power' && zim) return BZ + Math.min(216, 2 * Math.floor(zimEl() * 12));
   const ww = (g.mode === 'walk' || g.mode === 'idle') && wWalk();
   if (ww) wHurt();   // her stagger sheet for this weapon comes in while she walks, so it's ready for the first hit
@@ -2229,6 +2230,99 @@ function atkPress(){
   if (rage >= 1 && !zim && !over){ holdT0 = performance.now() / 1000; return; }
   swing();
 }
+// ---- the golden desert eagle (Roy 16 Dec, built 20 Dec): once 15 badges are earned it takes the zimmer strike's place.
+// Same meter and the same hold of the Swing button; after the countdown a flock of golden eagles dive-bombs every foe on
+// the screen and explodes on impact, at twice the damage of a fully upgraded zimmer strike. Until Roy's eagle clips are in,
+// the eagles and their blasts are drawn here in code
+const EAGLE = { flight: 0.85, gap: 0.11, extra: 4, after: 1.4, kZim: 2 };
+const eagleOn = () => badgesGot() >= EAGLE_AT;
+let eagles = [], blasts = [];
+const zimTop = () => 1 + STATS.find(x => x.k === 'zim').per * UP_MAX;   // a fully upgraded zimmer strike's multiplier
+function eagleStrike(){
+  const g = granny, viewW = vw / s;
+  const foes = goons.filter(o => goonStanding(o) && o.x > camX - 40 && o.x < camX + viewW + 40);
+  if (boss && !boss.dead && boss.x > camX - 80 && boss.x < camX + viewW + 80) foes.push(boss);
+  eagles = []; let i = 0;
+  const launch = (tx, ty, who) => {
+    const from = Math.random() < 0.5 ? -1 : 1;
+    eagles.push({ who, tx, ty, x0: camX + viewW * (0.5 + from * (0.35 + Math.random() * 0.25)), y0: -120 - Math.random() * 120,
+      t: -i * EAGLE.gap, T: EAGLE.flight * (0.85 + Math.random() * 0.3), flap: Math.random() * 6, done: false }); i++;
+  };
+  for (const o of foes) launch(o.x, o === boss ? FEET_BOSS - 220 : FEET.goon - 160, o);
+  for (let n = 0; n < EAGLE.extra; n++) launch(camX + viewW * (0.1 + 0.8 * Math.random()), FEET.granny - 10 - Math.random() * 30, null);
+  zim.left = eagles.length;
+}
+function eagleLand(e){
+  e.done = true; zim.left--;
+  blasts.push({ x: e.tx, y: e.ty, t: 0, big: !!e.who });
+  shake = Math.max(shake, e.who ? 0.3 : 0.16); sfx('s_slam', { vol: e.who ? 0.9 : 0.5, vary: 0.1, gap: 0 }); sfx('s_break', { vol: 0.4, vary: 0.15, gap: 0 });
+  const o = e.who;
+  if (!o || zim.hit.has(o)) return;
+  zim.hit.add(o);
+  if (o === boss){ if (!boss.dead && hitBoss(BOSS.zimmer * zimTop() * EAGLE.kZim, { daze: true })) hits++; return; }
+  if (goonStanding(o)){ goon = o; hitGoon(o, 'jump', o.t.die / 2 * zimTop() * EAGLE.kZim); hits++; }
+}
+function eagleStep(dt){
+  for (const e of eagles){
+    if (e.done) continue;
+    e.t += dt; e.flap += dt * 14;
+    if (e.who && e.who !== boss) e.tx = e.who.x;   // they follow the one they're after
+    if (e.who === boss && boss) e.tx = boss.x;
+    if (e.t >= e.T) eagleLand(e);
+  }
+}
+// an eagle: a gold body and two beating wings, pointed the way it flies
+function drawEagle(X, Y, ang, flap, k){
+  cx.save(); cx.translate(X, Y); cx.rotate(ang); cx.scale(k, k);
+  const gr = cx.createLinearGradient(0, -30, 0, 30); gr.addColorStop(0, '#fff3b0'); gr.addColorStop(0.45, '#f2b81e'); gr.addColorStop(1, '#a8650a');
+  cx.fillStyle = gr; cx.strokeStyle = '#4a2a00'; cx.lineWidth = 2.2; cx.lineJoin = 'round';
+  const w = Math.sin(flap) * 0.9;
+  for (const side of [-1, 1]){   // the wings
+    cx.beginPath(); cx.moveTo(-6, 0);
+    cx.quadraticCurveTo(-18, side * (22 + 20 * w), -38, side * (34 + 26 * w));
+    cx.lineTo(-30, side * (22 + 16 * w)); cx.lineTo(-40, side * (20 + 12 * w)); cx.lineTo(-26, side * (12 + 6 * w));
+    cx.quadraticCurveTo(-12, side * 6, 8, 0); cx.closePath(); cx.fill(); cx.stroke();
+  }
+  cx.beginPath(); cx.ellipse(0, 0, 26, 10, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();   // the body
+  cx.beginPath(); cx.moveTo(-24, -6); cx.lineTo(-40, -11); cx.lineTo(-38, 0); cx.lineTo(-40, 11); cx.lineTo(-24, 6); cx.closePath(); cx.fill(); cx.stroke();   // the tail
+  cx.fillStyle = '#fff6d8'; cx.beginPath(); cx.arc(24, -2, 8, 0, Math.PI * 2); cx.fill(); cx.stroke();   // the white head
+  cx.fillStyle = '#ffb21e'; cx.beginPath(); cx.moveTo(30, -4); cx.lineTo(41, 1); cx.lineTo(30, 4); cx.closePath(); cx.fill(); cx.stroke();   // the beak
+  cx.fillStyle = '#14090a'; cx.beginPath(); cx.arc(26, -4, 1.8, 0, Math.PI * 2); cx.fill();
+  cx.restore();
+}
+function drawEagles(dt){
+  if (!(zim && zim.eagle)) eagles = [];   // a strike cut short (the wave over, the menu) takes its eagles with it
+  for (let i = blasts.length - 1; i >= 0; i--){ blasts[i].t += dt; if (blasts[i].t > 0.9) blasts.splice(i, 1); }
+  if (!eagles.length && !blasts.length) return;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (const e of eagles){
+    if (e.done || e.t < 0) continue;
+    const u = Math.min(1, e.t / e.T), uu = u * u;
+    // a swoop: across and down, steepening into the dive
+    const x = e.x0 + (e.tx - e.x0) * (0.4 * u + 0.6 * uu), y = e.y0 + (e.ty - e.y0) * uu;
+    const du = Math.min(1, u + 0.02), x2 = e.x0 + (e.tx - e.x0) * (0.4 * du + 0.6 * du * du), y2 = e.y0 + (e.ty - e.y0) * du * du;
+    const ang = Math.atan2(sy(y2) - sy(y), sx(x2) - sx(x));
+    // a glittering gold trail behind it
+    cx.save(); cx.globalCompositeOperation = 'lighter';
+    for (let j = 1; j <= 5; j++){ const v = Math.max(0, u - j * 0.035), tx = e.x0 + (e.tx - e.x0) * (0.4 * v + 0.6 * v * v), ty = e.y0 + (e.ty - e.y0) * v * v;
+      cx.fillStyle = 'rgba(255,210,90,' + (0.35 - j * 0.05).toFixed(2) + ')'; cx.beginPath(); cx.arc(sx(tx), sy(ty), (9 - j) * s * 1.4, 0, Math.PI * 2); cx.fill(); }
+    cx.restore();
+    drawEagle(sx(x), sy(y), ang, e.flap, Math.max(0.5, s * 1.5));
+  }
+  for (const b of blasts){
+    const u = b.t / 0.9, X = sx(b.x), Y = sy(b.y), R = (b.big ? 150 : 90) * s * (0.35 + 0.65 * Math.sqrt(Math.min(1, u * 1.6)));
+    cx.save(); cx.globalCompositeOperation = 'lighter';
+    const a = Math.max(0, 1 - u);
+    const gr = cx.createRadialGradient(X, Y, 0, X, Y, R);
+    gr.addColorStop(0, 'rgba(255,255,220,' + a + ')'); gr.addColorStop(0.35, 'rgba(255,200,60,' + (a * 0.9).toFixed(2) + ')'); gr.addColorStop(0.7, 'rgba(255,90,10,' + (a * 0.6).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(160,20,0,0)');
+    cx.fillStyle = gr; cx.beginPath(); cx.arc(X, Y, R, 0, Math.PI * 2); cx.fill();
+    // gold feathers and sparks flung out
+    cx.fillStyle = 'rgba(255,220,120,' + a.toFixed(2) + ')';
+    for (let i = 0; i < 12; i++){ const an = i * 0.52 + b.x * 0.01, rr = R * (0.6 + 0.9 * u); cx.beginPath(); cx.arc(X + Math.cos(an) * rr, Y + Math.sin(an) * rr * 0.7 - u * 30 * s, 4 * s * (1 - u * 0.6), 0, Math.PI * 2); cx.fill(); }
+    cx.restore();
+    if (u < 0.12){ cx.save(); cx.fillStyle = 'rgba(255,250,220,' + (0.35 * (1 - u / 0.12)).toFixed(2) + ')'; cx.fillRect(0, 0, vw, vh); cx.restore(); }   // the white flash
+  }
+}
 function zimStep(dt){
   const g = granny, now = performance.now() / 1000;
   if (holdT0 >= 0 && !zim){
@@ -2237,7 +2331,7 @@ function zimStep(dt){
     else if (held >= HOLD_ARM && (g.mode === 'idle' || g.mode === 'walk')){
       const f = grannyFrame(), walking = g.mode === 'walk';
       grannySwitch(() => { g.mode = 'power'; g.it = idleAt(walking ? G_STOP(f) : 217); }, walking);
-      zim = { phase: 'charge', t0: holdT0, n: 0, T: CHARGE - 0.2 * UPG.now('zim') }; holdT0 = -1; queued = false; pend = null; sfx('s_rage');
+      zim = { phase: 'charge', t0: holdT0, n: 0, T: CHARGE - 0.2 * UPG.now('zim'), eagle: eagleOn() }; holdT0 = -1; queued = false; pend = null; sfx('s_rage');
     }
   }
   if (!zim) return;
@@ -2245,10 +2339,20 @@ function zimStep(dt){
     if (!atkDown || over){ zim = null; callout = null; if (g.mode === 'power') g.mode = 'idle'; return; }   // let go early: nothing lost
     const el = zimClock(now), n = Math.min(3, Math.floor(el) + 1);
     if (n !== zim.n){ zim.n = n; callout = { text: String(4 - n), t: 0 }; shake = Math.max(shake, 0.12); sfx('s_tap', { vol: 1.6, rate: 0.7 + 0.15 * n }); }
+    if (el >= CHARGE && zim.eagle){
+      zim.phase = 'strike'; zim.x0 = g.x; zim.hit = new Set(); zim.endAt = 0;
+      rage = 0; callout = { text: 'Golden|Eagles!', t: 0, big: true }; shake = 0.25; sfx('s_warcry'); sfx('s_roar', { vol: 0.6, rate: 1.4 }); sfx('s_whoosh_big', { at: 0.3 });
+      eagleStrike(); return;
+    }
     if (el >= CHARGE){
       zim.phase = 'strike'; zim.x0 = g.x; zim.hit = new Set();
       rage = 0; callout = { text: 'By the power|of Zimmer!', t: 0, big: true }; shake = 0.3; sfx('zim_strike'); sfx('s_warcry'); sfx('s_slam', { vol: 0.6, at: 1.3 });
     }
+    return;
+  }
+  if (zim.eagle){   // the eagles' strike ends a moment after the last of them has landed
+    eagleStep(dt);
+    if (zim.left <= 0){ zim.endAt = zim.endAt || now; if (now - zim.endAt >= EAGLE.after){ zim = null; eagles = []; g.zimSafe = ZIM_SAFE; if (g.mode === 'power') g.mode = 'idle'; } }
     return;
   }
   // the two fronts of lightning run out along the ground from where she stands; each goon on the screen is hit once as one passes him
@@ -2266,7 +2370,7 @@ function zimStep(dt){
 // how far each front has run: past both edges of the screen by about five seconds in
 // the clip's lightning reaches its own edges about 4.3 s in; the game's carries it on to the screen's edges within a second
 function zimReach(el){ return el < SWEEP_T ? 0 : CLIP_HALF + (el - SWEEP_T) * Math.max(1200, vw / s); }
-function zimEl(){ return zim ? zimClock(performance.now() / 1000) : -1; }
+function zimEl(){ return zim && !zim.eagle ? zimClock(performance.now() / 1000) : -1; }
 // the strike's own clock. Each level of the upgrade takes 0.2 s off the countdown (3 s, down to 2 s at level 5, Roy 16 Dec):
 // the countdown runs that much faster, and the strike after it plays as before
 function zimClock(now){ const r = now - zim.t0, T = zim.T || CHARGE; return r < T ? r * CHARGE / T : r - T + CHARGE; }
@@ -2326,7 +2430,7 @@ function hud(){
   if (haul.tooth !== hudTeeth){ hudTeeth = haul.tooth; tossN.textContent = haul.tooth; tossBtn.classList.toggle('empty', haul.tooth <= 0); }
   const charging = zim && zim.phase === 'charge';
   ringEl.hidden = !charging;
-  if (charging){ const p = Math.min(1, zimEl() / CHARGE); ringC.style.strokeDashoffset = 395.8 * (1 - p); }
+  if (charging){ const p = Math.min(1, zimClock(performance.now() / 1000) / CHARGE); ringC.style.strokeDashoffset = 395.8 * (1 - p); }
 }
 // her dentures, chattering as they fly; and her zimmer, off her back and up over her head while she charges
 // a recoloured copy of the teeth picture for silver and gold: the hue changes, the shading stays
@@ -2522,7 +2626,7 @@ function tick(now){
     if (!over){ for (const o of goons){ goon = o; goonStep(g, dt * PACE); } bossStep(g, dt * BOSS.pace); canFly(dt * PACE); }
   }
   if (!over){ zimStep(dt * PACE); teethStep(dt * PACE); }
-  if (zim){ const el = zimEl(); shake = Math.max(shake, el < CHARGE ? 0.06 : el < ZIM_END ? 0.12 : 0); }   // the street trembles while she's powered up
+  if (zim && !zim.eagle){ const el = zimEl(); shake = Math.max(shake, el < CHARGE ? 0.06 : el < ZIM_END ? 0.12 : 0); }   // the street trembles while she's powered up
   hud(); bossHud();
   portraits();
   if (!streetHidden()) ambient(dt);   // Roy 19 Dec: no pigeon sounds under the story pages or the menu
@@ -3413,7 +3517,7 @@ function draw(dt0, live, dt){
   ];
   list.sort((p,q) => p[0]-q[0]).forEach(p => p[1]());
   cx.setTransform(dpr,0,0,dpr,0,0);
-  drawShocks(); drawCans(); drawBolts(dt0); drawTeeth();
+  drawShocks(); drawCans(); drawBolts(dt0); drawTeeth(); drawEagles(dt0);
   drawDroppings();
   drawOverheads(dt0);
 
@@ -3904,7 +4008,7 @@ function renderBadges(stay){
   const got = BADGES.filter(b => BADGE.has(b.k)).length;
   if (hd) hd.textContent = got + ' of ' + BADGES.length + ' earned';
   const eg = document.getElementById('badge-eagle');
-  const ew = document.getElementById('badge-eagle-what'); if (ew) ew.textContent = 'The ultimate weapon of destruction. Earn ' + EAGLE_AT + ' badges to unlock it.';
+  const ew = document.getElementById('badge-eagle-what'); if (ew) ew.textContent = got >= EAGLE_AT ? 'Unlocked. It takes the zimmer strike\u2019s place: hold Swing with a full meter.' : 'The ultimate weapon of destruction. Earn ' + EAGLE_AT + ' badges to unlock it.';
   if (eg){ eg.querySelector('.bprog i').style.width = Math.min(100, 100 * got / EAGLE_AT) + '%'; eg.querySelector('.bprog span').textContent = Math.min(got, EAGLE_AT) + ' / ' + EAGLE_AT; }
   // a badge earned since the screen was last opened lights up with rays, once; after that it just shows lit
   const fresh = BADGES.filter(b => BADGE.has(b.k) && !BADGE.seen(b.k)).map(b => b.k);
@@ -3941,7 +4045,7 @@ function renderShop(){
     return row(k, '<div class="sinfo"><b>' + w.name + '</b>' + pips + '</div>',
       on ? 'In hand' : own ? 'Yours' : w.price + ' coins', on ? 'eq' : !own && haul.penny < w.price ? 'no' : ''); }).join('')
     + row('eagle', '<span class="qspin" aria-hidden="true">?</span><div class="sinfo"><b>Golden Desert Eagle</b><span class="sw">' + (badgesGot() >= EAGLE_AT ? 'Unlocked' : 'Locked') + '</span></div>',
-      badgesGot() >= EAGLE_AT ? 'Coming soon' : Math.min(badgesGot(), EAGLE_AT) + ' / ' + EAGLE_AT + ' badges', badgesGot() >= EAGLE_AT ? '' : 'no');
+      badgesGot() >= EAGLE_AT ? 'Ready' : Math.min(badgesGot(), EAGLE_AT) + ' / ' + EAGLE_AT + ' badges', badgesGot() >= EAGLE_AT ? 'eq' : 'no');
   renderStage();
   STAGE.start();
 }
@@ -3957,7 +4061,8 @@ function renderStage(){
     name = 'Golden Desert Eagle'; what = 'Get ' + EAGLE_AT + ' badges to unlock the ultimate weapon of destruction.';
     lvT = 'Locked: ' + Math.min(badgesGot(), EAGLE_AT) + ' of ' + EAGLE_AT + ' badges'; label = 'Locked';
     // enough badges, but the weapon itself waits on Roy's clips (16 Dec)
-    if (badgesGot() >= EAGLE_AT){ lvT = 'Unlocked: ' + EAGLE_AT + ' of ' + EAGLE_AT + ' badges'; label = 'Coming soon'; }
+    if (badgesGot() >= EAGLE_AT){ lvT = 'Unlocked: ' + EAGLE_AT + ' of ' + EAGLE_AT + ' badges'; label = 'Ready';
+      what = 'A flock of golden eagles dive-bombs every foe on the screen and explodes on impact, twice as hard as a fully upgraded zimmer strike. It takes the zimmer strike\u2019s place: hold Swing with a full meter.'; }
   } else if (isStat(k)){
     const s = STATS.find(x => x.k === k), lv = UPG.get(k), cost = UP_COST[lv];
     name = s.name; what = s.what;
