@@ -460,10 +460,10 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
   font:800 16px/1 'Baloo 2',system-ui,sans-serif;border:2px solid #14090a;box-shadow:3px 3px 0 #14090a;margin:4px 0 8px}
 
 /* ---- Roy's controls (20 Dec): a ball of wool on a lace doily for the stick, tweed coat buttons for the moves, the brass zimmer
-   coin. The attack button wears the weapon in her hand, and turns into the zimmer coin (lightning round it) or the Tsar Bomb
+   coin. The attack button wears the weapon in her hand, and turns into the zimmer coin (lightning round it) or the Tzar Bomba
    (smoking) once the meter is full. Block and Teeth have their own buttons; the Teeth count sits on its rim */
-#stick{background:url(ctl-doily.webp) center/100% no-repeat;border:0;border-radius:50%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
-#stick.live{background:url(ctl-doily.webp) center/100% no-repeat;border:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)) brightness(1.06)}
+#stick{background:url(ctl-doily.webp) center/100% no-repeat;border:0;border-radius:50%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45));opacity:.55;transition:opacity .15s}
+#stick.live{background:url(ctl-doily.webp) center/100% no-repeat;border:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)) brightness(1.06);opacity:.8}   /* see-through so the street shows (Roy 20 Dec); firmer while in use */
 #knob{width:82px;height:82px;margin:-41px 0 0 -41px;border-radius:0;background:url(ctl-wool.webp) center/100% no-repeat;box-shadow:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
 .coat,#atk.coat{background:radial-gradient(circle at 50% 42%,#d0743a 0,#b65a28 55%,#8a3c16 82%,#5e240a 100%);border:3px solid #3e1606;
   box-shadow:0 4px 8px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,200,140,.12);color:#fff1cc;text-shadow:0 1px 0 #3e1606,0 0 3px #3e1606}
@@ -612,7 +612,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 </section>
 <section class="mscr sub" id="m-badges"><button class="mb back" type="button" data-go="back">Back</button><h2>Collectibles</h2><div class="mcard">
 <p class="mnote" id="badge-count"></p>
-<div class="badge bomb" id="badge-bomb"><span class="medal bico" style="background-position:33.333% 42.857%"></span><div><b>The Tsar Bomb</b><span id="badge-bomb-what">The ultimate weapon of destruction. Earn 15 badges and fully upgrade the zimmer strike to unlock it.</span><div class="bprog"><i></i><span></span></div></div></div>
+<div class="badge bomb" id="badge-bomb"><span class="medal bico" style="background-position:33.333% 42.857%"></span><div><b>The Tzar Bomba</b><span id="badge-bomb-what">The ultimate weapon of destruction. Earn 15 badges and fully upgrade the zimmer strike to unlock it.</span><div class="bprog"><i></i><span></span></div></div></div>
 <h3>Badges</h3>
 <div id="badge-wall" class="bwall"></div>
 <p class="mnote">Each badge pays its coins the moment she earns it. Badges are kept on this phone.</p>
@@ -956,9 +956,9 @@ const BADGES = [
   { k: 'onebar',   name: 'By a Whisker',        what: 'Finish a wave on one bar of health.',                      coins: 25, mark: '1' },
   // Roy 19 Dec: one more, counted over every run
   { k: 'pooped',   name: 'Lucky Old Bird',      what: 'Get pooped on by the pigeons 15 times.',                   coins: 25, mark: '15', need: 15 },
-  // Roy 20 Dec: one for unlocking the Tsar Bomb. Its icon is the 23rd on the sheet (the 22nd is the padlock)
-  { k: 'tsar',     name: 'Tsar Bomba',          what: 'Unlock the Tsar Bomb.',                                    coins: 150, mark: 'TB', ico: 22 }];
-// Roy 20 Dec: 15 badges and a fully upgraded zimmer strike unlock the ultimate weapon, the Tsar Bomb (it replaced the golden
+  // Roy 20 Dec: one for unlocking the Tzar Bomba. Its icon is the 23rd on the sheet (the 22nd is the padlock)
+  { k: 'tsar',     name: 'Tzar Bomba',          what: 'Unlock the Tzar Bomba.',                                    coins: 150, mark: 'TB', ico: 22 }];
+// Roy 20 Dec: 15 badges and a fully upgraded zimmer strike unlock the ultimate weapon, the Tzar Bomba (it replaced the golden
 // desert eagle). It shows on the wall as a locked reward until then
 // the icons, cut from Roy's sheet (16 Dec): badges2.webp holds 7 across, the 22 in colour on rows 1 to 4 (the 22nd is the
 // padlock for the locked reward) and the light grey outline of each on rows 5 to 8 (19 Dec: the pigeon badge is the 21st)
@@ -992,7 +992,7 @@ let badgeOpen = null;   // the badge whose story is showing
 // TEST ONLY (Roy 16 Dec): tap a badge on Collectibles to unlock it, tap again to lock it. Set to false, or take out,
 // before the final release
 const BADGE_TAP_TEST = true;
-const BADGE_ICO_BOMB = 23;   // the upright bomb, for the Tsar Bomb's own slot in Collectibles and on Upgrades
+const BADGE_ICO_BOMB = 23;   // the upright bomb, for the Tzar Bomba's own slot in Collectibles and on Upgrades
 const icoOf = b => b.ico !== undefined ? b.ico : BADGES.indexOf(b);   // where a badge's icon sits on the sheet
 function badgeIco(i, lit){ const c = i % 7, r = Math.floor(i / 7) + (lit ? 0 : 4); return 'background-position:' + (c * 100 / 6).toFixed(3) + '% ' + (r * 100 / 7).toFixed(3) + '%'; }
 const BADGE = (() => {
@@ -1970,8 +1970,8 @@ const birds = [], drops = [], splats = [];
 let birdWait = rnd(3, 7);
 const shopRect = n => BGD.shops.rects[n];
 // the two buildings at the ends of the street, from Roy's picture (ends.webp): [x, y, w, h on the picture, the y where the shop
-// meets the pavement]. ENDS_K street pixels per picture pixel puts the doors at about her height
-const ENDS = { florist: [0, 0, 642, 620, 565], scoops: [646, 0, 480, 614, 592] }, ENDS_K = 2;
+// meets the pavement]. ENDS_K street pixels per picture pixel makes them as tall as the other shop fronts, and enlarges them less
+const ENDS = { florist: [0, 0, 642, 540, 485], scoops: [646, 0, 480, 519, 497] }, ENDS_K = 1.34;   // Roy 20 Dec: just the shop fronts now, the height of the others
 function drawEnds(){
   if (!imgs.ends) return;
   const viewW = vw / s;
@@ -2335,7 +2335,7 @@ function atkPress(){
   if (rage >= 1 && !zim && !over){ holdT0 = performance.now() / 1000; return; }
   swing();
 }
-// ---- the Tsar Bomb (Roy 20 Dec, in place of the golden desert eagle). Once 15 badges are earned and the zimmer strike is fully
+// ---- the Tzar Bomba (Roy 20 Dec, in place of the golden desert eagle). Once 15 badges are earned and the zimmer strike is fully
 // upgraded, it takes the strike's place: the same meter and the same hold of the Swing button. After the countdown Granny pulls a
 // huge satellite phone out of her gown and holds her other hand out flat to order a stop, and everyone on the screen freezes.
 // A big bomb drops out of the sky, lands in a flashing white light and knocks every foe flat, at twice the damage of a fully
@@ -2489,7 +2489,7 @@ function zimStep(dt){
     if (n !== zim.n){ zim.n = n; callout = { text: String(4 - n), t: 0 }; shake = Math.max(shake, 0.12); sfx('s_tap', { vol: 1.6, rate: 0.7 + 0.15 * n }); }
     if (el >= CHARGE && zim.bomb){
       zim.phase = 'strike'; zim.x0 = g.x; zim.hit = new Set();
-      rage = 0; callout = { text: 'Tsar|Bomb!', t: 0, big: true }; shake = 0.2;   // no war cry: that's the zimmer's
+      rage = 0; callout = { text: 'Tzar|Bomba!', t: 0, big: true }; shake = 0.2;   // no war cry: that's the zimmer's
       bombStart(); return;
     }
     if (el >= CHARGE){
@@ -2534,7 +2534,7 @@ let arcs = [], arcT = 0, arcLast = 0, fxOn = false;
 let puffs = [], puffLast = 0;
 function crackle(on){
   if (!fx.getBoundingClientRect || !fxc) return;
-  if (on && atkBtn.classList.contains('bomb')){ smoke(); return; }   // the Tsar Bomb smokes; the zimmer crackles
+  if (on && atkBtn.classList.contains('bomb')){ smoke(); return; }   // the Tzar Bomba smokes; the zimmer crackles
   puffs = [];
   if (!on){ if (fxOn){ fxOn = false; fxc.setTransform(1, 0, 0, 1, 0, 0); fxc.clearRect(0, 0, fx.width, fx.height); arcs = []; } return; }
   fxOn = true;
@@ -2566,7 +2566,7 @@ function crackle(on){
     for (const pts of arcs){ fxc.beginPath(); pts.forEach(([x, y], j) => j ? fxc.lineTo(x, y) : fxc.moveTo(x, y)); fxc.stroke(); }
   }
 }
-// smoke curling up off the Tsar Bomb button while it's ready (Roy 20 Dec)
+// smoke curling up off the Tzar Bomba button while it's ready (Roy 20 Dec)
 function smoke(){
   fxOn = true;
   const W2 = Math.round(innerWidth * dpr), H2 = Math.round(innerHeight * dpr);
@@ -2788,7 +2788,7 @@ function tick(now){
   if (endT >= 0 && !over){ endT += dt0; if (endT > 2.2){ endT = -1; waveCleared(); } }
   if (!over || koT < 0){
     grannyStep(g, over ? 0 : dirIn, L, dt * PACE);
-    if (!over && !bombFreeze()){ for (const o of goons){ goon = o; goonStep(g, dt * PACE); } bossStep(g, dt * BOSS.pace); canFly(dt * PACE); }   // the Tsar Bomb's call holds them still
+    if (!over && !bombFreeze()){ for (const o of goons){ goon = o; goonStep(g, dt * PACE); } bossStep(g, dt * BOSS.pace); canFly(dt * PACE); }   // the Tzar Bomba's call holds them still
   }
   if (!over){ zimStep(dt * PACE); teethStep(dt * PACE); }
   if (zim && !zim.bomb){ const el = zimEl(); shake = Math.max(shake, el < CHARGE ? 0.06 : el < ZIM_END ? 0.12 : 0); }   // the street trembles while she's powered up
@@ -3668,7 +3668,7 @@ function draw(dt0, live, dt){
   }
   drawStreet();
   drawLoot();
-  drawBoom();   // the Tsar Bomb's cloud goes up behind everyone
+  drawBoom();   // the Tzar Bomba's cloud goes up behind everyone
 
   const list = [
     ...goons.map(o => [FEET.goon + o.dy, () => { goon = o; drawGoon(); }]),
@@ -3796,7 +3796,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 const atkBtn = document.getElementById('atk');
 // the Swing button names what's in her hand
 function showWeapon(){ const w = WEAP(); atkBtn.dataset.w = weapKey(w); atkBtn.setAttribute('aria-label', w.short + ': ' + w.name); atkLook(true); }
-// the attack button: the weapon in her hand, or with a full meter the zimmer coin, or once it's unlocked the Tsar Bomb
+// the attack button: the weapon in her hand, or with a full meter the zimmer coin, or once it's unlocked the Tzar Bomba
 let atkWas = '';
 function atkLook(force){
   const full = rage >= 1, bomb = full && bombOn(), w = WEAP(), key = weapKey(w);
@@ -3818,7 +3818,7 @@ const isStat = k => STATS.some(s => s.k === k);
 // sheets are in; health, speed and the weapons turn round on the spot in Roy's clips (STAGE_CLIPS): a spin that loops,
 // and a one-off played when it's bought. An item with no clips yet turns as a drawn stand-in
 const STAGE_CLIPS = Object.assign(Object.fromEntries(['hp', 'cucumber', 'turkey', 'rapier'].map(k => [k, { spin: 'shop/' + k + '-spin.mp4', buy: 'shop/' + k + '-buy.mp4' }])),
-  { speed: { spin: 'shop/speed-spin.mp4', buy: 'shop/speed-buy.mp4' }, bag: { spin: 'shop/bag-spin.mp4' }, granny: { spin: 'shop/granny-spin.mp4' }, bomb: { spin: 'shop/bomb-spin.mp4' } });   // Roy 20 Dec: the Tsar Bomb turning
+  { speed: { spin: 'shop/speed-spin.mp4', buy: 'shop/speed-buy.mp4' }, bag: { spin: 'shop/bag-spin.mp4' }, granny: { spin: 'shop/granny-spin.mp4' }, bomb: { spin: 'shop/bomb-spin.mp4' } });   // Roy 20 Dec: the Tzar Bomba turning
 const STAGE = (() => {
   const cv = document.getElementById('ustage'), c = cv && cv.getContext ? cv.getContext('2d') : null;
   const scr = document.getElementById('m-upgrades'), menuEl = document.getElementById('menu');
@@ -4036,7 +4036,7 @@ const STAGE = (() => {
     }
   }
   // an item turning round on the spot, like a coin on a table, faster and bigger for a moment when it's bought
-  // Roy 20 Dec: until it's unlocked the Tsar Bomb shows only as its outline, turning, like the badges' grey outlines
+  // Roy 20 Dec: until it's unlocked the Tzar Bomba shows only as its outline, turning, like the badges' grey outlines
   let olA = null, olB = null;
   function contour(pic){
     const w = pic.width, h = pic.height, r = Math.max(2, Math.round(w / 110));
@@ -4190,14 +4190,14 @@ const STAGE = (() => {
     }
   };
 })();
-// the Collectibles screen: how many she has, the locked Tsar Bomb, then every badge, earned ones lit
+// the Collectibles screen: how many she has, the locked Tzar Bomba, then every badge, earned ones lit
 function badgesGot(){ return BADGES.filter(b => BADGE.has(b.k)).length; }
 function renderBadges(stay){
   BADGE.sweep();   // anything already maxed or owned before badges came in counts straight away
   const el = document.getElementById('badge-wall'), hd = document.getElementById('badge-count'); if (!el) return;
   const got = BADGES.filter(b => BADGE.has(b.k)).length;
   if (hd) hd.textContent = got + ' of ' + BADGES.length + ' earned';
-  // the Tsar Bomb (Roy 20 Dec): 15 badges and a fully upgraded zimmer strike. Nothing said of what it does before then
+  // the Tzar Bomba (Roy 20 Dec): 15 badges and a fully upgraded zimmer strike. Nothing said of what it does before then
   const eg = document.getElementById('badge-bomb'), zimMax = UPG.get('zim') >= UP_MAX;
   const ew = document.getElementById('badge-bomb-what');
   if (ew) ew.textContent = bombOn() ? 'Unlocked. With a full meter the attack button turns into the bomb: hold it through the 3, 2, 1.'
@@ -4239,7 +4239,7 @@ function renderShop(){
     const lv = UPG.wl(k), pips = own ? '<span class="pips">' + '<i class="on"></i>'.repeat(lv) + '<i></i>'.repeat(UP_MAX - lv) + '</span>' : '<span class="sw">' + w.short + '</span>';
     return row(k, '<div class="sinfo"><b>' + w.name + '</b>' + pips + '</div>',
       on ? 'In hand' : own ? 'Yours' : w.price + ' coins', on ? 'eq' : !own && haul.penny < w.price ? 'no' : ''); }).join('')
-    + row('bomb', '<span class="bico qico" aria-hidden="true" style="' + badgeIco(BADGE_ICO_BOMB, bombOn()) + '"></span><div class="sinfo"><b>Tsar Bomb</b><span class="sw">' + (bombOn() ? 'Unlocked' : 'Locked') + '</span></div>',
+    + row('bomb', '<span class="bico qico" aria-hidden="true" style="' + badgeIco(BADGE_ICO_BOMB, bombOn()) + '"></span><div class="sinfo"><b>Tzar Bomba</b><span class="sw">' + (bombOn() ? 'Unlocked' : 'Locked') + '</span></div>',
       bombOn() ? 'Ready' : badgesGot() >= BOMB_AT ? 'Max the zimmer' : Math.min(badgesGot(), BOMB_AT) + ' / ' + BOMB_AT + ' badges', bombOn() ? 'eq' : 'no');
   renderStage();
   STAGE.start();
@@ -4254,7 +4254,7 @@ function renderStage(){
   if (k === 'bomb'){
     // no levels to buy: it unlocks by itself with 15 badges and a fully upgraded zimmer strike (Roy 20 Dec)
     const got = badgesGot(), zimMax = UPG.get('zim') >= UP_MAX;
-    name = 'Tsar Bomb'; label = 'Locked';
+    name = 'Tzar Bomba'; label = 'Locked';
     what = 'Earn ' + BOMB_AT + ' badges and fully upgrade the zimmer strike to unlock the ultimate weapon of destruction.';
     lvT = 'Locked: ' + Math.min(got, BOMB_AT) + ' of ' + BOMB_AT + ' badges, zimmer strike ' + (zimMax ? 'maxed' : 'not maxed yet');
     if (bombOn()){ lvT = 'Unlocked'; label = 'Ready';
