@@ -457,6 +457,57 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 .mstory p{font-style:italic}
 .mcoffee{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;background:#ffdd00;color:#14090a;text-decoration:none;
   font:800 16px/1 'Baloo 2',system-ui,sans-serif;border:2px solid #14090a;box-shadow:3px 3px 0 #14090a;margin:4px 0 8px}
+
+/* ---- Roy's controls (20 Dec): a ball of wool on a lace doily for the stick, tweed coat buttons for the moves, the brass zimmer
+   coin. The attack button wears the weapon in her hand, and turns into the zimmer coin (lightning round it) or the Tsar Bomb
+   (smoking) once the meter is full. Block and Teeth have no art yet: coat buttons drawn here until theirs come */
+#stick{background:url(ctl-doily.webp) center/100% no-repeat;border:0;border-radius:50%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+#stick.live{background:url(ctl-doily.webp) center/100% no-repeat;border:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)) brightness(1.06)}
+#knob{width:82px;height:82px;margin:-41px 0 0 -41px;border-radius:0;background:url(ctl-wool.webp) center/100% no-repeat;box-shadow:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
+.coat,#atk.coat{background:radial-gradient(circle at 50% 42%,#d0743a 0,#b65a28 55%,#8a3c16 82%,#5e240a 100%);border:3px solid #3e1606;
+  box-shadow:0 4px 8px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,200,140,.12);color:#fff1cc;text-shadow:0 1px 0 #3e1606,0 0 3px #3e1606}
+.coat::after{content:"";position:absolute;inset:10%;border:2px dashed rgba(246,226,180,.85);border-radius:50%;pointer-events:none}
+.art{border:0!important;box-shadow:none!important;background-color:transparent!important;background-position:center!important;background-size:100% 100%!important;background-repeat:no-repeat!important;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5));font-size:0!important;color:transparent!important}
+.art::after{display:none}
+#atk{display:flex;align-items:center;justify-content:center;text-align:center}
+#atk[data-w=bag]:not(.full){background-image:url(ctl-bag.webp)}
+#atk.full{background-image:url(ctl-zim.webp)}
+#atk[data-w=cucumber]:not(.full){background-image:url(ctl-cucumber.webp)}
+#atk[data-w=turkey]:not(.full){background-image:url(ctl-turkey.webp)}
+#atk[data-w=rapier]:not(.full){background-image:url(ctl-rapier.webp)}
+#atk.full.bomb{background-image:url(ctl-bomb.webp)}
+#kick{background-image:url(ctl-kick.webp)}
+#jump{background-image:url(ctl-jump.webp)}
+#pbtn.art{background-image:url(ctl-pause.webp)}#pbtn.art svg{display:none}
+#toss span{background:rgba(62,22,6,.85)}
+/* where they sit: the attack button in the corner, kick and Block left of it, jump, Teeth and pause above */
+#atk{width:100px;height:100px;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom))}
+#ring{width:136px;height:136px;right:calc(-4px + env(safe-area-inset-right));bottom:calc(-4px + env(safe-area-inset-bottom))}
+#kick{width:66px;height:66px;right:calc(120px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom))}
+#block{width:60px;height:60px;font-size:14px;right:calc(116px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom))}
+#jump{width:66px;height:66px;right:calc(22px + env(safe-area-inset-right));bottom:calc(120px + env(safe-area-inset-bottom))}
+#toss{width:58px;height:58px;font-size:13px;right:calc(96px + env(safe-area-inset-right));bottom:calc(156px + env(safe-area-inset-bottom))}
+#pbtn{width:42px;height:42px;right:calc(34px + env(safe-area-inset-right));bottom:calc(198px + env(safe-area-inset-bottom))}
+@media (orientation:landscape) and (max-height:520px){
+  #knob{width:68px;height:68px;margin:-34px 0 0 -34px}
+  #atk{width:84px;height:84px;right:calc(12px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom))}
+  #ring{width:116px;height:116px;right:calc(-4px + env(safe-area-inset-right));bottom:calc(-6px + env(safe-area-inset-bottom))}
+  #kick{width:56px;height:56px;right:calc(102px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
+  #block{width:52px;height:52px;font-size:12px;right:calc(166px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom))}
+  #jump{width:56px;height:56px;right:calc(14px + env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom))}
+  #toss{width:50px;height:50px;font-size:12px;right:calc(80px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom))}
+  #pbtn{width:36px;height:36px;right:calc(26px + env(safe-area-inset-right));bottom:calc(164px + env(safe-area-inset-bottom))}
+}
+@media (orientation:landscape) and (max-height:300px){
+  #knob{width:60px;height:60px;margin:-30px 0 0 -30px}
+  #atk{width:70px;height:70px;right:calc(12px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
+  #ring{width:98px;height:98px;right:calc(-2px + env(safe-area-inset-right));bottom:calc(-6px + env(safe-area-inset-bottom))}
+  #kick{width:48px;height:48px;right:calc(88px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom))}
+  #block{width:44px;height:44px;font-size:11px;right:calc(142px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom))}
+  #jump{width:48px;height:48px;right:calc(12px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom))}
+  #toss{width:42px;height:42px;font-size:10px;right:calc(68px + env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom))}
+  #pbtn{width:30px;height:30px;right:calc(22px + env(safe-area-inset-right));bottom:calc(138px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -482,9 +533,9 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 <div id="brk" hidden><div><h2></h2><div class="ask"><p>Eat a bagel?</p><div class="hp"><div class="bar"><b></b></div></div><div class="row"><button id="brk-eat" type="button"><i></i>+2 <span class="n">0</span> left</button><button id="brk-go" type="button">Carry on</button></div></div></div></div>
 <div id="combo" class="out" aria-hidden="true"><b>0</b>hit combo<i></i></div>
 <div id="end" hidden><div><h2></h2><p></p><div class="erow"><button id="again">Go again</button><button id="tomenu" type="button">Main menu</button></div></div></div>
-<button id="atk" aria-label="Swing the bag">Swing</button>
-<button id="block" class="mv" aria-label="Block, hold down">Block</button>
-<button id="toss" class="mv empty" aria-label="Throw her teeth">Teeth<span id="toss-n">0</span></button><button id="pbtn" type="button" aria-label="Pause" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
+<button id="atk" class="coat" data-w="bag" aria-label="Swing the bag">Swing</button>
+<button id="block" class="mv coat" aria-label="Block, hold down">Block</button><button id="kick" class="mv art" aria-label="Sweep kick">Kick</button><button id="jump" class="mv art" aria-label="Jump kick">Jump</button>
+<button id="toss" class="mv coat empty" aria-label="Throw her teeth">Teeth<span id="toss-n">0</span></button><button id="pbtn" class="art" type="button" aria-label="Pause" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
 <svg id="ring" viewBox="0 0 140 140" hidden><circle cx="70" cy="70" r="63" stroke-dasharray="395.8" stroke-dashoffset="395.8"/></svg>
 <div id="upt" hidden aria-live="polite"><div class="upi" hidden></div><b>Upgrades in play</b><span></span></div>
 <div id="pmenu" hidden><div class="pm"><p class="pmt">Paused</p><button class="pmi" type="button" data-p="resume">Resume</button><button class="pmi" type="button" data-p="settings">Settings</button><button class="pmi" type="button" data-p="upgrades">Upgrades</button><button class="pmi" type="button" data-p="menu">Main menu</button><button id="snd" class="pmi" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button></div></div>
@@ -515,10 +566,10 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 </div></section>
 <section class="mscr sub" id="m-controls"><button class="mb back" type="button" data-go="back">Back</button><h2>Controls</h2><div class="mcard">
 <div class="mrow"><span class="ic"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="rgba(20,10,40,.5)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/><path d="M14 30l7-6v12z" fill="#ffcf4a"/><path d="M46 30l-7-6v12z" fill="#ffcf4a"/><circle cx="30" cy="30" r="11" fill="#d9c8ff" stroke="#9a7ad6" stroke-width="2"/></svg></span><p><b>Walk.</b> Push the stick left or right.</p></div>
-<div class="mrow"><span class="ic"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="rgba(20,10,40,.5)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/><path d="M30 12l-6 7h12z" fill="#ffcf4a"/><circle cx="30" cy="21" r="11" fill="#d9c8ff" stroke="#9a7ad6" stroke-width="2"/></svg></span><p><b>Jump kick.</b> Flick the stick up. It also clears the Bruiser's shockwave.</p></div>
-<div class="mrow"><span class="ic"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="rgba(20,10,40,.5)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/><path d="M30 48l-6-7h12z" fill="#ffcf4a"/><circle cx="30" cy="39" r="11" fill="#d9c8ff" stroke="#9a7ad6" stroke-width="2"/></svg></span><p><b>Sweep kick.</b> Flick the stick down. A spinning low kick that hits both sides.</p></div>
+<div class="mrow"><span class="ic"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="rgba(20,10,40,.5)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/><path d="M30 12l-6 7h12z" fill="#ffcf4a"/><circle cx="30" cy="21" r="11" fill="#d9c8ff" stroke="#9a7ad6" stroke-width="2"/></svg></span><p><b>Jump kick.</b> Flick the stick up, or tap the arrow button. It also clears the Bruiser's shockwave.</p></div>
+<div class="mrow"><span class="ic"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="rgba(20,10,40,.5)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/><path d="M30 48l-6-7h12z" fill="#ffcf4a"/><circle cx="30" cy="39" r="11" fill="#d9c8ff" stroke="#9a7ad6" stroke-width="2"/></svg></span><p><b>Sweep kick.</b> Flick the stick down, or tap the boot button. A spinning low kick that hits both sides.</p></div>
 <div class="mrow"><span class="ic"><span class="kb sw">Swing</span></span><p><b>Bag swing.</b> Tap Swing. Keep tapping for a combo. With a weapon from Upgrades in her hand, the button reads Jab, Flail or Stab instead.</p></div>
-<div class="mrow"><span class="ic"><span class="kb sw full">Swing</span></span><p><b>Zimmer strike.</b> When the rage meter is full, hold Swing through the 3, 2, 1. It flattens everyone on screen.</p></div>
+<div class="mrow"><span class="ic"><span class="kb sw full">Swing</span></span><p><b>Zimmer strike.</b> When the rage meter is full, the Swing button turns into the gold zimmer coin: hold it through the 3, 2, 1. It flattens everyone on screen.</p></div>
 <div class="mrow"><span class="ic"><span class="kb bl">Block</span></span><p><b>Block.</b> Hold Block to put the bag up. Against the Bruiser she raises the zimmer, the only thing that stops his charge.</p></div>
 <div class="mrow"><span class="ic"><span class="kb te">Teeth</span></span><p><b>Teeth.</b> Throws her dentures. Each throw uses one of the teeth she has collected.</p></div>
 <div class="mrow"><span class="ic"><i class="mpick" style="width:26.3px;background-position:0px 0"></i></span><p><b>Pick-ups.</b> Walk over pennies, bagels and teeth to collect them. Eat bagels in the break between waves to heal.</p></div>
@@ -1761,7 +1812,7 @@ function grannyFrame(){
     return clipF(g);
   }
   // the zimmer strike plays her clip on the strike's own clock, twelve frames a second
-  if (g.mode === 'power' && zim && zim.bomb){ const w0 = wWalk(); return w0 ? (w0.seq.includes(g.hold) ? g.hold : w0.seq[0]) : GG.idle[Math.floor(g.it * GG.fps) % GG.idle.length]; }   // she stands and calls them in
+  if (g.mode === 'power' && zim && zim.bomb) return GG.idle[Math.floor(g.it * GG.fps) % GG.idle.length];   // Roy 20 Dec: whatever she holds is put away while she calls it in (her empty-handed clip comes later)
   if (g.mode === 'power' && zim) return BZ + Math.min(216, 2 * Math.floor(zimEl() * 12));
   const ww = (g.mode === 'walk' || g.mode === 'idle') && wWalk();
   if (ww) wHurt();   // her stagger sheet for this weapon comes in while she walks, so it's ready for the first hit
@@ -2415,8 +2466,11 @@ let hudBagel = null;
 const fx = document.createElement('canvas'); fx.id = 'fx'; if (document.body) document.body.appendChild(fx);
 const fxc = fx.getContext('2d');
 let arcs = [], arcT = 0, arcLast = 0, fxOn = false;
+let puffs = [], puffLast = 0;
 function crackle(on){
   if (!fx.getBoundingClientRect || !fxc) return;
+  if (on && atkBtn.classList.contains('bomb')){ smoke(); return; }   // the Tsar Bomb smokes; the zimmer crackles
+  puffs = [];
   if (!on){ if (fxOn){ fxOn = false; fxc.setTransform(1, 0, 0, 1, 0, 0); fxc.clearRect(0, 0, fx.width, fx.height); arcs = []; } return; }
   fxOn = true;
   const W2 = Math.round(innerWidth * dpr), H2 = Math.round(innerHeight * dpr);
@@ -2447,13 +2501,30 @@ function crackle(on){
     for (const pts of arcs){ fxc.beginPath(); pts.forEach(([x, y], j) => j ? fxc.lineTo(x, y) : fxc.moveTo(x, y)); fxc.stroke(); }
   }
 }
+// smoke curling up off the Tsar Bomb button while it's ready (Roy 20 Dec)
+function smoke(){
+  fxOn = true;
+  const W2 = Math.round(innerWidth * dpr), H2 = Math.round(innerHeight * dpr);
+  if (fx.width !== W2 || fx.height !== H2){ fx.width = W2; fx.height = H2; }
+  const now = performance.now() / 1000, a = atkBtn.getBoundingClientRect(), cxA = a.left + a.width / 2, cyA = a.top + a.height / 2, r = a.width / 2;
+  if (now - puffLast > 0.09){ puffLast = now; const t = -Math.PI * (0.15 + 0.7 * Math.random());
+    puffs.push({ x: cxA + Math.cos(t) * r * 0.8, y: cyA + Math.sin(t) * r * 0.8, t0: now, dx: (Math.random() - 0.5) * 18, r0: r * (0.12 + Math.random() * 0.08) }); }
+  puffs = puffs.filter(p => now - p.t0 < 1.5);
+  fxc.setTransform(dpr, 0, 0, dpr, 0, 0); fxc.clearRect(0, 0, innerWidth, innerHeight);
+  for (const p of puffs){
+    const u = (now - p.t0) / 1.5;
+    fxc.fillStyle = 'rgba(' + (u < 0.15 ? '255,170,80' : '70,66,72') + ',' + (0.55 * (1 - u)).toFixed(2) + ')';
+    fxc.beginPath(); fxc.arc(p.x + p.dx * u + Math.sin(u * 6 + p.t0) * 4, p.y - u * r * 1.4, p.r0 * (1 + u * 2.4), 0, Math.PI * 2); fxc.fill();
+  }
+}
 function jagPts(x0, y0, x1, y1, n, amp){
   const pts = [], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1;
   for (let j = 0; j <= n; j++){ const off = j && j < n ? (Math.random() - 0.5) * amp : 0; pts.push([x0 + dx * j / n - dy / L * off, y0 + dy * j / n + dx / L * off]); }
   return pts;
 }
 function hud(){
-  if (rage !== hudRage){ hudRage = rage; rageFill.style.width = (rage * 100) + '%'; rageEl.classList.toggle('full', rage >= 1); atkBtn.classList.toggle('full', rage >= 1); }
+  if (rage !== hudRage){ hudRage = rage; rageFill.style.width = (rage * 100) + '%'; rageEl.classList.toggle('full', rage >= 1); }
+  atkLook();
   crackle(rage >= 1 && !over);
   if (haul.tooth !== hudTeeth){ hudTeeth = haul.tooth; tossN.textContent = haul.tooth; tossBtn.classList.toggle('empty', haul.tooth <= 0); }
   const charging = zim && zim.phase === 'charge';
@@ -3657,7 +3728,18 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 
 const atkBtn = document.getElementById('atk');
 // the Swing button names what's in her hand
-function showWeapon(){ const w = WEAP(); atkBtn.textContent = w.short; atkBtn.setAttribute('aria-label', w.short + ': ' + w.name); }
+function showWeapon(){ const w = WEAP(); atkBtn.dataset.w = weapKey(w); atkBtn.setAttribute('aria-label', w.short + ': ' + w.name); atkLook(true); }
+// the attack button: the weapon in her hand, or with a full meter the zimmer coin, or once it's unlocked the Tsar Bomb
+let atkWas = '';
+function atkLook(force){
+  const full = rage >= 1, bomb = full && bombOn(), w = WEAP(), key = weapKey(w);
+  const look = full ? (bomb ? 'bomb' : 'zim') : key;
+  if (look === atkWas && !force) return; atkWas = look;
+  atkBtn.classList.toggle('full', full); atkBtn.classList.toggle('bomb', bomb);
+  const art = ['bag', 'cucumber', 'turkey', 'rapier', 'zim', 'bomb'].includes(look);
+  atkBtn.classList.toggle('art', art); atkBtn.classList.toggle('coat', !art);
+  atkBtn.textContent = art ? '' : w.short;
+}
 showWeapon();
 // ---- the Upgrades screen: coins buy a level of a stat or a weapon; a bought weapon can be swapped for the bag and back
 const shopEl = document.getElementById('m-upgrades');
@@ -4662,6 +4744,12 @@ function swing(){ press('swing'); }
 atkBtn.addEventListener('pointerdown', e => { e.preventDefault(); try { atkBtn.setPointerCapture(e.pointerId); } catch (_){}; atkBtn.classList.add('on'); atkDown = true; atkPress(); });
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev => atkBtn.addEventListener(ev, () => { atkBtn.classList.remove('on'); atkDown = false; }));
 tossBtn.addEventListener('pointerdown', e => { e.preventDefault(); tossBtn.classList.add('on'); press('toss'); });
+// Roy 20 Dec: buttons for the two kicks, beside the flicks of the stick (a stick held to one side sends them that way)
+for (const [id, kind] of [['kick', 'kick'], ['jump', 'jump']]){
+  const b = document.getElementById(id); if (!b) continue;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); press(kind, Math.sign(input || (keyR - keyL) || 0)); });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev => b.addEventListener(ev, () => b.classList.remove('on')));
+}
 ['pointerup','pointercancel','pointerleave'].forEach(ev => tossBtn.addEventListener(ev, () => tossBtn.classList.remove('on')));
 // for trying the zimmer out: a tap on Granny's picture fills her rage meter
 gCard.addEventListener('pointerdown', () => { rage = 1; });
