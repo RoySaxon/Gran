@@ -4532,11 +4532,14 @@ function COMIC(P, closing, opt = {}){
       strip.appendChild(el);
       return { p, el, img, bub, on, off, svg, shown: false };
     });
+    // Roy 20 Dec: a whole page at once only upright; sideways the win comic's panels were too small, so there they come one at a
+    // time, big, along a strip like the Bruiser's page
+    const pg = () => !!opt.page && port;
     let sl = 20, sr = 20, k = -1, typed = 0, tc = 0, shownAt = 0, typeTo = 0, advTo = 0, done = false, pw = 0, ph = 0, port = false;
     function layout(){
       const vw = innerWidth, vh = innerHeight; port = vh > vw * 1.05;
       sl = Math.max(20, safe.offsetLeft || 0); sr = Math.max(20, vw - (safe.offsetLeft || 0) - (safe.offsetWidth || vw));
-      if (opt.page){
+      if (pg()){
         // the whole page on screen at once: upright the panels stack top to bottom, sideways they run left to right
         const n = panels.length, g = 10, top = 58 + (safe.offsetTop || 0), bot = 24;
         if (port){ ph = Math.min((vh - top - bot - g * (n - 1)) / n, (vw - 24) / AR); pw = ph * AR; }
@@ -4550,7 +4553,7 @@ function COMIC(P, closing, opt = {}){
       panels.forEach((o, i) => {
         // fading pages all sit in one place, each new one over the last; the others run along a strip
         let x = opt.fade ? (port ? 12 : (vw - pw) / 2) : port ? 12 : sl + i * (pw + GAP), y = opt.fade ? (port ? 64 : (vh - ph) / 2) : port ? 64 + i * (ph + GAP) : (vh - ph) / 2;
-        if (opt.page){
+        if (pg()){
           const n = panels.length, g = 10;
           const st = 58 + (safe.offsetTop || 0);
           if (port){ x = (vw - pw) / 2; y = st + Math.max(0, (vh - st - 24 - n * ph - (n - 1) * g) / 2) + i * (ph + g); }
@@ -4566,7 +4569,7 @@ function COMIC(P, closing, opt = {}){
     }
     // the strip slides so the newest panel is fully in view: sideways it runs left to right, upright it scrolls up
     function slide(){
-      if (opt.fade || opt.page){ strip.style.transform = 'none'; return; }
+      if (opt.fade || pg()){ strip.style.transform = 'none'; return; }
       const o = panels[Math.max(0, k)];
       const tx = port ? 0 : Math.min(0, innerWidth - sr - (o.x + pw));
       const ty = port ? Math.min(0, innerHeight - 24 - (o.y + ph)) : 0;
@@ -4607,7 +4610,7 @@ function COMIC(P, closing, opt = {}){
       k = n; typed = 0; tc = 0; shownAt = now(); hint.classList.remove('on');
       const o = panels[n]; o.shown = true;
       slide();
-      if (opt.page) o.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 750, easing: 'ease-in-out', fill: 'forwards' });   // each panel fades in and stays
+      if (pg()) o.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 750, easing: 'ease-in-out', fill: 'forwards' });   // each panel fades in and stays
       else if (opt.fade){
         // the new page fades in over the last one; the last one's words fade away under it
         o.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 750, easing: 'ease-in-out', fill: 'forwards' });
