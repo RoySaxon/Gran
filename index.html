@@ -842,7 +842,7 @@ const UPG = (() => {
   return { get: k => v[k], now: k => live[k], snap(){ live = JSON.parse(JSON.stringify(v)); }, set(k, x){ v[k] = x; save(); }, reset(){ for (const k of ['hp', 'speed', 'kick', 'teeth', 'zim']) v[k] = 0; for (const w in v.wl) v.wl[w] = 0; v.own = []; v.eq = 'bag'; save(); },
     wl: w => v.wl[w] || 0, wlNow: w => (live.wl && live.wl[w]) || 0, setWl(w, x){ v.wl[w] = x; save(); }, owns: w => w === 'bag' || v.own.includes(w), buy(w){ if (!v.own.includes(w)) v.own.push(w); save(); } };
 })();
-const UP_COST = [10, 20, 40, 80, 160], UP_MAX = 5;
+const UP_COST = [10, 25, 60, 140, 300], UP_MAX = 5;   // Roy 20 Dec: the later levels cost a lot more (was 10, 20, 40, 80, 160)
 const STATS = [
   { k: 'hp',    name: 'Health',        what: 'One more bar of health each level.',                     per: 1 },
   { k: 'speed', name: 'Speed',         what: 'She walks 8% faster each level.',                        per: 0.08 },
@@ -922,20 +922,20 @@ const WEAP_BOUGHT = () => WEAPONS[UPG.owns(UPG.get('eq')) && WEAPONS[UPG.get('eq
 // for a counted one) where it happens
 // Roy 16 Dec: every badge pays 25 coins
 const BADGES = [
-  { k: 'combo',    name: 'Combo King',          what: 'Get the combo over 100.',                                  coins: 25, mark: '100' },
-  { k: 'reach',    name: 'Untouchable',         what: 'Reach Sergei from wave 1 without being hit once.',         coins: 25, mark: '★' },
-  { k: 'flawless', name: 'Not a Scratch',       what: 'Beat Sergei without being hit.',                           coins: 25, mark: '✦' },
-  { k: 'sergei',   name: 'Long Time No See',    what: 'Beat Sergei.',                                             coins: 25, mark: 'S' },
-  { k: 'three',    name: 'Hat Trick',           what: 'Complete three playthroughs.',                             coins: 25, mark: '3', need: 3 },
+  { k: 'combo',    name: 'Combo King',          what: 'Get the combo over 100.',                                  coins: 75, mark: '100' },
+  { k: 'reach',    name: 'Untouchable',         what: 'Reach Sergei from wave 1 without being hit once.',         coins: 100, mark: '★' },
+  { k: 'flawless', name: 'Not a Scratch',       what: 'Beat Sergei without being hit.',                           coins: 100, mark: '✦' },
+  { k: 'sergei',   name: 'Long Time No See',    what: 'Beat Sergei.',                                             coins: 40, mark: 'S' },
+  { k: 'three',    name: 'Hat Trick',           what: 'Complete three playthroughs.',                             coins: 75, mark: '3', need: 3 },
   { k: 'zim3',     name: 'Power of Zimmer',     what: 'Catch three goons in one zimmer strike.',                  coins: 25, mark: 'Z' },
-  { k: 'cans',     name: 'Can Opener',          what: 'Knock out 25 can men with your dentures.',                 coins: 25, mark: '25', need: 25 },
+  { k: 'cans',     name: 'Can Opener',          what: 'Knock out 25 can men with your dentures.',                 coins: 40, mark: '25', need: 25 },
   { k: 'arsenal',  name: 'Armed to the Teeth',  what: 'Own every weapon.',                                        coins: 25, mark: '⚔' },
   { k: 'max_hp',   name: 'Tough as Old Boots',  what: 'Max out Health.',                                          coins: 25, mark: '♥' },
   { k: 'max_speed',name: 'Slipper Express',     what: 'Max out Speed.',                                           coins: 25, mark: '»' },
   { k: 'max_kick', name: 'Steel Toecaps',       what: 'Max out Kicks.',                                           coins: 25, mark: 'K' },
   { k: 'max_teeth',name: 'Gnashers of Doom',    what: 'Max out Dentures.',                                        coins: 25, mark: 'D' },
   { k: 'max_zim',  name: 'Lightning Granny',    what: 'Max out the Zimmer strike.',                               coins: 25, mark: 'ϟ' },
-  // Roy 16 Dec: seven more, to make twenty
+  // Roy 16 Dec: seven more, to make twenty. Roy 20 Dec: rewards follow how hard each one is; most stay at 25
   { k: 'wmax_bag',      name: 'Bag Lady',            what: 'Max out the shopping bag.',                       coins: 25, mark: 'B' },
   { k: 'wmax_cucumber', name: 'Cool as a Cucumber',  what: 'Max out the cucumber.',                           coins: 25, mark: 'C' },
   { k: 'wmax_turkey',   name: 'Cold Turkey',         what: 'Max out the turkey.',                             coins: 25, mark: 'T' },
@@ -944,7 +944,9 @@ const BADGES = [
   { k: 'bagels',   name: 'Elevenses',           what: 'Eat 20 bagels.',                                           coins: 25, mark: '20', need: 20 },
   { k: 'onebar',   name: 'By a Whisker',        what: 'Finish a wave on one bar of health.',                      coins: 25, mark: '1' },
   // Roy 19 Dec: one more, counted over every run
-  { k: 'pooped',   name: 'Lucky Old Bird',      what: 'Get pooped on by the pigeons 15 times.',                   coins: 25, mark: '15', need: 15 }];
+  { k: 'pooped',   name: 'Lucky Old Bird',      what: 'Get pooped on by the pigeons 15 times.',                   coins: 25, mark: '15', need: 15 },
+  // Roy 20 Dec: one for unlocking the Tsar Bomb. Its icon is still to come (ico -1: the medal shows its mark till then)
+  { k: 'tsar',     name: 'Tsar Bomba',          what: 'Unlock the Tsar Bomb.',                                    coins: 150, mark: 'TB', ico: -1 }];
 // Roy 20 Dec: 15 badges and a fully upgraded zimmer strike unlock the ultimate weapon, the Tsar Bomb (it replaced the golden
 // desert eagle). It shows on the wall as a locked reward until then
 // the icons, cut from Roy's sheet (16 Dec): badges2.webp holds 7 across, the 22 in colour on rows 1 to 4 (the 22nd is the
@@ -972,7 +974,8 @@ const BADGE_STORY = {
   sergei: 'The fur hat was her husband’s. Sergei wore it to the funeral, uninvited. Irina has been meaning to have a word with him about that for forty years.',
   max_hp: 'These boots have marched through three winters, two borders and one very cross goose. She has had them resoled eleven times. The goose never recovered.',
   bagels: 'Irina takes her tea at eleven sharp, war or no war. In 1983 a whole patrol learned the hard way that nobody gets between her and a toasted bagel.',
-  pooped: 'Her mother swore a pigeon on the head brings luck. Fifteen pigeons later, Irina is still waiting on the luck, and the headscarf has been through the wash more times than she has.'
+  pooped: 'Her mother swore a pigeon on the head brings luck. Fifteen pigeons later, Irina is still waiting on the luck, and the headscarf has been through the wash more times than she has.',
+  tsar: 'The number has been in her purse since 1961, on the back of a bus ticket. She was told to ring it only in a real emergency. Three hooligans on a Tuesday counts.'
 };
 let badgeOpen = null;   // the badge whose story is showing
 // TEST ONLY (Roy 16 Dec): tap a badge on Collectibles to unlock it, tap again to lock it. Set to false, or take out,
@@ -1012,7 +1015,8 @@ const BADGE = (() => {
     // what the Upgrades screen can give: every weapon, and each stat at its top level
     sweep(){ const e = k => { if (!offT.has(k)) earn(k); };
       if (Object.keys(WEAPONS).every(w => UPG.owns(w))) e('arsenal'); for (const s of STATS) if (UPG.get(s.k) >= UP_MAX) e('max_' + s.k);
-      for (const w of ['bag', 'cucumber', 'turkey', 'rapier']) if (UPG.wl(w) >= UP_MAX) e('wmax_' + w); }
+      for (const w of ['bag', 'cucumber', 'turkey', 'rapier']) if (UPG.wl(w) >= UP_MAX) e('wmax_' + w);
+      try { if (bombOn()) e('tsar'); } catch (_){} }
   };
 })();
 // ---- sound: every effect is a short mp3 in sfx/, decoded once into Web Audio. A phone lets a page make sound only
@@ -4147,7 +4151,7 @@ function renderBadges(stay){
   // the Tsar Bomb (Roy 20 Dec): 15 badges and a fully upgraded zimmer strike. Nothing said of what it does before then
   const eg = document.getElementById('badge-bomb'), zimMax = UPG.get('zim') >= UP_MAX;
   const ew = document.getElementById('badge-bomb-what');
-  if (ew) ew.textContent = bombOn() ? 'Unlocked. It takes the zimmer strike\u2019s place: hold Swing with a full meter.'
+  if (ew) ew.textContent = bombOn() ? 'Unlocked. With a full meter the attack button turns into the bomb: hold it through the 3, 2, 1.'
     : got >= BOMB_AT ? 'The ultimate weapon of destruction. Fully upgrade the zimmer strike to unlock it.'
     : 'The ultimate weapon of destruction. Earn ' + BOMB_AT + ' badges' + (zimMax ? '' : ' and fully upgrade the zimmer strike') + ' to unlock it.';
   if (eg){ eg.querySelector('.bprog i').style.width = Math.min(100, 100 * got / BOMB_AT) + '%'; eg.querySelector('.bprog span').textContent = Math.min(got, BOMB_AT) + ' / ' + BOMB_AT + ' badges'; }
@@ -4157,8 +4161,8 @@ function renderBadges(stay){
     const when = on ? new Date(BADGE.when(b.k)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
     const i = BADGES.indexOf(b);
     const st = badgeOpen === b.k ? '<p class="bstory">' + (on ? (BADGE_STORY[b.k] || 'Her story for this one is still being written.') : 'Earn this badge to hear Granny’s story.') + '</p>' : '';
-    return '<div data-bk="' + b.k + '" class="badge tapt' + (on ? ' got' : '') + (badgeOpen === b.k ? ' open' : '') + (fi >= 0 ? ' fresh" style="--d:' + (0.25 + fi * 0.35).toFixed(2) + 's' : '') + '"><span class="medal bico" style="' + badgeIco(i, on) + '">'
-      + (fi >= 0 ? '<i class="bico was" style="' + badgeIco(i, false) + '"></i>' : '') + '</span><div><b>' + b.name + '</b><span>' + b.what + '</span>'
+    return '<div data-bk="' + b.k + '" class="badge tapt' + (on ? ' got' : '') + (badgeOpen === b.k ? ' open' : '') + (fi >= 0 ? ' fresh" style="--d:' + (0.25 + fi * 0.35).toFixed(2) + 's' : '') + '"><span class="medal' + (b.ico === -1 ? '">' + b.mark : ' bico" style="' + badgeIco(i, on) + '">')
+      + (fi >= 0 && b.ico !== -1 ? '<i class="bico was" style="' + badgeIco(i, false) + '"></i>' : '') + '</span><div><b>' + b.name + '</b><span>' + b.what + '</span>'
       + '<em>' + (on ? 'Earned ' + when + ' \u00b7 ' + b.coins + ' coins' : (b.need ? n + ' of ' + b.need + ' \u00b7 ' : '') + b.coins + ' coins') + '</em>' + st + '</div></div>'; }).join('');
   BADGE.markSeen(fresh);
   const first = !stay && el.querySelector && el.querySelector('.badge.fresh'); if (first && first.scrollIntoView) setTimeout(() => { try { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_){} }, 150);
@@ -4204,7 +4208,7 @@ function renderStage(){
     what = 'Earn ' + BOMB_AT + ' badges and fully upgrade the zimmer strike to unlock the ultimate weapon of destruction.';
     lvT = 'Locked: ' + Math.min(got, BOMB_AT) + ' of ' + BOMB_AT + ' badges, zimmer strike ' + (zimMax ? 'maxed' : 'not maxed yet');
     if (bombOn()){ lvT = 'Unlocked'; label = 'Ready';
-      what = 'Granny calls it in on her satellite phone and orders everyone to stop. A huge bomb drops out of the sky and flattens every foe on the screen, twice as hard as a fully upgraded zimmer strike. It takes the zimmer strike\u2019s place: hold Swing with a full meter.'; }
+      what = 'Granny calls it in on her satellite phone and orders everyone to stop. A huge bomb drops out of the sky and flattens every foe on the screen, twice as hard as a fully upgraded zimmer strike. With a full meter the attack button turns into the bomb in place of the zimmer coin: hold it through the 3, 2, 1.'; }
   } else if (isStat(k)){
     const s = STATS.find(x => x.k === k), lv = UPG.get(k), cost = UP_COST[lv];
     name = s.name; what = s.what;
@@ -4314,7 +4318,7 @@ function upToast(text, title, ic){
   const next = () => { const m = upQ.shift(); if (!m){ upBusy = false; return; }
     const hd = el.querySelector('b'); if (hd) hd.textContent = m[1];
     // a badge's notice shows its icon (up to three when several come at once)
-    const pi = el.querySelector('.upi'); if (pi){ pi.innerHTML = m[2].slice(0, 3).map(i => '<i class="bico" style="' + badgeIco(i, true) + '"></i>').join(''); pi.hidden = !m[2].length; }
+    const pi = el.querySelector('.upi'); if (pi){ pi.innerHTML = m[2].filter(i => !BADGES[i] || BADGES[i].ico !== -1).slice(0, 3).map(i => '<i class="bico" style="' + badgeIco(i, true) + '"></i>').join(''); pi.hidden = !m[2].length; }
     el.querySelector('span').textContent = m[0]; el.hidden = true; void el.offsetWidth; el.hidden = false;
     setTimeout(() => { el.hidden = true; setTimeout(next, 250); }, 3300); };
   BLACK.whenClear(() => setTimeout(next, 1500));
