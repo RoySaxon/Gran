@@ -273,18 +273,19 @@ body.boss #wave,body.boss #foes{display:none!important}
 #menu.heard .mtap{opacity:0;animation:none}
 #mmain .mlap{position:absolute;margin:0;font:400 20px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.08em;color:#ffcf4a;text-shadow:0 2px 3px #000,0 0 8px rgba(0,0,0,.6);pointer-events:none;transition:translate .4s}
 #menu.heard .mlap{translate:0 28px}
-/* Roy 19 Dec, sideways: the picture a little bigger with the gang and Granny in the middle, the title smaller in the top
-   left corner, Settings, Info and Levels in a row to its right, and a bigger Unleash under the Bruiser's feet.
+/* Roy 20 Dec, sideways: the picture a little bigger with the gang and Granny in the middle (as 19 Dec); Unleash, still the
+   biggest button, in the top left corner; Settings, Info and Levels in a row at the top in the middle of the screen (moved
+   right only as far as they need to clear Unleash); the title, a little bigger, under the Bruiser's feet.
    --bw is how wide the picture is drawn (its own box is 106% of the screen); its middle (.53) sits mid screen and the
    Bruiser stands at .41 of it */
 @media (orientation:landscape){
   #menu .mbg{--bw:max(119vw, 188.4vh);background-size:var(--bw) auto;background-position:calc(53vw - .53 * var(--bw)) 70%}
-  #mmain{--lw:min(24vw, 40vh);--bh:min(9vh, 40px);--uw:min(34vw, 62vh);--top:max(8px, env(safe-area-inset-top))}
-  #mmain .mlogo{left:calc(14px + env(safe-area-inset-left));top:var(--top);width:var(--lw)}
-  #mmain .mcol{left:calc(14px + env(safe-area-inset-left) + var(--lw) + 12px);top:var(--top);display:flex;gap:8px}
+  #mmain{--lw:min(28vw, 46vh);--bh:min(9vh, 40px);--uw:min(32vw, 58vh);--top:max(8px, env(safe-area-inset-top));--sl:calc(14px + env(safe-area-inset-left))}
+  #mmain .mlogo{left:calc(50vw - .12 * max(119vw, 188.4vh));transform:translateX(-50%);top:auto;bottom:max(6px, env(safe-area-inset-bottom));width:var(--lw)}
+  #mmain .mcol{left:max(calc(50vw - (var(--bh) * 760 / 178 * 3 + 16px) / 2), calc(var(--sl) + var(--uw) + 14px));top:calc(var(--top) + (var(--uw) * 178 / 760 - var(--bh)) / 2);display:flex;gap:8px}
   #mmain .mb.sm{flex:none;height:var(--bh);width:calc(var(--bh) * 760 / 178);--fs:calc(var(--bh) * .5)}
-  #mmain .mb.big{position:fixed;z-index:2;left:calc(50vw - .12 * max(119vw, 188.4vh));transform:translateX(-50%);bottom:max(14px, env(safe-area-inset-bottom));width:var(--uw);--fs:calc(var(--uw) * .07)}
-  #mmain .mb.big:active{transform:translateX(-50%) scale(.94)}
+  #mmain .mb.big{position:fixed;z-index:2;left:var(--sl);top:var(--top);transform:none;width:var(--uw);--fs:calc(var(--uw) * .07)}
+  #mmain .mb.big:active{transform:scale(.94)}
   #mmain .mtap{right:calc(18px + env(safe-area-inset-right));bottom:max(12px, env(safe-area-inset-bottom))}
   #mmain .mlap{right:calc(18px + env(safe-area-inset-right));bottom:calc(max(12px, env(safe-area-inset-bottom)) + 28px)}
 }
@@ -2554,7 +2555,10 @@ function grannyStep(g, dirIn, L, dt){
   g.safe -= dt; g.zimSafe = Math.max(0, (g.zimSafe || 0) - dt / PACE);   // real seconds, not the game's quickened ones
   sinceHurt += dt; g.jig = Math.max(0, g.jig - dt); if (g.xf && (g.xf.t -= dt) <= 0) g.xf = null;
   // Roy 19 Dec: the combo's clock stands still through a zimmer strike, from the charge until she can fight again
-  if (combo && !zim && g.mode !== 'power' && (comboT += dt / PACE) > COMBO.gap) comboBreak();   // real seconds: the old count ran on the game's quickened clock, so 2.5 was under 2
+  // Roy 20 Dec: and it stands still between waves too: from the last goon of a wave going down, through the break,
+  // until a goon of the next wave (or Sergei) is there to hit
+  const foesUp = !over && endT < 0 && !brkOn && (goons.some(o => o.mode !== 'gone' && o.mode !== 'dead') || (boss && !boss.dead));
+  if (combo && foesUp && !zim && g.mode !== 'power' && (comboT += dt / PACE) > COMBO.gap) comboBreak();   // real seconds: the old count ran on the game's quickened clock, so 2.5 was under 2
   if (g.mode === 'power'){ g.it += dt; return; }   // charging or loosing the zimmer, she stands her ground
   if (g.knock > 0){ const t = Math.min(dt, g.knock); g.knock -= dt; g.x = Math.max(L.min, Math.min(L.max, g.x + g.knockV * t)); }
   if (g.shove > 0){ const t = Math.min(dt, g.shove); g.shove -= dt; g.x = Math.max(L.min, Math.min(L.max, g.x + g.dir * SHOVE_D / SHOVE_T * t)); }
