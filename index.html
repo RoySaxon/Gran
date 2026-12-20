@@ -482,7 +482,8 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 #toss{background-image:url(ctl-teeth.webp);position:fixed}
 #toss.art:not(.empty){filter:drop-shadow(0 4px 5px rgba(0,0,0,.5));opacity:1}
 #toss.art.empty{filter:grayscale(1) brightness(.7) drop-shadow(0 4px 5px rgba(0,0,0,.5));opacity:.6}
-#toss.art span{position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;font:800 13px/1 'Baloo 2',system-ui,sans-serif!important;color:#fff!important;background:rgba(62,22,6,.9);border:2px solid #f2dfae;border-radius:999px;padding:2px 7px}
+#toss.art span,#toss span#toss-n{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);display:block;z-index:2;min-width:22px;text-align:center;font:800 14px/1 'Baloo 2',system-ui,sans-serif!important;color:#fff!important;-webkit-text-fill-color:#fff;background:rgba(62,22,6,.92)!important;border:2px solid #f2dfae;border-radius:999px;padding:2px 7px;visibility:visible;opacity:1}
+#toss{overflow:visible}
 /* where they sit (Roy 20 Dec): the attack button in the corner; Block and then Teeth on a curve round its left and upper left; pause
    at the right edge above them. No kick buttons (the kicks are the stick's flicks). The stick is bigger, and twice its old size sideways;
    the combo count sits higher, clear of the buttons */
@@ -2587,12 +2588,23 @@ function jagPts(x0, y0, x1, y1, n, amp){
   for (let j = 0; j <= n; j++){ const off = j && j < n ? (Math.random() - 0.5) * amp : 0; pts.push([x0 + dx * j / n - dy / L * off, y0 + dy * j / n + dx / L * off]); }
   return pts;
 }
+// Roy 20 Dec (twice): the Teeth button showed grey with teeth to throw, and no count. Its look is now set straight on the button
+// on every frame, first thing, so no style rule or later step can leave it wrong: full colour with teeth, grey with none, and
+// the count in a gold-rimmed tab under it
+let tossWas = null;
+function teethLook(){
+  const n = Math.max(0, Math.floor(+haul.tooth || 0)), has = n > 0;
+  if (tossN.textContent !== String(n)) tossN.textContent = n;
+  if (tossWas === has) return; tossWas = has;
+  tossBtn.classList.toggle('empty', !has);
+  tossBtn.style.setProperty('filter', has ? 'drop-shadow(0 4px 5px rgba(0,0,0,.5))' : 'grayscale(1) brightness(.7) drop-shadow(0 4px 5px rgba(0,0,0,.5))', 'important');
+  tossBtn.style.setProperty('opacity', has ? '1' : '.6', 'important');
+}
 function hud(){
+  teethLook();
   if (rage !== hudRage){ hudRage = rage; rageFill.style.width = (rage * 100) + '%'; rageEl.classList.toggle('full', rage >= 1); }
   atkLook();
-  crackle(rage >= 1 && !over);
-  if (haul.tooth !== hudTeeth){ hudTeeth = haul.tooth; tossN.textContent = haul.tooth; }
-  if (tossBtn.classList.contains('empty') !== (haul.tooth <= 0)) tossBtn.classList.toggle('empty', haul.tooth <= 0);   // grey only with no teeth to throw
+  try { crackle(rage >= 1 && !over); } catch (_){}
   const charging = zim && zim.phase === 'charge';
   ringEl.hidden = !charging;
   if (charging){ const p = Math.min(1, zimClock(performance.now() / 1000) / CHARGE); ringC.style.strokeDashoffset = 395.8 * (1 - p); }
