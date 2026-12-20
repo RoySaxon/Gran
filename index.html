@@ -32,6 +32,8 @@ html,body{height:100%;background:#1b0f2e;color:#fff;overflow:hidden;font:600 15p
 #stick.live{background:rgba(20,10,40,.5);border-color:rgba(255,255,255,.8)}
 #pad{position:fixed;left:0;bottom:0;width:44vw;height:64vh;z-index:2;touch-action:none}
 [hidden]{display:none!important}
+html.sa,html.sa body{height:var(--apph,100%)}
+html.sa #game,html.sa #load,html.sa #fx,html.sa #end,html.sa #pmenu,html.sa #intro,html.sa #blk,html.sa #bpage,html.sa #brk,html.sa #menu,html.sa .lpop{bottom:auto;height:var(--apph,100%)}
 #knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#fff,#d9c8ff 60%,#9a7ad6);box-shadow:0 3px 8px rgba(0,0,0,.45)}
 #top{position:fixed;top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));
@@ -280,7 +282,7 @@ body.boss #wave,body.boss #foes{display:none!important}
    Bruiser stands at .41 of it */
 @media (orientation:landscape){
   #menu .mbg{--bw:max(119vw, 188.4vh);background-size:var(--bw) auto;background-position:calc(53vw - .53 * var(--bw)) 70%}
-  #mmain{--lw:min(28vw, 46vh);--bh:min(9vh, 40px);--uw:min(32vw, 58vh);--top:max(8px, env(safe-area-inset-top));--sl:calc(14px + env(safe-area-inset-left))}
+  #mmain{--lw:min(38vw, 62vh);--bh:min(9vh, 40px);--uw:min(32vw, 58vh);--top:max(8px, env(safe-area-inset-top));--sl:calc(14px + env(safe-area-inset-left))}
   #mmain .mlogo{left:calc(50vw - .12 * max(119vw, 188.4vh));transform:translateX(-50%);top:auto;bottom:max(6px, env(safe-area-inset-bottom));width:var(--lw)}
   #mmain .mcol{left:max(calc(50vw - (var(--bh) * 760 / 178 * 3 + 16px) / 2), calc(var(--sl) + var(--uw) + 14px));top:calc(var(--top) + (var(--uw) * 178 / 760 - var(--bh)) / 2);display:flex;gap:8px}
   #mmain .mb.sm{flex:none;height:var(--bh);width:calc(var(--bh) * 760 / 178);--fs:calc(var(--bh) * .5)}
@@ -440,6 +442,22 @@ body.boss #wave,body.boss #foes{display:none!important}
 </style>
 </head>
 <body>
+<script>
+// Roy 20 Dec (his screenshot): in the Home Screen app, held upright, the page stopped one status bar short of the bottom of
+// the screen, so the menu picture ended early with an empty strip under it. Here the page is given the screen's full height
+(function(){
+  const sa = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
+  if (!sa || !window.screen || !screen.width) return;
+  const d = Object.getOwnPropertyDescriptor(Window.prototype, 'innerHeight') || Object.getOwnPropertyDescriptor(window, 'innerHeight');
+  const real = () => (d && d.get ? d.get.call(window) : 0) || document.documentElement.clientHeight;
+  const full = () => { const lo = Math.min(screen.width, screen.height), hi = Math.max(screen.width, screen.height); return Math.abs(window.innerWidth - lo) < 3 ? hi : lo; };
+  const H = () => Math.max(real(), full());
+  try { Object.defineProperty(window, 'innerHeight', { configurable: true, get: H }); } catch (_){}
+  const root = document.documentElement, set = () => root.style.setProperty('--apph', H() + 'px');
+  root.classList.add('sa'); set();
+  addEventListener('resize', set); addEventListener('orientationchange', () => setTimeout(set, 250));
+})();
+</script>
 <canvas id="game"></canvas>
 <div id="top"><div id="left"><div class="card" id="g-card"><div class="face"><img alt="" src="face-granny.webp"></div><div class="who"><span class="nm">Granny</span><div class="bar seg" id="g-bar"></div><div class="bar rage" id="g-rage"><b></b></div><div id="hearts" aria-label="Goes at the Bruiser"><i><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21.3 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg></i><i><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21.3 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg></i><i><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21.3 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg></i></div></div></div><div id="loot"><span class="chip" id="loot-penny"><i style="width:26.3px;background-position:-0.0px 0"></i><span>0</span></span><span class="chip" id="loot-bagel"><i style="width:29.6px;background-position:-27.0px 0"></i><span>0</span></span><span class="chip" id="loot-tooth"><i style="width:23.2px;background-position:-57.4px 0"></i><span>0</span></span></div></div><span id="lapc" class="chip">Playthrough 1</span><span id="wave" class="chip">Wave 1</span><div id="foes"></div><button id="toboss" class="chip" type="button">Skip to boss ›</button><button id="pbtn" class="chip" type="button" aria-label="Pause" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button><button id="slow" class="chip" aria-pressed="false">Slow</button></div>
 <div id="bossbar"><span>SERGEI THE BRUISER</span><div class="bar"><b></b></div></div>
@@ -1386,7 +1404,7 @@ const INTRO = (() => {
   const TYPEMS = t => [...t].reduce((s, c) => s + (c === '.' ? 160 : c === ',' ? 120 : 34), 0);
   function typeOn(){
     const t = P[k].t;
-    if (typed >= t.length){ tc = now(); hint.classList.add('on'); return; }   // Roy 19 Dec: it waits for a tap
+    if (typed >= t.length){ tc = now(); advTo = setTimeout(advance, HOLD(t)); return; }   // Roy 20 Dec: the pictures run on by themselves; only the title at the end waits for a tap
     typed++;
     on.textContent = t.slice(0, typed); off.textContent = t.slice(typed);
     const c = t[typed - 1];
@@ -1547,7 +1565,7 @@ function size(){
   dpr = Math.min(window.devicePixelRatio || 1, 2);   // sharper than this costs a lot on a phone and shows nothing more: her frames are about this size
   // in a browser whose bars cover part of the page, only the part that shows counts: the canvas is sized to it
   const vv = window.visualViewport;
-  vh = window.innerHeight || cv.clientHeight; if (vv && vv.height > 50) vh = Math.min(vh, Math.round(vv.height));
+  vh = window.innerHeight || cv.clientHeight; if (vv && vv.height > 50 && !document.documentElement.classList.contains('sa')) vh = Math.min(vh, Math.round(vv.height));   // the Home Screen app keeps the full screen (20 Dec)
   if (cv.style) cv.style.height = vh + 'px';
   vw = cv.clientWidth || window.innerWidth;
   cv.width = Math.round(vw*dpr); cv.height = Math.round(vh*dpr);
@@ -4214,7 +4232,7 @@ function COMIC(P, closing, opt = {}){
     }
     function typeOn(){
       const o = panels[k], t = o.p.t;
-      if (typed >= t.length){ tc = now(); hint.classList.add('on'); return; }   // Roy 19 Dec: it waits for a tap
+      if (typed >= t.length){ tc = now(); if (k + 1 < panels.length || (closing && !endCard)) advTo = setTimeout(advance, HOLD(t)); else hint.classList.add('on'); return; }   // Roy 20 Dec: the panels run on by themselves; the last waits for a tap
       typed++;
       o.on.textContent = t.slice(0, typed); o.off.textContent = t.slice(typed);
       const ch = t[typed - 1];
