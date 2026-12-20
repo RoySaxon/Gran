@@ -986,7 +986,7 @@ const BADGE_STORY = {
   max_hp: 'These boots have marched through three winters, two borders and one very cross goose. She has had them resoled eleven times. The goose never recovered.',
   bagels: 'Irina takes her tea at eleven sharp, war or no war. In 1983 a whole patrol learned the hard way that nobody gets between her and a toasted bagel.',
   pooped: 'Her mother swore a pigeon on the head brings luck. Fifteen pigeons later, Irina is still waiting on the luck, and the headscarf has been through the wash more times than she has.',
-  tsar: 'The number has been in her purse since 1961, on the back of a bus ticket. She was told to ring it only in a real emergency. Three hooligans on a Tuesday counts.'
+  tsar: 'Irina never raises her voice. She raises a phone. The number lives on the back of a 1961 bus ticket, and the man who answers still calls her Comrade and has never once asked what it\u2019s for. She asked for something modest. Moscow doesn\u2019t do modest.'
 };
 let badgeOpen = null;   // the badge whose story is showing
 // TEST ONLY (Roy 16 Dec): tap a badge on Collectibles to unlock it, tap again to lock it. Set to false, or take out,
@@ -4036,18 +4036,35 @@ const STAGE = (() => {
     }
   }
   // an item turning round on the spot, like a coin on a table, faster and bigger for a moment when it's bought
+  // Roy 20 Dec: until it's unlocked the Tsar Bomb shows only as its outline, turning, like the badges' grey outlines
+  let olA = null, olB = null;
+  function contour(pic){
+    const w = pic.width, h = pic.height, r = Math.max(2, Math.round(w / 110));
+    if (!olA || olA.width !== w || olA.height !== h){ olA = document.createElement('canvas'); olB = document.createElement('canvas'); olA.width = olB.width = w; olA.height = olB.height = h; }
+    const a = olA.getContext('2d'), b = olB.getContext('2d'); if (!a || !b) return pic;
+    b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, w, h); b.drawImage(pic, 0, 0);   // the shape, filled grey
+    b.globalCompositeOperation = 'source-in'; b.fillStyle = 'rgb(150,149,156)'; b.fillRect(0, 0, w, h);
+    a.globalCompositeOperation = 'source-over'; a.globalAlpha = 1; a.clearRect(0, 0, w, h);
+    for (let i = 0; i < 8; i++) a.drawImage(pic, Math.round(Math.cos(i * Math.PI / 4) * r), Math.round(Math.sin(i * Math.PI / 4) * r));   // a little wider
+    a.globalCompositeOperation = 'source-in'; a.fillStyle = 'rgba(214,215,221,.92)'; a.fillRect(0, 0, w, h);
+    a.globalCompositeOperation = 'destination-out'; a.drawImage(pic, 0, 0);   // leaving only the rim
+    a.globalCompositeOperation = 'destination-over'; a.globalAlpha = 0.16; a.drawImage(olB, 0, 0);   // and a faint fill inside
+    a.globalAlpha = 1; a.globalCompositeOperation = 'source-over';
+    return olA;
+  }
   function drawTurn(k, t){
     const S = Math.min(W, H) * 0.66, cy = H * 0.46;
+    const look = pic => k === 'bomb' && !bombOn() ? contour(pic) : pic;
     const p = cele && cele.k === k ? (now() - cele.t) / CELE : 1, pop = p < 1 ? 1 + 0.28 * Math.sin(Math.min(1, p / 0.5) * Math.PI) : 1;
     const ang = t * 2.1 + (p < 1 ? 14 * (1 - Math.pow(1 - Math.min(1, p / 0.7), 3)) : 0), cs = Math.cos(ang), bob = Math.sin(t * 2.4) * S * 0.03;
     shadowAt(W / 2, Math.min(H * 0.92, cy + S * 0.58), S * 0.32 * (0.55 + 0.45 * Math.abs(cs)));
     const spin = vid(k, 'spin'), buy = vid(k, 'buy');
     if (live(buy) && !buy.paused && !buy.ended){   // the bought clip, played through to its end
       const pic = keyed(buy); if (pic){ c.drawImage(pic, W / 2 - S * 0.75, cy - S * 0.75, S * 1.5, S * 1.5); return; } }
-    if (live(spin)){ const pic = keyed(spin); if (pic){ remember(k, pic); c.drawImage(pic, W / 2 - S * 0.75 * pop, cy + bob - S * 0.75 * pop, S * 1.5 * pop, S * 1.5 * pop); return; } }
+    if (live(spin)){ const pic = keyed(spin); if (pic){ remember(k, pic); c.drawImage(look(pic), W / 2 - S * 0.75 * pop, cy + bob - S * 0.75 * pop, S * 1.5 * pop, S * 1.5 * pop); return; } }
     // the clip isn't playing yet: its last frame, or its first frame as a picture. Never the drawn stand-in for an item
     // that has clips; with neither in yet, a soft ring turning in the middle
-    const sp = shown(k); if (sp){ c.drawImage(sp, W / 2 - S * 0.75 * pop, cy + bob - S * 0.75 * pop, S * 1.5 * pop, S * 1.5 * pop); return; }
+    const sp = shown(k); if (sp){ c.drawImage(look(sp), W / 2 - S * 0.75 * pop, cy + bob - S * 0.75 * pop, S * 1.5 * pop, S * 1.5 * pop); return; }
     if (STAGE_CLIPS[k]){ c.save(); c.translate(W / 2, cy); c.rotate(t * 4); c.lineWidth = 4; c.lineCap = 'round';
       c.strokeStyle = 'rgba(255,207,74,.75)'; c.beginPath(); c.arc(0, 0, S * 0.14, 0, Math.PI * 1.3); c.stroke(); c.restore(); return; }
     const [front, back] = icon(k);
@@ -4186,7 +4203,8 @@ function renderBadges(stay){
   if (ew) ew.textContent = bombOn() ? 'Unlocked. With a full meter the attack button turns into the bomb: hold it through the 3, 2, 1.'
     : got >= BOMB_AT ? 'The ultimate weapon of destruction. Fully upgrade the zimmer strike to unlock it.'
     : 'The ultimate weapon of destruction. Earn ' + BOMB_AT + ' badges' + (zimMax ? '' : ' and fully upgrade the zimmer strike') + ' to unlock it.';
-  if (eg){ eg.querySelector('.bprog i').style.width = Math.min(100, 100 * got / BOMB_AT) + '%'; eg.querySelector('.bprog span').textContent = Math.min(got, BOMB_AT) + ' / ' + BOMB_AT + ' badges'; }
+  if (eg){ const md = eg.querySelector('.medal'); if (md) md.setAttribute('style', badgeIco(BADGE_ICO_BOMB, bombOn()));   // its outline until it's unlocked
+    eg.querySelector('.bprog i').style.width = Math.min(100, 100 * got / BOMB_AT) + '%'; eg.querySelector('.bprog span').textContent = Math.min(got, BOMB_AT) + ' / ' + BOMB_AT + ' badges'; }
   // a badge earned since the screen was last opened lights up with rays, once; after that it just shows lit
   const fresh = BADGES.filter(b => BADGE.has(b.k) && !BADGE.seen(b.k)).map(b => b.k);
   el.innerHTML = BADGES.map(b => { const on = BADGE.has(b.k), n = b.need ? Math.min(BADGE.count(b.k), b.need) : 0, fi = fresh.indexOf(b.k);
@@ -4221,7 +4239,7 @@ function renderShop(){
     const lv = UPG.wl(k), pips = own ? '<span class="pips">' + '<i class="on"></i>'.repeat(lv) + '<i></i>'.repeat(UP_MAX - lv) + '</span>' : '<span class="sw">' + w.short + '</span>';
     return row(k, '<div class="sinfo"><b>' + w.name + '</b>' + pips + '</div>',
       on ? 'In hand' : own ? 'Yours' : w.price + ' coins', on ? 'eq' : !own && haul.penny < w.price ? 'no' : ''); }).join('')
-    + row('bomb', '<span class="bico qico" aria-hidden="true" style="' + badgeIco(BADGE_ICO_BOMB, true) + '"></span><div class="sinfo"><b>Tsar Bomb</b><span class="sw">' + (bombOn() ? 'Unlocked' : 'Locked') + '</span></div>',
+    + row('bomb', '<span class="bico qico" aria-hidden="true" style="' + badgeIco(BADGE_ICO_BOMB, bombOn()) + '"></span><div class="sinfo"><b>Tsar Bomb</b><span class="sw">' + (bombOn() ? 'Unlocked' : 'Locked') + '</span></div>',
       bombOn() ? 'Ready' : badgesGot() >= BOMB_AT ? 'Max the zimmer' : Math.min(badgesGot(), BOMB_AT) + ' / ' + BOMB_AT + ' badges', bombOn() ? 'eq' : 'no');
   renderStage();
   STAGE.start();
