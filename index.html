@@ -1390,8 +1390,10 @@ const MENU = (() => {
     const was = LEVEL;
     try { localStorage.setItem('gvh-level', String(n)); } catch (_){}
     if (n !== was) RUN.save({ wave: 0, boss: 0, hp: 0, tries: 0 });
-    if (n !== was && gameOn){ leaving = true; BLACK.cut(() => location.reload(), { hold: 600 }); return; }
-    LEVEL = n; play();
+    // the level's pictures and cast are set up as the page loads, so a change of level always starts the page again
+    // (Roy 21 Dec: picking Countryside before the first game left level 1's pictures in place). It opens on the menu
+    if (n !== was){ leaving = true; BLACK.cut(() => location.reload(), { hold: 600 }); return; }
+    play();
   }
   function play(){
     if (leaving || !onPlay || subBack) return;
