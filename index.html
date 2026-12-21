@@ -2085,7 +2085,7 @@ function ambient(dt){
   const viewW = vw / s;
   // pigeons: now and then one flaps across at its own height, either way; now and then one flies into a shop wall or a lamp post
   birdWait -= dt;
-  if (birdWait <= 0){
+  if (birdWait <= 0 && LEVEL !== 4){   // Roy 21 Dec: no pigeons in the countryside
     birdWait = rnd(4, 10);
     let wall = null;
     if (LEVEL !== 4 && Math.random() < 0.4){   // no shop walls or lamp posts out in the country
