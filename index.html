@@ -654,6 +654,9 @@ const BG_W = 12 * 1070, BG_H = 724;   // the street runs for twelve lamp-to-lamp
 // which level is being played (Roy 20 Dec: level 4, the countryside, is the second for the demo). Picked on the Levels screen
 let LEVEL = 1; try { if (localStorage.getItem('gvh-level') === '4') LEVEL = 4; } catch (_){}
 if (LEVEL === 4){ const n = document.getElementById('bossname'); if (n) n.textContent = 'JIMMY DU\u2019HALFWIT'; }
+// Roy's move clips for the countryside (21 Dec): frames on c4m sheets, kept at SC of the stills' size; per foe, which
+// frames make each move. Played at 12 a second
+const C4M = {"SC":0.6,"frames":[[0,734,2491,225,258,-97.1,-257.5],[0,2390,1700,222,262,-94.6,-260.9],[0,931,628,208,267,-95.4,-266.5],[0,2677,340,189,270,-96.5,-269.6],[0,3775,340,206,268,-98.9,-268.3],[0,1181,1167,230,264,-100.1,-264.0],[0,2660,2229,222,259,-98.3,-259.7],[0,3881,1965,201,260,-94.4,-261.5],[0,2131,898,194,265,-94.1,-265.9],[0,1141,628,216,267,-95.4,-269.3],[0,1359,628,224,267,-98.7,-269.0],[0,1593,1434,225,263,-100.9,-265.2],[0,0,2229,225,260,-98.9,-259.7],[0,2327,898,180,265,-78.7,-262.8],[0,2868,340,159,270,-70.5,-266.5],[0,2113,340,145,271,-71.4,-267.1],[0,1585,628,174,267,-79.8,-264.0],[0,2614,1700,222,262,-102.5,-260.3],[0,227,2229,229,260,-107.7,-260.9],[0,1413,1167,189,264,-87.5,-265.2],[0,2260,340,182,271,-76.8,-269.0],[0,3029,340,212,269,-93.8,-267.7],[0,1820,1434,232,263,-111.6,-263.4],[0,2884,2229,235,259,-114.4,-260.9],[0,531,1965,201,261,-95.2,-263.4],[0,2509,898,190,265,-84.8,-266.5],[0,2054,1434,190,263,-87.5,-269.0],[0,458,2229,190,260,-86.5,-266.5],[0,1604,1167,251,264,-140.5,-261.4],[0,295,898,220,266,-107.7,-263.7],[0,0,628,229,268,-101.8,-265.3],[0,3243,340,237,269,-94.9,-267.2],[0,231,628,245,268,-100.2,-267.2],[0,517,898,245,266,-107.7,-265.3],[0,650,2229,232,260,-118.3,-260.8],[0,3121,2229,235,259,-132.5,-258.9],[0,3358,2229,214,259,-102.0,-259.2],[0,734,1965,218,261,-101.4,-261.1],[0,2246,1434,238,263,-99.1,-263.0],[0,2701,898,250,265,-95.3,-264.6],[0,1857,1167,256,264,-93.7,-265.3],[0,2115,1167,265,264,-104.7,-265.3],[0,954,1965,262,261,-109.2,-262.7],[0,884,2229,260,260,-116.9,-259.5],[0,1218,1965,231,261,-91.6,-259.5],[0,2953,898,228,265,-98.0,-264.0],[0,764,898,240,266,-90.5,-264.6],[0,3183,898,242,265,-90.3,-264.0],[0,2838,1700,253,262,-89.4,-261.8],[0,3093,1700,242,262,-87.6,-262.1],[0,2382,1167,233,264,-94.9,-265.0],[0,961,2491,230,258,-92.7,-258.6],[0,1451,1965,236,261,-96.2,-261.4],[0,2486,1434,235,263,-100.8,-264.0],[0,3427,898,210,265,-91.5,-265.3],[0,2617,1167,224,264,-93.6,-265.3],[0,3337,1700,240,262,-93.6,-264.3],[0,1146,2229,256,260,-93.6,-262.1],[0,1689,1965,234,261,-91.6,-261.4],[0,2444,340,231,271,-93.4,-270.4],[0,3639,898,228,265,-87.6,-263.7],[0,2843,1167,235,264,-89.4,-262.7],[0,2027,2491,215,257,-95.3,-257.5],[0,1404,2229,211,260,-93.2,-260.2],[0,2723,1434,216,263,-95.7,-263.5],[0,1006,898,222,266,-98.8,-266.2],[0,3869,898,225,265,-99.2,-265.5],[0,1761,628,227,267,-98.4,-266.8],[0,1990,628,226,267,-97.2,-266.8],[0,2218,628,226,267,-97.5,-266.2],[0,478,628,225,268,-96.9,-267.5],[0,705,628,224,268,-97.3,-267.5],[0,2446,628,222,267,-96.8,-266.8],[0,2670,628,220,267,-96.6,-266.2],[0,0,1167,217,265,-96.6,-265.5],[0,219,1167,215,265,-96.0,-264.8],[0,3080,1167,211,264,-95.6,-264.2],[0,436,1167,212,265,-98.1,-264.2],[0,3293,1167,211,264,-100.4,-264.2],[0,267,340,211,284,-102.6,-283.8],[0,2820,0,212,301,-104.2,-301.4],[0,2607,0,211,302,-105.3,-302.1],[0,3034,0,264,294,-105.9,-294.1],[0,3506,1167,258,264,-106.1,-264.2],[0,3579,1700,264,262,-106.0,-262.2],[0,1617,2229,263,260,-105.9,-260.5],[0,3574,2229,259,259,-105.4,-259.5],[0,3835,2229,251,259,-105.0,-258.8],[0,0,2491,239,259,-103.9,-258.8],[0,241,2491,225,259,-103.5,-258.8],[0,1882,2229,211,260,-103.2,-259.5],[0,1925,1965,211,261,-103.4,-260.2],[0,2138,1965,211,261,-102.9,-260.2],[0,2351,1965,211,261,-102.4,-260.5],[0,2564,1965,211,261,-101.9,-260.8],[0,3845,1700,211,262,-101.4,-261.5],[0,2244,2491,257,257,-114.6,-259.3],[0,1193,2491,261,258,-117.3,-260.0],[0,1456,2491,276,258,-130.7,-260.0],[0,1734,2491,291,258,-143.4,-260.0],[0,2777,1965,305,261,-150.0,-261.3],[0,2941,1434,275,263,-124.0,-262.7],[0,3218,1434,277,263,-130.0,-264.0],[0,3497,1434,264,263,-121.3,-264.0],[0,3763,1434,264,263,-124.6,-263.3],[0,0,1700,263,263,-127.3,-264.0],[0,3766,1167,263,264,-128.7,-264.7],[0,265,1700,264,263,-129.3,-264.7],[0,0,1434,263,264,-129.3,-264.7],[0,265,1434,264,264,-129.3,-264.7],[0,531,1434,263,264,-128.7,-264.7],[0,650,1167,264,265,-128.7,-264.7],[0,531,1700,265,263,-128.0,-264.0],[0,796,1434,265,264,-127.3,-264.0],[0,798,1700,264,263,-126.7,-263.3],[0,1064,1700,263,263,-125.3,-262.7],[0,0,1965,263,262,-124.0,-261.3],[0,3084,1965,264,261,-123.3,-260.3],[0,3350,1965,264,261,-122.6,-259.3],[0,468,2491,264,259,-122.0,-258.7],[0,2095,2229,267,260,-122.6,-258.7],[0,2364,2229,294,260,-123.3,-259.3],[0,3616,1965,263,261,-123.3,-260.7],[0,1329,1700,263,263,-124.0,-262.0],[0,1594,1700,264,263,-125.3,-262.7],[0,1860,1700,263,263,-126.0,-262.7],[0,2125,1700,263,263,-126.7,-262.7],[0,265,1965,264,262,-127.3,-262.0],[0,1063,1434,263,264,-132.7,-264.7],[0,1328,1434,263,264,-133.3,-264.7],[0,916,1167,263,265,-133.3,-265.3],[0,1230,898,303,266,-132.0,-266.7],[0,2892,628,301,267,-130.0,-268.0],[0,3195,628,299,267,-128.7,-267.3],[0,3496,628,298,267,-127.3,-266.7],[0,1535,898,297,266,-126.0,-266.0],[0,1834,898,295,266,-124.6,-266.0],[0,3796,628,294,267,-123.3,-266.7],[0,0,898,293,267,-122.0,-266.7],[0,3482,340,291,269,-120.0,-268.7],[0,1822,340,289,273,-118.0,-272.7],[0,480,340,265,279,-116.0,-279.4],[0,0,340,265,286,-114.6,-286.1],[0,3575,0,265,289,-114.3,-289.4],[0,3300,0,273,294,-122.0,-294.1],[0,1539,340,281,275,-132.0,-275.0],[0,1274,340,263,276,-113.0,-276.0],[0,747,340,262,277,-112.6,-276.7],[0,1011,340,261,277,-112.6,-276.7],[0,0,0,329,338,-118.8,-337.8],[0,657,0,321,337,-110.2,-336.0],[0,980,0,333,336,-122.4,-335.1],[0,2284,0,321,335,-112.6,-335.1],[0,1315,0,320,336,-114.5,-336.0],[0,1637,0,321,336,-115.8,-337.8],[0,1960,0,322,336,-116.6,-336.9],[0,331,0,324,338,-117.7,-335.1]],"types":{"poacher":{"walk":[0,1,2,3,4,5,6,7,8,9,10,11,12]},"stag":{"walk":[13,14,15,16,17,18,19,20,21,22,23,24,25,26,27]},"morris":{"walk":[28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44]},"eggwife":{"walk":[45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61],"raise":[62,63,64,65,66,67,69],"jab":[70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95],"guard":[67,68,69,70,70,69,68]},"quad":{"walk":[96,97,98,99],"raise":[100,101,102,103,104,105,106],"guard":[109,110,111,112,113,114,114,113,112,111,110],"jab":[107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127],"backfire":[128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148]},"jimmy":{"walk":[149,150,151,152,153,154,155,156,155,154,153,152,151,150]}}};
 const C4 = Object.assign({"road": [[0, 0, 712, 494], [716, 0, 708, 494], [1428, 0, 711, 494]], "props": {"boghut": [0, 0, 1060, 701], "oak": [1064, 0, 500, 470], "deadtree": [1568, 0, 362, 444], "signpost": [1934, 0, 318, 387], "pubsign": [2256, 0, 177, 366], "scarecrow": [0, 705, 312, 356], "well": [316, 705, 247, 308], "tractor": [567, 705, 314, 253], "haybales": [885, 705, 262, 225], "sheepbones": [1151, 705, 160, 129], "cowbones": [1315, 705, 270, 125]}, "propsK": 0.7, "geese": [113, 95, 8], "foes": {"poacher": [0, 0, 388, 440, 198.5], "stag": [392, 0, 367, 440, 183.0], "quad": [763, 0, 440, 440, 217.0], "morris": [1207, 0, 481, 440, 240.5], "eggwife": [0, 444, 422, 440, 183.5], "sheep4": [426, 444, 483, 260, 241.5], "sheep1": [913, 444, 414, 260, 207.0], "sheep2": [1331, 444, 307, 260, 153.5], "sheep3": [0, 888, 417, 260, 208.5], "goose1": [421, 888, 311, 260, 155.5], "goose2": [736, 888, 317, 260, 158.5], "goose3": [1057, 888, 347, 260, 173.5]}}, {
   sky: { K: 1.5, base: 470, par: 0.15 }, fields: { K: 0.55, base: 500, par: 0.4 }, roadK: 0.75, roadTop: 410, propK: 0.75 / 0.7,
   order: [0, 1, 0, 2, 0, 2, 1, 0],
@@ -831,21 +834,36 @@ function pupPose(f, h, kind, ranged){
   return P;
 }
 function puppet(key){
-  const D = PUP[key], R = C4.foes[key], [sx0, sy0, w, h, fx] = R, K = D.K, ranged = !!D.ranged, beast = D.kind !== 'man' && D.kind !== 'quad';
+  const D = PUP[key], R = C4.foes[key], [sx0, sy0, w, h, fx] = R, ranged = !!D.ranged, beast = D.kind !== 'man' && D.kind !== 'quad';
+  const CL = C4M.types[key], SC = C4M.SC, K = CL ? D.K / SC : D.K, H = CL ? h * SC : h;
   const F0 = ['c4-foes', sx0, sy0, w, h, -fx, -h, [-w * 0.28, w * 0.28], 0, 0];
-  const guard = range(100, 123);
-  return { F: () => F0, IMG: () => 'c4-foes', K, r: 1, height: h, fps: 24, walk: range(0, 23), guard, lieEnd: 520, ranged, shot: D.shot,
-    pose: f => pupPose(f, h, D.kind, ranged),
-    SEQ: { raise: range(200, 211), lower: range2(211, 200), jab: range(300, ranged ? 327 : 318), startle: range(400, 429),
+  // a clip frame: its sheet, its place there, and where it sits against the feet
+  const CF = i => { const q = C4M.frames[i]; return ['c4m-' + q[0], q[1], q[2], q[3], q[4], q[5], q[6], [-q[3] * 0.25, q[3] * 0.25], 0, 0]; };
+  const part = { 1: 'walk', 2: 'raise', 3: 'jab', 4: 'guard', 5: 'backfire' };
+  const base = CL && CL.walk ? CF(CL.walk[0]) : F0;   // the stand-in poses use the clip's own first walking frame, so sizes match
+  const F = f => { if (f >= 1000){ const L = CL[part[Math.floor(f / 1000)]]; return CF(L[Math.min(L.length - 1, f % 1000)]); } return base; };
+  const twice = (n, L) => L ? [].concat(...L.map((_, i) => [n + i, n + i])) : null;   // each clip frame held for two, so the clips run at 12 a second
+  const walk = twice(1000, CL && CL.walk) || range(0, 23), guard = twice(4000, CL && CL.guard) || range(100, 123);
+  const raise = twice(2000, CL && CL.raise) || range(200, 211), jab = twice(3000, CL && CL.jab) || range(300, ranged ? 327 : 318);
+  const at = (n, L, src) => n + Math.max(0, L.indexOf(src));   // the clip frame taken from the source frame nearest src
+  const release = CL && CL.jab ? 3000 + (key === 'quad' ? 14 : 12) : 312;
+  const T = { F, IMG: f => F(f)[0], K, r: 1, height: H, fps: 24, walk, guard, lieEnd: 520, ranged, shot: D.shot,
+    pose: f => f >= 1000 ? NOPOSE : pupPose(f, base[4], D.kind, ranged),
+    SEQ: { raise, lower: raise.slice().reverse(), jab, startle: range(400, 429),
       fall: range(500, 556), kicked: range(500, 556), sweep: range(500, 556), die: range(500, 520), kickedDie: range(500, 520), sweepDie: range(500, 520) },
-    GUARD_AT: { raise: 100, jab: 100, startle: 100, fall: 100, kicked: 100, sweep: 100 },
+    GUARD_AT: { raise: guard[0], jab: guard[0], startle: guard[0], fall: guard[0], kicked: guard[0], sweep: guard[0], backfire: guard[0] },
     LIE: { die: 520, kickedDie: 520, sweepDie: 520 },
-    LEAVE_GUARD: { jab: guard, walk: guard }, NEXT: ranged ? { fall: 'raise', kicked: 'raise', sweep: 'raise' } : {}, walkFrom: 0,
-    speed: () => SPEED.goon * (beast ? 1.3 : 1), step: () => beast ? 9 : 13,
-    canRaise: k => k % 12 >= 9, jabLands: f => f >= 309, tip: () => ranged ? w * K * 0.45 : D.reach, tipY: ranged ? h * K * 0.7 : h * K * 0.6,
-    release: 312, jabKeep: true, fallKeep: true,
-    down: ranged ? 1.5 : beast ? 2 : 3, die: ranged ? 3 : beast ? 4 : 6, top: h * K, half: Math.max(36, w * K * 0.22) };
+    LEAVE_GUARD: { jab: guard, walk: guard }, NEXT: ranged ? { fall: 'raise', kicked: 'raise', sweep: 'raise' } : {}, walkFrom: walk[0],
+    speed: () => SPEED.goon * (beast ? 1.3 : 1), step: () => SPEED.goon * (beast ? 1.3 : 1) * walk.length / 24,
+    canRaise: k => k % 12 >= 9, jabLands: f => !ranged && f >= (CL && CL.jab ? 3000 + Math.floor(CL.jab.length / 2) : 309),
+    tip: () => ranged ? w * D.K * 0.45 : D.reach, tipY: ranged ? h * D.K * 0.7 : h * D.K * 0.6,
+    release, jabKeep: true, fallKeep: true,
+    down: ranged ? 1.5 : beast ? 2 : 3, die: ranged ? 3 : beast ? 4 : 6, top: h * D.K, half: Math.max(36, w * D.K * 0.22) };
+  // the quad yob's catapult now and then snaps back into his own face: once, at this frame (Roy 21 Dec)
+  if (CL && CL.backfire){ T.SEQ.backfire = twice(5000, CL.backfire); T.bfHit = 5011; }
+  return T;
 }
+const NOPOSE = { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, pv: 0 };
 // the countryside's cast: the farmhands take six hits, the animals four and are quicker, the two who throw take three
 const ROSTER4 = {
   him: [['Nobby', 'poacher'], ['Ferret Fred', 'poacher'], ['Stag Gaz', 'stag'], ['Cider Craig', 'stag'], ['Jingle Jim', 'morris'], ['Morris Morris', 'morris']],
@@ -1171,12 +1189,12 @@ const MUSIC = (() => {
     // the start of each file is trimmed so the music is there from the first moment (panel 0.43 s, waves 0.02 s, bintro 0.14 s)
     panel: { f: 'music/panel2.mp3', end: 115.77, xf: 1.5 },
     story: { f: 'music/story.mp3', end: 154.8, xf: 1.5 },   // Roy's intro track (Dec 15): under the story pictures after Unleash; the menu keeps panel
-    waves: { f: 'music/waves2.mp3', end: 158.48, xf: 2 },
+    waves: LEVEL === 4 ? { f: 'music/country.mp3', end: 89.9, xf: 1.5 } : { f: 'music/waves2.mp3', end: 158.48, xf: 2 },   // Roy 21 Dec: his village jig in the countryside
     bintro: { f: 'music/bintro3.mp3' },   // Roy 19 Dec: the slow, quiet first 5.8 s cut off, so it opens on the big hit
     fight: { f: 'music/fight.mp3', end: 163.3, xf: 1 },
     win: { f: 'music/win.mp3' }
   };
-  const LEVEL = 0.56, DUCK = 0.45;   // the music's level under the effects (0.4 until 14 Dec; Roy wanted it a bit louder)
+  const MUSIC_LEVEL = 0.56, DUCK = 0.45;   // the music's level under the effects (0.4 until 14 Dec; Roy wanted it a bit louder)
   const can = typeof Audio !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext);
   let ctx = null, bus = null, duckG = null, want = null, cur = null, ducked = false;
   const decks = [];
@@ -1229,7 +1247,7 @@ const MUSIC = (() => {
   function hook(){
     if (!can || ctx) return;
     ctx = SFX.ctx; if (!ctx || !SFX.out) { ctx = null; return; }
-    bus = ctx.createGain(); bus.gain.value = LEVEL * SETTINGS.gain('music'); duckG = ctx.createGain(); duckG.gain.value = ducked ? DUCK : 1;
+    bus = ctx.createGain(); bus.gain.value = MUSIC_LEVEL * SETTINGS.gain('music'); duckG = ctx.createGain(); duckG.gain.value = ducked ? DUCK : 1;
     bus.connect(duckG); duckG.connect(SFX.out);
     // a phone only lets a player make sound after it has played once inside a touch, so each one plays a moment of silence now
     for (let i = 0; i < 4; i++){
@@ -1240,7 +1258,7 @@ const MUSIC = (() => {
     }
   }
   if (can) SFX.onUnlock(hook);
-  SETTINGS.on(k => { if (k === 'music' && bus) ramp(bus.gain, LEVEL * SETTINGS.gain('music'), 0.08); });
+  SETTINGS.on(k => { if (k === 'music' && bus) ramp(bus.gain, MUSIC_LEVEL * SETTINGS.gain('music'), 0.08); });
   // tucked away while the page is hidden, and carried on where it was when it comes back
   document.addEventListener('visibilitychange', () => {
     for (const d of decks){
@@ -1818,7 +1836,7 @@ function newWave(i){
   if (i === WAVES.length - 1 && !newWave.warm && window.fetch){
     newWave.warm = true;
     for (const [, f] of BOSS_LIST) fetch(f).then(r => r.blob()).catch(() => {});
-    for (const m of ['bru-1', 'bru-2', 'bru-3', 'bru-4']) fetch(m + '.webp').then(r => r.blob()).catch(() => {});
+    for (const m of LEVEL === 4 ? ['jim-1', 'jim-2', 'jim-3'] : ['bru-1', 'bru-2', 'bru-3', 'bru-4']) fetch(m + '.webp').then(r => r.blob()).catch(() => {});
     MUSIC.warm('bintro', 'fight');
   }
   const nHer = W.girls[0] + Math.floor(Math.random() * (W.girls[1] - W.girls[0] + 1));
@@ -3288,6 +3306,7 @@ function goonStep(g, dt){
     const T = o.t, L = T.SEQ[o.clip], f = goonFrame();
     // the can man lets go of his can at this frame of his throw
     if (T.ranged && o.clip === 'jab' && !o.punched && f >= T.release){ o.punched = true; throwCan(o); }
+    if (o.clip === 'backfire' && !o.punched && f >= T.bfHit){ o.punched = true; o.hp = Math.min(T.die - 0.5, o.hp + 1); o.ohHp = o.hp - 1; sfx('s_can_ping', { vary: 0.08, gap: 0 }); shake = Math.max(shake, 0.06); }
     // his jab lands if she is still within reach when his arm is at full stretch
     if (o.clip === 'jab' && !o.punched && T.jabLands(f) && Math.abs(g.x - o.x) < WANT + 30 && (g.x - o.x) * o.face > -20){
       o.punched = true;
@@ -3402,7 +3421,7 @@ function canMan(g, o, dt){
   // and once settled he stays a little while, unless she is right on him or he's at the edge of the screen
   const settled = o.modeT < CAN.dwell;
   if ((gap < CAN.near * (settled ? 0.5 : 0.8) && !cornered) || (gap > CAN.far + 80 && !settled) || o.x < camX + 30 || o.x > camX + viewW - 30){ playClip('lower', 'walk'); return; }
-  if (o.jabT <= 0 && granny.safe <= 0 && !(granny.mode === 'clip' && granny.kind === 'hurt') && canToss(o)){ o.punched = false; playClip('jab', 'guard'); return; }
+  if (o.jabT <= 0 && granny.safe <= 0 && !(granny.mode === 'clip' && granny.kind === 'hurt') && canToss(o)){ o.punched = false; playClip(o.t.SEQ.backfire && Math.random() < 0.22 ? 'backfire' : 'jab', 'guard'); return; }
   o.gt += dt;
 }
 const cans = [];
@@ -3749,6 +3768,13 @@ function drawJimmy(){
   else dy = Math.sin(t * 3) * h * 0.006;
   const tint = b.flash > 0 ? 'rgba(255,255,255,' + (0.6 * b.flash / BOSS.flash).toFixed(2) + ')' : b.raged ? 'rgba(200,20,10,.32)' : '';
   const RR = Math.max(R[2], R[3]) * k * 1.15;
+  // on foot and walking: Roy's walk clip (21 Dec), played forwards then back so his wellie stays on the one leg
+  const JW = C4M.types.jimmy && C4M.types.jimmy.walk, cm = imgs['c4m-0'];
+  if (onFoot && JW && cm && (a === 'walk' || a === 'walkOut' || a === 'run')){
+    const q = C4M.frames[JW[Math.floor(t * 12) % JW.length]], kk = k / C4M.SC, ci = imgs['c4m-' + q[0]];
+    if (ci){ lit((c, ox, oy2) => { c.setTransform(face * kk, 0, 0, kk, X - ox, groundY - oy2); c.drawImage(ci, q[1], q[2], q[3], q[4], q[5], q[6], q[3], q[4]); },
+      groundY - h * k, groundY, [X - RR, groundY - RR, X + RR, groundY + RR * 0.3], 0, tint); return; }
+  }
   lit((c, ox, oy2) => {
     c.setTransform(face * k, 0, 0, k, X - ox, groundY - oy2); c.translate(dx, dy); c.rotate(rot);
     c.drawImage(im, R[0], R[1], R[2], R[3], -R[4], -R[3], R[2], R[3]);
@@ -4659,7 +4685,7 @@ if (shopEl) shopEl.addEventListener('keydown', e => {
 const gBar = document.getElementById('g-bar'), gCard = document.getElementById('g-card'), qEl = document.getElementById('qfaces'), qNum = document.getElementById('qn');
 // Skip to boss: from any wave, straight to the Bruiser's page, with Granny at full health and five more dentures to throw
 function skipToBoss(){
-  if (boss || BRU.live || OUTRO.live || restart.busy || !imgs.granny0) return;
+  if (boss || BRU.live || JIM.live || OUTRO.live || restart.busy || !imgs.granny0) return;
   granny.knock = 0; brkOn = false; brkEl.hidden = true; endEl.hidden = true; koT = -1; endT = -1;
   BADGE.spoil();   // the test skip doesn't count towards Untouchable
   waveNo = WAVES.length - 1; W = WAVES[waveNo];
@@ -4987,6 +5013,12 @@ const BRU = COMIC([
     { m: 'bru-2', t: 'Long time no see, Irina. Ready to meet your late husband?', x: .03, y: .04, w: .54, to: [.54, .42] },
     { m: 'bru-4', t: 'HA HA HA! Want your locket? Come and get it!', shout: 1, x: .33, y: .04, w: .4, to: [.27, .28] }
   ], null, { hold: t => 1200 + 25 * t.length, delay: [400, 380], slide: 0.35, cut: { music: 'fight', xf: 0 }, tap: 'Tap to teach them a lesson' });
+// Jimmy's page before his fight (Roy 21 Dec, his three panels)
+const JIM = COMIC([
+    { m: 'jim-1', t: 'Oi! Private property, nan!', shout: 1, x: .55, y: .04, w: .4, to: [.5, .2] },
+    { m: 'jim-2', t: 'Jimmy Du\u2019Halfwit? Skinny sends his regards.', x: .6, y: .05, w: .36, to: [.6, .32] },
+    { m: 'jim-3', t: 'Cow\u2019s long gone! Get \u2019er, Trevor!', shout: 1, x: .45, y: .03, w: .5, to: [.42, .2] }
+  ], null, { hold: t => 1200 + 25 * t.length, delay: [400, 380], slide: 0.35, cut: { music: 'fight', xf: 0 }, tap: 'Tap to teach him a lesson' });
 const OUTRO = COMIC([
   { m: 'out-1', t: 'Down goes Sergei.', box: 1, x: .03, y: .05, w: .42 },
   { m: 'out-2', t: 'Bus ticket... kebab... fluff. WHERE is my locket?!', x: .05, y: .04, w: .52, to: [.6, .43] },
@@ -5002,7 +5034,7 @@ function bruiser(){
   BLACK.cut(() => {
     freeList(GOON_LIST);
     const ready = loadList(BOSS_LIST);
-    (LEVEL === 4 ? f => f() : BRU.run)(() => ready.then(() => { warmUp(); startBoss(); }, e => {   // Jimmy's comic page comes with Roy's panels
+    (LEVEL === 4 ? JIM.run : BRU.run)(() => ready.then(() => { warmUp(); startBoss(); }, e => {   // Jimmy's own page in the country
       endEl.querySelector('h2').textContent = 'The Bruiser didn\u2019t load';
       endEl.querySelector('p').textContent = 'His pictures did not load (' + ((e && e.message) || e) + '). Try reopening the page.';
       againBtn.hidden = true; endEl.hidden = false;
@@ -5101,7 +5133,7 @@ if (toMenuBtn) toMenuBtn.addEventListener('click', e => { e.stopPropagation(); t
 // ---- the pause button and its drop-down: Resume, Settings, Upgrades, Main menu, and the sound on and off.
 // Everything on the street stands still while it is open. Leaving for the menu keeps the fight just as it was
 const pBtn = document.getElementById('pbtn'), pMenu = document.getElementById('pmenu');
-const canPause = () => gameOn && !paused && !MENU.open && !BRU.live && !OUTRO.live && !BLACK.busy && !restart.busy;
+const canPause = () => gameOn && !paused && !MENU.open && !BRU.live && !JIM.live && !OUTRO.live && !BLACK.busy && !restart.busy;
 function showPause(on){ if (pMenu) pMenu.hidden = !on; if (pBtn) pBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); }
 function pauseGame(){
   if (!canPause()) return false;
@@ -5153,7 +5185,7 @@ function pickUp(){
     MUSIC.play('waves', 0.2); startAtWave(at);
   } else { MUSIC.play('waves', 0.2); callWave(); }
 }
-addEventListener('keydown', e => { if (e.key === 'Enter' && over && !MENU.open && !BRU.live && !OUTRO.live && !brkOn && endEl.hidden === false) again(); });
+addEventListener('keydown', e => { if (e.key === 'Enter' && over && !MENU.open && !BRU.live && !JIM.live && !OUTRO.live && !brkOn && endEl.hidden === false) again(); });
 showGranny(false);
 function swing(){ press('swing'); }
 atkBtn.addEventListener('pointerdown', e => { e.preventDefault(); try { atkBtn.setPointerCapture(e.pointerId); } catch (_){}; atkBtn.classList.add('on'); atkDown = true; atkPress(); });
@@ -5180,7 +5212,7 @@ addEventListener('keyup', e => { if (e.key === 'v') blockHeld = false; });
 const slowBtn = document.getElementById('slow');
 slowBtn.addEventListener('click', () => { slow = !slow; slowBtn.setAttribute('aria-pressed', slow); });
 
-const gameReady = INTRO.go.then(() => Promise.all(['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer'].concat(LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss'] : []).map(n => load(n, n + '.webp')).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
+const gameReady = INTRO.go.then(() => Promise.all(['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer'].concat(LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4m-0'] : []).map(n => load(n, n + '.webp')).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
     .concat(Array.from({ length: GG2.sheets }, (_, i) => load('grannyB' + i, 'gB3-' + i + '.webp')))
     .concat(Array.from({ length: GG3.sheets }, (_, i) => load('grannyC' + i, 'gC2-' + i + '.webp')))
     .concat(Array.from({ length: GV3.sheets }, (_, i) => load('goonw' + i, 'vB2-' + i + '.webp')))
