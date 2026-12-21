@@ -660,6 +660,7 @@ const C4M = {"SC":0.6,"frames":[[0,734,2491,225,258,-97.1,-257.5],[0,2390,1700,2
 const C4 = Object.assign({"road": [[0, 0, 712, 494], [716, 0, 708, 494], [1428, 0, 711, 494]], "props": {"boghut": [0, 0, 1060, 701], "oak": [1064, 0, 500, 470], "deadtree": [1568, 0, 362, 444], "signpost": [1934, 0, 318, 387], "pubsign": [2256, 0, 177, 366], "scarecrow": [0, 705, 312, 356], "well": [316, 705, 247, 308], "tractor": [567, 705, 314, 253], "haybales": [885, 705, 262, 225], "sheepbones": [1151, 705, 160, 129], "cowbones": [1315, 705, 270, 125]}, "propsK": 0.7, "geese": [113, 95, 8], "foes": {"poacher": [0, 0, 388, 440, 198.5], "stag": [392, 0, 367, 440, 183.0], "quad": [763, 0, 440, 440, 217.0], "morris": [1207, 0, 481, 440, 240.5], "eggwife": [0, 444, 422, 440, 183.5], "sheep4": [426, 444, 483, 260, 241.5], "sheep1": [913, 444, 414, 260, 207.0], "sheep2": [1331, 444, 307, 260, 153.5], "sheep3": [0, 888, 417, 260, 208.5], "goose1": [421, 888, 311, 260, 155.5], "goose2": [736, 888, 317, 260, 158.5], "goose3": [1057, 888, 347, 260, 173.5]}}, {
   sky: { K: 1.5, base: 470, par: 0.15 }, fields: { K: 0.55, base: 500, par: 0.4 }, roadK: 0.75, roadTop: 410, propK: 0.75 / 0.7,
   order: [0, 1, 0, 2, 0, 2, 1, 0],
+  shots: { pebble: [0, 0, 71, 56, 26], apple: [75, 0, 113, 100, 34], mud: [192, 0, 126, 85, 36], band: [322, 0, 158, 106, 60] },   // Roy's catapult shots: place on c4-shots, and width drawn in the street
   boss: { ride: [0, 0, 608, 560, 304.0], foot: [612, 0, 537, 560, 221.0], chew: [1153, 0, 466, 300, 233.0], K: 0.74 },
   line: [['signpost', 320, 600], ['oak', 1250, 600], ['well', 2300, 604], ['cowbones', 3300, 618], ['scarecrow', 4350, 600], ['tractor', 5400, 604],
     ['boghut', 6500, 604, 0.8], ['deadtree', 7550, 600], ['sheepbones', 8600, 618], ['pubsign', 9480, 600], ['haybales', 10700, 604], ['oak', 11800, 600], ['well', 12500, 604]]
@@ -3306,7 +3307,7 @@ function goonStep(g, dt){
     const T = o.t, L = T.SEQ[o.clip], f = goonFrame();
     // the can man lets go of his can at this frame of his throw
     if (T.ranged && o.clip === 'jab' && !o.punched && f >= T.release){ o.punched = true; throwCan(o); }
-    if (o.clip === 'backfire' && !o.punched && f >= T.bfHit){ o.punched = true; o.hp = Math.min(T.die - 0.5, o.hp + 1); o.ohHp = o.hp - 1; sfx('s_can_ping', { vary: 0.08, gap: 0 }); shake = Math.max(shake, 0.06); }
+    if (o.clip === 'backfire' && !o.punched && f >= T.bfHit){ o.punched = true; cans.push({ o, x: o.x + o.face * 25, y: FEET.goon - T.top * 0.78, vx: -o.face * 160, vy: -380, a: 0, live: false, bounces: 0, fade: 1, shot: 'band' }); o.hp = Math.min(T.die - 0.5, o.hp + 1); o.ohHp = o.hp - 1; sfx('s_can_ping', { vary: 0.08, gap: 0 }); shake = Math.max(shake, 0.06); }
     // his jab lands if she is still within reach when his arm is at full stretch
     if (o.clip === 'jab' && !o.punched && T.jabLands(f) && Math.abs(g.x - o.x) < WANT + 30 && (g.x - o.x) * o.face > -20){
       o.punched = true;
@@ -3430,7 +3431,8 @@ function throwCan(o){
   sfx('can_throw', { vary: 0.06 });
   const T = o.t, x0 = o.x + o.face * T.tip(), y0 = FEET.goon + o.dy - T.tipY;
   const tx = granny.x, ty = FEET.granny - 170, t = Math.max(0.25, Math.min(1.4, Math.abs(tx - x0) / CAN.vx));
-  cans.push({ o, x: x0, y: y0, vx: (tx - x0) / t, vy: (ty - y0 - 0.5 * CAN.gravity * t * t) / t, a: 0, live: true, bounces: 0, fade: 1, shot: T.shot });
+  const shot = T.shot === 'stone' ? ['pebble', 'apple', 'mud'][Math.floor(Math.random() * 3)] : T.shot;   // the quad yob fires whatever he picked up
+  cans.push({ o, x: x0, y: y0, vx: (tx - x0) / t, vy: (ty - y0 - 0.5 * CAN.gravity * t * t) / t, a: 0, live: true, bounces: 0, fade: 1, shot });
 }
 function canFly(dt){
   for (let i = cans.length - 1; i >= 0; i--){
@@ -3459,6 +3461,7 @@ function drawCans(){
       cx.save(); cx.globalAlpha = Math.max(0, c.fade); cx.translate(px, py);
       if (c.shot === 'egg' && c.splat){ cx.fillStyle = '#fff8e8'; cx.beginPath(); cx.ellipse(0, 0, 22 * s, 7 * s, 0, 0, Math.PI * 2); cx.fill(); cx.fillStyle = '#ffc928'; cx.beginPath(); cx.arc(2 * s, -1 * s, 7 * s, 0, Math.PI * 2); cx.fill(); }
       else if (c.shot === 'egg'){ cx.rotate(c.a); cx.fillStyle = '#fbf3e2'; cx.strokeStyle = '#8a6a48'; cx.lineWidth = 1.5 * s; cx.beginPath(); cx.ellipse(0, 0, 8 * s, 11 * s, 0, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
+      else if (imgs['c4-shots'] && C4.shots[c.shot]){ const r = C4.shots[c.shot], w2 = r[4] * s, h2 = w2 * r[3] / r[2]; cx.rotate(c.shot === 'band' ? c.a * 0.4 : c.a); cx.drawImage(imgs['c4-shots'], r[0], r[1], r[2], r[3], -w2 / 2, -h2 / 2, w2, h2); }
       else { cx.rotate(c.a); cx.fillStyle = '#8b8178'; cx.strokeStyle = '#4a423c'; cx.lineWidth = 1.5 * s; cx.beginPath(); cx.ellipse(0, 0, 8 * s, 6 * s, 0, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
       cx.restore(); continue;
     }
@@ -5212,7 +5215,7 @@ addEventListener('keyup', e => { if (e.key === 'v') blockHeld = false; });
 const slowBtn = document.getElementById('slow');
 slowBtn.addEventListener('click', () => { slow = !slow; slowBtn.setAttribute('aria-pressed', slow); });
 
-const gameReady = INTRO.go.then(() => Promise.all(['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer'].concat(LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4m-0'] : []).map(n => load(n, n + '.webp')).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
+const gameReady = INTRO.go.then(() => Promise.all(['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer'].concat(LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4m-0', 'c4-shots'] : []).map(n => load(n, n + '.webp')).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
     .concat(Array.from({ length: GG2.sheets }, (_, i) => load('grannyB' + i, 'gB3-' + i + '.webp')))
     .concat(Array.from({ length: GG3.sheets }, (_, i) => load('grannyC' + i, 'gC2-' + i + '.webp')))
     .concat(Array.from({ length: GV3.sheets }, (_, i) => load('goonw' + i, 'vB2-' + i + '.webp')))
