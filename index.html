@@ -659,7 +659,7 @@ const C4 = Object.assign({"road": [[0, 0, 712, 494], [716, 0, 708, 494], [1428, 
   order: [0, 1, 0, 2, 0, 2, 1, 0],
   boss: { ride: [0, 0, 608, 560, 304.0], foot: [612, 0, 537, 560, 221.0], chew: [1153, 0, 466, 300, 233.0], K: 0.74 },
   line: [['signpost', 320, 600], ['oak', 1250, 600], ['well', 2300, 604], ['cowbones', 3300, 618], ['scarecrow', 4350, 600], ['tractor', 5400, 604],
-    ['boghut', 6500, 604, 0.8], ['deadtree', 7550, 600], ['sheepbones', 8600, 618], ['pubsign', 9650, 600], ['haybales', 10700, 604], ['oak', 11800, 600], ['well', 12500, 604]]
+    ['boghut', 6500, 604, 0.8], ['deadtree', 7550, 600], ['sheepbones', 8600, 618], ['pubsign', 9480, 600], ['haybales', 10700, 604], ['oak', 11800, 600], ['well', 12500, 604]]
 });
 // Granny is frames from her own video clip too
 const GG = GRANNYVID;
@@ -2215,6 +2215,9 @@ function drawCountry(){
       if (i & 1){ cx.save(); cx.translate(X + w * s, 0); cx.scale(-1, 1); cx.drawImage(fi, 0, sy(top), w * s + 1, h * s); cx.restore(); }
       else cx.drawImage(fi, X, sy(top), w * s + 1, h * s);
     } }
+  // the inn behind the pub sign (Roy 21 Dec), drawn here until his picture comes: its lower half stands behind the fence
+  if (!imgs['c4-inn']) drawInnCode(9780, 520);
+  else { const im = imgs['c4-inn'], k = C4.innK || 0.75, w = im.width * k, h = im.height * k; cx.drawImage(im, sx(9780 - w / 2), sy(540 - h), w * s, h * s); }
   // the dirt road with its fence, wall and gate behind it, and the same dirt on down past the bottom of the picture
   { const k = C4.roadK, R = C4.road, w = R[0][2] * k, h = R[0][3] * k, top = C4.roadTop;
     cx.fillStyle = '#84690f'; cx.fillRect(0, sy(top + h) - 2, vw, vh);
@@ -2239,6 +2242,21 @@ function drawCountry(){
       if (ge){ const [fw, fh, n] = C4.geese, fr = Math.floor(f.t * 11 + j * 3) % n, gw = 58 * s, gh = gw * fh / fw;
         cx.save(); cx.translate(X, Y); cx.scale(f.dir, 1); cx.drawImage(ge, fr * fw, 0, fw, fh, -gw / 2, -gh / 2, gw, gh); cx.restore(); }
     } }
+}
+function drawInnCode(x, base){
+  const viewW = vw / s; if (x + 400 < camX || x - 400 > camX + viewW) return;
+  const L = sx(x - 300), R = sx(x + 300), T = sy(base - 260), B = sy(base), W = R - L;
+  cx.fillStyle = '#efe4cc'; cx.fillRect(L, T, W, B - T);   // whitewashed walls
+  cx.fillStyle = '#4a3020'; for (let i = 0; i <= 6; i++) cx.fillRect(L + W * i / 6 - 4 * s, T, 8 * s, B - T);   // timber beams
+  cx.fillRect(L, T + (B - T) * 0.48, W, 7 * s);
+  cx.fillStyle = '#b8954a'; cx.beginPath(); cx.moveTo(L - 30 * s, T + 10 * s); cx.lineTo(L + 40 * s, sy(base - 400)); cx.lineTo(R - 40 * s, sy(base - 400)); cx.lineTo(R + 30 * s, T + 10 * s); cx.closePath(); cx.fill();   // thatch
+  cx.strokeStyle = 'rgba(110,80,30,.5)'; cx.lineWidth = 2 * s; for (let i = 1; i < 6; i++){ const y = T + 10 * s - (T - sy(base - 400)) * i / 6; cx.beginPath(); cx.moveTo(L, y); cx.lineTo(R, y); cx.stroke(); }
+  cx.fillStyle = '#7a6a5a'; cx.fillRect(R - 90 * s, sy(base - 450), 34 * s, 80 * s);   // chimney
+  cx.fillStyle = '#ffd36e'; for (const [fx, fy] of [[0.16, 0.16], [0.4, 0.16], [0.62, 0.16], [0.84, 0.16], [0.16, 0.6], [0.84, 0.6]]){ cx.fillRect(L + W * fx - 24 * s, T + (B - T) * fy, 48 * s, 44 * s); }   // lit windows
+  cx.fillStyle = '#5a2f1a'; cx.fillRect(L + W * 0.47, T + (B - T) * 0.55, W * 0.11, (B - T) * 0.45);   // door
+  cx.fillStyle = '#2d4a2a'; cx.fillRect(L + W * 0.3, T + (B - T) * 0.52, W * 0.42, 22 * s);
+  cx.fillStyle = '#f2dfae'; cx.font = '800 ' + (15 * s).toFixed(1) + "px 'Baloo 2',system-ui,sans-serif"; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText('THE DRUNKEN SHEEP', L + W * 0.51, T + (B - T) * 0.52 + 11 * s); cx.textAlign = 'start'; cx.textBaseline = 'alphabetic';
 }
 function drawCountryCode(){
   const viewW = vw / s, W = vw, X0 = -40, X1 = viewW + 40;
