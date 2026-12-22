@@ -863,7 +863,8 @@ function puppet(key){
     GUARD_AT: { flip: guard[0], raise: guard[0], jab: guard[0], startle: guard[0], fall: guard[0], kicked: guard[0], sweep: guard[0], backfire: guard[0] },
     LIE: { die: lieF, kickedDie: lieF, sweepDie: lieF },
     LEAVE_GUARD: { jab: guard, walk: guard }, NEXT: ranged ? { fall: 'raise', kicked: 'raise', sweep: 'raise' } : {}, walkFrom: walk[0],
-    speed: () => SPEED.goon * (beast ? 1.3 : 1), step: () => SPEED.goon * (beast ? 1.3 : 1) * walk.length / 24,
+    // Roy 22 Dec: the goose a bit quicker than the sheep
+    speed: () => SPEED.goon * (D.kind === 'bird' ? 1.7 : beast ? 1.3 : 1), step: () => SPEED.goon * (D.kind === 'bird' ? 1.7 : beast ? 1.3 : 1) * walk.length / 24,
     canRaise: k => k % 12 >= 9, jabLands: f => !ranged && f >= (CL && CL.jab ? 3000 + (CL.landI !== undefined ? CL.landI : Math.floor(CL.jab.length / 2)) : 309),
     tip: () => ranged ? w * D.K * 0.45 : D.reach, tipY: ranged ? h * D.K * 0.7 : h * D.K * 0.6,
     release, jabKeep: true, fallKeep: true, low: beast,   // the sheep and geese are too low for her jump kick (Roy 21 Dec)
@@ -2304,6 +2305,13 @@ function drawCountry(){
       if (i & 1){ cx.save(); cx.translate(X + w * s, 0); cx.scale(-1, 1); cx.drawImage(fi, 0, sy(top), w * s + 1, h * s); cx.restore(); }
       else cx.drawImage(fi, X, sy(top), w * s + 1, h * s);
     } }
+  // geese over the hills, drawn before the inn and the road so they fly behind them (Roy 22 Dec): Roy's eight wingbeat frames, or the drawn ones until they're in
+  const ge = imgs['c4-geese'];
+  for (const f of geese){ for (let j = 0; j < f.n; j++){
+      const rank = Math.ceil(j / 2), side = j % 2 ? 1 : -1, X = lx(0.3, f.x - f.dir * rank * 46), Y = sy(f.y + (j ? side * rank * 16 : 0) + rank * 5);
+      if (ge){ const [fw, fh, n] = C4.geese, fr = Math.floor(f.t * 11 + j * 3) % n, gw = 58 * s, gh = gw * fh / fw;
+        cx.save(); cx.translate(X, Y); cx.scale(f.dir, 1); cx.drawImage(ge, fr * fw, 0, fw, fh, -gw / 2, -gh / 2, gw, gh); cx.restore(); }
+    } }
   // the stand-in inn, if Roy's picture is missing: its lower half stands behind the fence
   if (!imgs['c4-inn']) drawInnCode(9780, 520);
   // the dirt road with its fence, wall and gate behind it, and the same dirt on down past the bottom of the picture
@@ -2327,13 +2335,6 @@ function drawCountry(){
   const bi = imgs['c4-boss'];
   if (bi && C4.trevorX && boss){ const r = C4.boss.chew, k = 0.42, w = r[2] * k, h = r[3] * k, X = lx(C4.fields.par, C4.trevorX);
     cx.drawImage(bi, r[0], r[1], r[2], r[3], X - w * s / 2, sy(425 - h) + Math.sin(performance.now() / 300) * 2 * s, w * s, h * s); }
-  // geese over the hills: Roy's eight wingbeat frames, or the drawn ones until they're in
-  const ge = imgs['c4-geese'];
-  for (const f of geese){ for (let j = 0; j < f.n; j++){
-      const rank = Math.ceil(j / 2), side = j % 2 ? 1 : -1, X = lx(0.3, f.x - f.dir * rank * 46), Y = sy(f.y + (j ? side * rank * 16 : 0) + rank * 5);
-      if (ge){ const [fw, fh, n] = C4.geese, fr = Math.floor(f.t * 11 + j * 3) % n, gw = 58 * s, gh = gw * fh / fw;
-        cx.save(); cx.translate(X, Y); cx.scale(f.dir, 1); cx.drawImage(ge, fr * fw, 0, fw, fh, -gw / 2, -gh / 2, gw, gh); cx.restore(); }
-    } }
 }
 function drawInnCode(x, base){
   const viewW = vw / s; if (x + 400 < camX || x - 400 > camX + viewW) return;
