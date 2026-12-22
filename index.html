@@ -874,7 +874,8 @@ const NOPOSE = { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, pv: 0 };
 // the countryside's cast: the farmhands take six hits, the animals four and are quicker, the two who throw take three
 const ROSTER4 = {
   him: [['Nobby', 'poacher'], ['Ferret Fred', 'poacher'], ['Stag Gaz', 'stag'], ['Cider Craig', 'stag'], ['Jingle Jim', 'morris'], ['Morris Morris', 'morris']],
-  her: [['Rabid Rita', 'sheep1'], ['Mutton', 'sheep2'], ['Lamb Chop', 'sheep3'], ['Baa-rbara', 'sheep4'], ['Honk', 'goose1'], ['Gander', 'goose2'], ['Goosey Lucy', 'goose3']],
+  // Roy 22 Dec: two sheep are enough, the ram and the one with the bell
+  her: [['Rabid Rita', 'sheep1'], ['Lamb Chop', 'sheep3'], ['Honk', 'goose1'], ['Gander', 'goose2'], ['Goosey Lucy', 'goose3']],
   third: [['Quad Kyle', 'quad'], ['Mud Wayne', 'quad'], ['Eggy Peg', 'eggwife'], ['Mrs Bramble', 'eggwife']]
 };
 if (LEVEL === 4) for (const k in PUP) TYPES['c4' + k] = puppet(k);
