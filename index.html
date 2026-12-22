@@ -661,8 +661,9 @@ const C4M = {"SC":0.5,"frames":[[0,2152,3737,187,215,-80.9,-214.6],[0,3180,3077,
 const C4 = Object.assign({"road": [[0, 0, 712, 494], [716, 0, 708, 494], [1428, 0, 711, 494]], "props": {"boghut": [0, 0, 1060, 701], "oak": [1064, 0, 500, 470], "deadtree": [1568, 0, 362, 444], "signpost": [1934, 0, 318, 387], "pubsign": [2256, 0, 177, 366], "scarecrow": [0, 705, 312, 356], "well": [316, 705, 247, 308], "tractor": [567, 705, 314, 253], "haybales": [885, 705, 262, 225], "sheepbones": [1151, 705, 160, 129], "cowbones": [1315, 705, 270, 125]}, "propsK": 0.7, "geese": [113, 95, 8], "foes": {"poacher": [0, 0, 388, 440, 198.5], "stag": [392, 0, 367, 440, 183.0], "quad": [763, 0, 440, 440, 217.0], "morris": [1207, 0, 481, 440, 240.5], "eggwife": [0, 444, 422, 440, 183.5], "sheep4": [426, 444, 483, 260, 241.5], "sheep1": [913, 444, 414, 260, 207.0], "sheep2": [1331, 444, 307, 260, 153.5], "sheep3": [0, 888, 417, 260, 208.5], "goose1": [421, 888, 311, 260, 155.5], "goose2": [736, 888, 317, 260, 158.5], "goose3": [1057, 888, 347, 260, 173.5]}}, {
   sky: { K: 1.5, base: 470, par: 0.15 }, fields: { K: 0.55, base: 500, par: 0.4 }, roadK: 0.75, roadTop: 410, propK: 0.75 / 0.7,
   order: [0, 1, 0, 2, 0, 2, 1, 0],
-  shots: { pebble: [0, 0, 71, 56, 26], apple: [75, 0, 113, 100, 34], mud: [192, 0, 126, 85, 36], band: [322, 0, 158, 106, 60] },   // Roy's catapult shots: place on c4-shots, and width drawn in the street
-  innK: 0.634,
+  shots: { pebble: [0, 0, 71, 56, 36], apple: [75, 0, 113, 100, 52], mud: [192, 0, 126, 85, 54], band: [322, 0, 158, 106, 60] },   // drawn bigger (Roy 22 Dec: they all looked like stones)
+      // Roy's catapult shots: place on c4-shots, and width drawn in the street
+  innK: 1.75,   // Roy 22 Dec: big enough that its door stands taller than Granny
   boss: { ride: [0, 0, 608, 560, 304.0], foot: [612, 0, 537, 560, 221.0], chew: [1153, 0, 466, 300, 233.0], K: 0.74 },
   line: [['signpost', 320, 600], ['oak', 1250, 600], ['well', 2300, 604], ['cowbones', 3300, 618], ['scarecrow', 4350, 600], ['tractor', 5400, 604],
     ['boghut', 6500, 604, 0.8], ['deadtree', 7550, 600], ['sheepbones', 8600, 618], ['pubsign', 9480, 600], ['haybales', 10700, 604], ['oak', 11800, 600], ['well', 12500, 604]]
@@ -873,6 +874,8 @@ function puppet(key){
     down: ranged ? 1.5 : D.kind === 'bird' ? 1 : 3, die: ranged ? 3 : D.kind === 'bird' ? 2 : 6, top: h * D.K, half: Math.max(36, w * D.K * 0.22) };
   // the quad yob's catapult now and then snaps back into his own face: once, at this frame (Roy 21 Dec)
   if (CL && CL.backfire){ T.SEQ.backfire = twice(5000, CL.backfire); T.bfHit = 5011; }
+  // a sheep that has rammed her lies on its back for a good second and a half before it gets up (Roy 22 Dec)
+  { const L = T.SEQ.fall, n = dieL.length; T.SEQ.flip = L.slice(0, n).concat(Array(36).fill(L[n - 1]), L.slice(n)); }
   // Roy 22 Dec: an ordinary hit plays the stagger from the start of his fall clip, there and back, so he reels and comes back to his stance
   if (CL && CL.hit){ const [a, b, hold] = CL.hit, fw = range(6000 + a, 6000 + b - 1), L = fw.concat(fw.slice(0, -1).reverse());
     T.SEQ.startle = hold > 1 ? [].concat(...L.map(f => Array(hold).fill(f))) : L; }
@@ -2259,9 +2262,8 @@ function drawCountry(){
       if (i & 1){ cx.save(); cx.translate(X + w * s, 0); cx.scale(-1, 1); cx.drawImage(fi, 0, sy(top), w * s + 1, h * s); cx.restore(); }
       else cx.drawImage(fi, X, sy(top), w * s + 1, h * s);
     } }
-  // the inn behind the pub sign (Roy 21 Dec), drawn here until his picture comes: its lower half stands behind the fence
+  // the stand-in inn, if Roy's picture is missing: its lower half stands behind the fence
   if (!imgs['c4-inn']) drawInnCode(9780, 520);
-  else { const im = imgs['c4-inn'], k = C4.innK || 0.75, w = im.width * k, h = im.height * k; cx.drawImage(im, sx(9780 - w / 2), sy(540 - h), w * s, h * s); }
   // the dirt road with its fence, wall and gate behind it, and the same dirt on down past the bottom of the picture
   { const k = C4.roadK, R = C4.road, w = R[0][2] * k, h = R[0][3] * k, top = C4.roadTop;
     cx.fillStyle = '#84690f'; cx.fillRect(0, sy(top + h) - 2, vw, vh);
@@ -2269,6 +2271,10 @@ function drawCountry(){
       const r = R[C4.order[((i % 8) + 8) % 8]];
       cx.drawImage(ro, r[0], r[1], r[2], r[3], sx(i * w), sy(top), w * s + 1, h * s);
     } }
+  // Roy's inn (22 Dec: far too small, Granny wouldn't fit through the door): now full size, standing on the far edge of the road
+  // in front of the fence, so its door is a head taller than her when she walks past
+  if (imgs['c4-inn']){ const im = imgs['c4-inn'], k = C4.innK, w = im.width * k, h = im.height * k;
+    if (9780 + w / 2 > camX - 50 && 9780 - w / 2 < camX + viewW + 50) cx.drawImage(im, sx(9780 - w / 2), sy(605 - h), w * s, h * s); }
   // what stands by the road
   for (const [n, x, base, kk] of C4.line){
     const r = C4.props[n], k = C4.propK * (kk || 1), w = r[2] * k, h = r[3] * k;
@@ -3534,10 +3540,23 @@ function canFly(dt){
     if (c.live && Math.abs(c.x - granny.x) < 42 && c.y > FEET.granny - 290 && c.y < FEET.granny - 20){
       c.live = false;
       const r = grannyHurt(c.o, { dmg: ST(c.o).hurt, how: 'can', x: c.x - Math.sign(c.vx) * 200 });
+      // Roy 22 Dec: caught by her sweep while she's down low in the spin, an egg or a stone flies straight back at whoever threw it
+      if (r === 'air' && c.shot && granny.kind === 'kick' && goonStanding(c.o) && c.o.mode !== 'dead'){
+        const o = c.o, t = 0.45, tx = o.x, ty = FEET.goon - o.t.top * 0.6;
+        c.back = true; c.dmg = ST(o).hurt; c.vx = (tx - c.x) / t; c.vy = (ty - c.y - 0.5 * CAN.gravity * t * t) / t;
+        spark = { x: c.x, y: c.y, t: 0 }; sfx('s_can_ping', { vary: 0.08, gap: 0 }); shake = Math.max(shake, 0.06);
+        continue;
+      }
       if (r === 'blocked'){ c.vx = -c.vx * 0.45; c.vy = -420; spark = { x: c.x, y: c.y, t: 0 }; }
       else if (r === true){ c.vx *= -0.2; c.vy = -120; shake = 0.08; spark = { x: c.x, y: c.y, t: 0 }; }
       // in the air, or still reeling, it flies on past her
       if (c.shot === 'egg' && r === true){ c.splat = 1; sfx('s_splat_small', { vary: 0.1, gap: 0 }); }   // an egg breaks on her
+    }
+    // flying back: it knocks the thrower off their feet, for what it would have done to her
+    if (c.back && Math.abs(c.x - c.o.x) < 45 && goonStanding(c.o)){
+      const o = c.o, keep = goon; c.back = false; goon = o; hitGoon(o, 'swing', 1, c.dmg * Math.pow(LAP.stat, lap), true); goon = keep;
+      shake = Math.max(shake, 0.1); spark = { x: c.x, y: c.y, t: 0 }; c.vx *= -0.2; c.vy = -150;
+      if (c.shot === 'egg'){ c.splat = 1; sfx('s_splat_small', { vary: 0.1, gap: 0 }); }
     }
     if (c.shot === 'egg' && c.y >= LOOT_Y - 6 && c.vy > 0){ sfx('s_splat_small', { vary: 0.1, gap: 0.1 }); c.splat = 1; c.y = LOOT_Y - 6; c.live = false; continue; }
     if (c.y >= LOOT_Y - 6 && c.vy > 0){ if (c.bounces === 0) sfx('s_can_land', { vary: 0.1, gap: 0.1 }); c.y = LOOT_Y - 6; c.vy = -c.vy * 0.35; c.vx *= 0.5; c.live = false; c.bounces++; }
@@ -3601,13 +3620,13 @@ function tryHit(kind){
   if (any){ hits++; shake = 0.14; spark = { x: granny.x + granny.dir * ((sg ? Math.min(sg[3], out) : out) * KG - 10), y: FEET.granny - (kind === 'jump' ? 250 : kind === 'kick' ? 70 : sg ? Math.max(30, -sg[4] * KG) : 205), t: 0 }; }
 }
 function hitGoon(o, kind, n = 1, mult = 1, floor = false){
-  const T = o.t, prev = o.hp;
+  const T = o.t, prev = o.hp, flipped = o.mode === 'clip' && o.clip === 'flip';   // a sheep on its back after ramming her
   // later playthroughs: goons have 1.5x the health per playthrough, so each blow takes that much less of it
   // (o.hp counts what she has taken off, against T.die; rounded so a run of blows adds up to the mark exactly)
   o.hp = Math.min(T.die, +(o.hp + n * mult / Math.pow(LAP.stat, lap)).toFixed(6)); o.pause = 0; o.backT = 0; o.charging = false; comboHit();
   if (o.hp >= T.die && prev < T.die && comboBonus()) dropCoins(o.x, comboBonus() * coinMul());
   if (n === 1) rage = Math.min(1, rage + RAGE_GIVE);   // her own blows build the rage; the zimmer's don't
-  o.face = granny.x < o.x ? -1 : 1;                      // turn to face her
+  if (!flipped) o.face = granny.x < o.x ? -1 : 1;        // turn to face her (a sheep on its back stays as it lies)
   // health, not a count of blows: every goon is knocked down when his health falls to half (T.down is half of T.die) and is
   // out at none. One blow big enough knocks him down at once, and one that takes him from above half to nothing puts him
   // straight out. A kick that does it knocks him down its own way: swept off his feet, or kicked in the face
@@ -3619,7 +3638,9 @@ function hitGoon(o, kind, n = 1, mult = 1, floor = false){
   if (downNow || n > 1 || floor || o.hp >= T.die){ if (o.t === TYPES.him || T2) sfx('goon_knock', { vary: 0.06, gap: 0.15 }); if (o.t === TYPES.her) sfx('her_gasp', { vary: 0.04, gap: 0.3 }); else sfx(T2 ? 'goon_land2' : 'goon_land', { at: 0.45, vary: 0.05, gap: 0.15 }); sfx('s_thud', { at: 0.5, vol: 0.7, gap: 0.15 }); }
   else if (o.t === TYPES.him && Math.random() < 0.3) sfx('goon_oof', { vary: 0.05, gap: 0.6 });
   if (o.hp >= T.die) sfx('goon_stars', { at: 0.9, gap: 0.5, vol: 0.5 });
-  if (o.hp >= T.die){ const c = kind === 'jump' ? 'kickedDie' : kind === 'kick' ? 'sweepDie' : 'die'; o.lieF = T.LIE[c]; playClip(c, 'dead'); }
+  if (o.hp >= T.die){ const c = kind === 'jump' ? 'kickedDie' : kind === 'kick' ? 'sweepDie' : 'die'; o.lieF = T.LIE[c]; playClip(c, 'dead');
+    if (flipped) o.ct = T.SEQ[c].length / T.fps; }   // already lying there: out where it lies
+  else if (flipped){ }   // she can lay into a sheep on its back (Roy 22 Dec): it takes the blows and stays down
   else if (downNow || n > 1 || floor) playClip(kind === 'jump' ? 'kicked' : kind === 'kick' ? 'sweep' : 'fall', 'guard');
   else playClip('startle', 'guard');
   freeze = downNow || o.hp >= T.die ? 0.1 : 0.06;
