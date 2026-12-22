@@ -365,7 +365,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 .mhaul .chip b{font-size:20px}
 .shop{display:grid;gap:8px;margin:6px 0 14px}
 .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 12px;padding:14px 18px}
-.ltile{position:relative;display:block;width:100%;padding:0;border:2px solid rgba(255,207,74,.45);border-radius:12px;overflow:hidden;aspect-ratio:16/10;cursor:pointer;
+.ltile{touch-action:manipulation;position:relative;display:block;width:100%;padding:0;border:2px solid rgba(255,207,74,.45);border-radius:12px;overflow:hidden;aspect-ratio:16/10;cursor:pointer;
   background:linear-gradient(160deg,#3a1d66,#1a0b30);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;-webkit-tap-highlight-color:transparent;transform-origin:center}
 .ltile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ltile .lq{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 54px/1 'Bangers','Impact',system-ui,sans-serif;color:rgba(255,207,74,.35)}
@@ -457,6 +457,8 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 .msoon{text-align:center;font:400 30px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.08em;color:#ffcf4a;margin:10px 0 6px;transform:rotate(-2deg)}
 /* info */
 .mstory p{font-style:italic}
+.lstory{margin:12px 0 4px;padding:10px 14px 12px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,207,74,.35);text-align:left}
+.lstory h3{margin:0 0 6px}.lstory p{margin:6px 0;line-height:1.4}.lstory .lgo{color:#ffcf4a;font-weight:bold;margin-top:8px}.lstory a{color:#ffcf4a}
 .mcoffee{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;background:#ffdd00;color:#14090a;text-decoration:none;
   font:800 16px/1 'Baloo 2',system-ui,sans-serif;border:2px solid #14090a;box-shadow:3px 3px 0 #14090a;margin:4px 0 8px}
 
@@ -603,7 +605,8 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 </div></section>
 <section class="mscr sub" id="m-levels"><button class="mb back" type="button" data-go="back">Back</button><h2>Levels</h2><div class="mcard">
 <div class="lgrid" id="lv-grid"></div>
-<p class="mnote">Tap a level to take a closer look, and tap it again to play.</p>
+<div class="lstory" id="lv-story" hidden><h3 id="lv-story-h"></h3><p id="lv-story-t"></p><p id="lv-story-demo" hidden>This level is in the full version. The demo has Riverside and the Countryside to play. If you’d like to see the rest of Granny’s story, you can <a id="lv-story-coffee" href="#" target="_blank" rel="noopener">buy me a coffee</a>.</p><p class="lgo" id="lv-story-go">Tap the picture again to play</p></div>
+<p class="mnote">Tap a level for the story so far, and tap it again to play.</p>
 </div>
 <div class="lpop" id="lv-pop" hidden><div class="lbox" role="dialog" aria-modal="true" aria-labelledby="lv-pop-h">
 <h3 id="lv-pop-h">Thanks for playing the demo</h3>
@@ -1358,6 +1361,8 @@ const COFFEE_URL = 'https://www.buymeacoffee.com/';   // a placeholder until Roy
 const MENU = (() => {
   const el = document.getElementById('menu');
   let onPlay = null, leaving = false;
+  // set by a change of level on the Levels screen, so the page that starts again goes straight into it
+  let autoPlay = false; try { autoPlay = localStorage.getItem('gvh-autoplay') === '1'; localStorage.removeItem('gvh-autoplay'); } catch (_){}
   if (!el){ return { start(f){ f(); }, get open(){ return false; } }; }
   const $ = id => document.getElementById(id);
   const coffee = $('coffee'); if (coffee) coffee.href = COFFEE_URL;
@@ -1411,9 +1416,28 @@ const MENU = (() => {
   // the others are for the full version, so the second tap on one of them shows the thanks-for-playing note
   const LEVELS = [{ n: 1, pic: 'level-1.webp', name: 'Riverside' }, { n: 2, pic: 'level-2.webp', name: 'The Tube' }, { n: 3, pic: 'level-3.webp', name: 'King\u2019s Cross' },
     { n: 4, pic: 'level-4.webp', name: 'Countryside' }, { n: 5, pic: 'level-5.webp', name: 'Stonehenge' }, { n: 6, pic: 'level-6.webp', name: 'MI6' }];   // pictures: Roy's, 16 Dec
+  // the story so far, shown on the first tap (Roy 22 Dec): each one ends where that level begins. Draft wording, Roy's to change
+  const STORY = {
+    1: 'Sergei the Bruiser’s boys have nicked Granny Irina’s locket, the one thing she never lets go of. They think she’s a sweet old nanny. They have no idea she used to be Spetsnaz.',
+    2: 'Sergei talked, eventually, between groans. The locket had already gone “up the line”, and the line runs under London. Next stop, the Tube, where the rats are the friendly ones.',
+    3: 'Down in the Tube, the boss called her by a codename nobody in England should know. Never a good sign. The trail leads to King’s Cross, where Skinny, a steam train machinist out of work since diesel, rules the hobos.',
+    4: 'Skinny talked. Eventually. The locket was heading for Crapshoot, north of Scuffolk, population mostly sheep. Somewhere out here is one Jimmy Du’Halfwit. French ancestors. None of their brains.',
+    5: 'Jimmy cried, begged her to spare his cow Daisy, and told her everything: the thing with the big stones in a circle, tomorrow, 18:49. Whoever is waiting there knows exactly what’s hidden in her locket.',
+    6: 'At Stonehenge she got her locket back, and met an old flame she last saw upside down in a wheelie bin outside Moscow. Then MI6 turned up and took the lot of them in. Now Granny has to get out.'
+  };
+  const lvStory = $('lv-story'), lvSC = $('lv-story-coffee'); if (lvSC) lvSC.href = COFFEE_URL;
+  function showStory(L){
+    if (!lvStory) return;
+    $('lv-story-h').textContent = 'Level ' + L.n + ': ' + L.name;
+    $('lv-story-t').textContent = STORY[L.n] || '';
+    const playable = L.n === 1 || L.n === 4;
+    $('lv-story-demo').hidden = playable; $('lv-story-go').hidden = !playable;
+    lvStory.hidden = false;
+    try { lvStory.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_){}
+  }
   let lvPick = 0;
   function renderLevels(){
-    const g = $('lv-grid'); if (!g) return; lvPick = 0;
+    const g = $('lv-grid'); if (!g) return; lvPick = 0; if (lvStory) lvStory.hidden = true;
     const p = $('lv-pop'); if (p) p.hidden = true;   // the thank-you note never greets you on the way back in
     g.innerHTML = LEVELS.map(L => '<button class="ltile" type="button" data-lv="' + L.n + '">'
       + (L.pic ? '<img src="' + L.pic + '" alt="" decoding="async">' : '<span class="lq">' + L.n + '</span>')
@@ -1428,9 +1452,10 @@ const MENU = (() => {
     e.stopPropagation();
     const t = e.target && e.target.closest ? e.target.closest('.ltile') : null; if (!t) return;
     const n = +t.dataset.lv;
-    if (lvPick !== n){ lvPick = n; for (const b of $('lv-grid').querySelectorAll('.ltile')) b.classList.toggle('pick', b === t); sfx('s_tap', { gap: 0 }); return; }
+    if (lvPick !== n){ lvPick = n; for (const b of $('lv-grid').querySelectorAll('.ltile')) b.classList.toggle('pick', b === t); sfx('s_tap', { gap: 0 }); showStory(LEVELS.find(L => L.n === n)); return; }
+    // the second tap plays it; the full version's levels stay on their story and the note about the demo
     if (n === 1 || n === 4){ sfx('s_whoosh_big', { gap: 0 }); return pickLevel(n); }
-    sfx('s_tap', { gap: 0 }); if (lvPop) lvPop.hidden = false;
+    sfx('s_tap', { gap: 0 });
   });
   // level 1 and level 4 can be played. Changing level starts that level's run afresh; mid-game the page starts again on it
   function pickLevel(n){
@@ -1439,7 +1464,8 @@ const MENU = (() => {
     if (n !== was) RUN.save({ wave: 0, boss: 0, hp: 0, tries: 0 });
     // the level's pictures and cast are set up as the page loads, so a change of level always starts the page again
     // (Roy 21 Dec: picking Countryside before the first game left level 1's pictures in place). It opens on the menu
-    if (n !== was){ leaving = true; BLACK.cut(() => location.reload(), { hold: 600 }); return; }
+    // (Roy 22 Dec: and it goes straight into that level, not back to the main menu)
+    if (n !== was){ leaving = true; try { localStorage.setItem('gvh-autoplay', '1'); } catch (_){} BLACK.cut(() => location.reload(), { hold: 600 }); return; }
     play();
   }
   function play(){
@@ -1461,7 +1487,7 @@ const MENU = (() => {
   }
   return {
     // the intro hands over what Unleash starts; the menu is already showing
-    start(f){ onPlay = f; },
+    start(f){ onPlay = f; if (autoPlay){ autoPlay = false; setTimeout(() => go('play'), 120); } },
     // back from the game: the menu again, and Unleash now picks the run up where it was
     reopen(f){ onPlay = f; leaving = false; subBack = null; el.hidden = false; go('main'); },
     // one screen of the menu over the paused game, with Back to the game
