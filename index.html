@@ -1523,12 +1523,13 @@ const INTRO = (() => {
   ];
   // the countryside opens with its own story pictures (Roy 22 Dec). Until his pictures come (c4intro-1 to 5), each panel
   // shows a stand-in from what's already here (fb), picked to fit its caption
-  if (LEVEL === 4) P.splice(0, P.length,
-    { m: 'c4intro-1', fb: 'level-3', z: [[.5, .5, 1], [.5, .45, 1.1]], t: 'Skinny talked. He only needed a little encouragement: an oversized cucumber, a car battery and a few wires.' },
-    { m: 'c4intro-2', fb: 'level-4', z: [[0, .5, 1.05], [1, .5, 1.05]], t: 'The locket was chugging towards Crapshoot, a secluded village north of Scuffolk. Population: mostly sheep.' },
-    { m: 'c4intro-3', fb: 'level-4', z: [[.5, .5, 1], [.7, .55, 1.25]], t: 'You can’t miss the place. There’s a pile of dung you can see for miles.' },
-    { m: 'c4intro-4', fb: 'jim-1', z: [[.5, .5, 1], [.55, .4, 1.12]], t: 'In the cottage next to it lives one Jimmy Du’Halfwit.' },
-    { m: 'c4intro-5', fb: 'jim-2', z: [[.5, .5, 1.05], [.5, .5, 1.15]], t: 'French ancestors. None of their brains.' });
+  if (LEVEL === 4) P.splice(0, P.length,   // the six panels agreed with Roy (22 Dec)
+    { m: 'c4intro-1', fb: 'level-3', z: [[.5, .5, 1], [.5, .45, 1.1]], t: 'Skinny talked. He only needed a little bit of encouragement.' },
+    { m: 'c4intro-2', fb: 'level-3', z: [[.6, .4, 1.25], [.6, .4, 1.4]], t: 'A suspiciously oversized cucumber, a car battery and a few wires.' },
+    { m: 'c4intro-3', fb: 'level-4', z: [[0, .5, 1.05], [1, .5, 1.05]], t: 'The locket was chugging towards Crapshoot.' },
+    { m: 'c4intro-4', fb: 'level-4', z: [[.3, .6, 1.2], [.35, .6, 1.3]], t: 'A secluded village north of Scuffolk.' },
+    { m: 'c4intro-5', fb: 'level-4', z: [[.5, .5, 1], [.7, .55, 1.25]], t: 'You could see the dung pile from miles away.' },
+    { m: 'c4intro-6', fb: 'jim-1', z: [[.5, .5, 1], [.55, .4, 1.12]], t: 'In the cottage next to it lived one Jimmy Du’Halfwit. French ancestors. None of their brains.' });
   const AR = 1112 / 626;
   const cap = document.createElement('div'); cap.className = 'icap';
   const on = document.createElement('span'), off = document.createElement('span'); off.className = 'off'; cap.append(on, off);
