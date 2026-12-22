@@ -1220,7 +1220,8 @@ const MUSIC = (() => {
   const T = {
     // the start of each file is trimmed so the music is there from the first moment (panel 0.43 s, waves 0.02 s, bintro 0.14 s)
     panel: { f: 'music/panel2.mp3', end: 115.77, xf: 1.5 },
-    story: { f: 'music/story.mp3', end: 154.8, xf: 1.5 },   // Roy's intro track (Dec 15): under the story pictures after Unleash; the menu keeps panel
+    story: LEVEL === 4 ? { f: 'music/country.mp3', end: 89.9, xf: 1.5 }   // the countryside's own story pictures (Roy 22 Dec): his village jig until its own track comes
+      : { f: 'music/story.mp3', end: 154.8, xf: 1.5 },   // Roy's intro track (Dec 15): under the story pictures after Unleash; the menu keeps panel
     waves: LEVEL === 4 ? { f: 'music/country.mp3', end: 89.9, xf: 1.5 } : { f: 'music/waves2.mp3', end: 158.48, xf: 2 },   // Roy 21 Dec: his village jig in the countryside
     bintro: { f: 'music/bintro3.mp3' },   // Roy 19 Dec: the slow, quiet first 5.8 s cut off, so it opens on the big hit
     fight: { f: 'music/fight.mp3', end: 163.3, xf: 1 },
@@ -1520,6 +1521,14 @@ const INTRO = (() => {
     { m: 'intro-5', v: 1, rate: .75, t: 'The one thing she’d never let go of...' },
     { m: 'intro-6', v: 1, rate: .75, t: '...and Granny had done this before.' }
   ];
+  // the countryside opens with its own story pictures (Roy 22 Dec). Until his pictures come (c4intro-1 to 5), each panel
+  // shows a stand-in from what's already here (fb), picked to fit its caption
+  if (LEVEL === 4) P.splice(0, P.length,
+    { m: 'c4intro-1', fb: 'level-3', z: [[.5, .5, 1], [.5, .45, 1.1]], t: 'Skinny talked. He only needed a little encouragement: an oversized cucumber, a car battery and a few wires.' },
+    { m: 'c4intro-2', fb: 'level-4', z: [[0, .5, 1.05], [1, .5, 1.05]], t: 'The locket was chugging towards Crapshoot, a secluded village north of Scuffolk. Population: mostly sheep.' },
+    { m: 'c4intro-3', fb: 'level-4', z: [[.5, .5, 1], [.7, .55, 1.25]], t: 'You can’t miss the place. There’s a pile of dung you can see for miles.' },
+    { m: 'c4intro-4', fb: 'jim-1', z: [[.5, .5, 1], [.55, .4, 1.12]], t: 'In the cottage next to it lives one Jimmy Du’Halfwit.' },
+    { m: 'c4intro-5', fb: 'jim-2', z: [[.5, .5, 1.05], [.5, .5, 1.15]], t: 'French ancestors. None of their brains.' });
   const AR = 1112 / 626;
   const cap = document.createElement('div'); cap.className = 'icap';
   const on = document.createElement('span'), off = document.createElement('span'); off.className = 'off'; cap.append(on, off);
@@ -1535,7 +1544,8 @@ const INTRO = (() => {
   const urls = [], blobs = [];
   let chain = Promise.resolve();
   P.forEach((p, i) => {
-    urls[i] = chain = chain.then(() => fetch(src(p)).then(r => { if (!r.ok) throw 0; return r.blob(); })
+    const get = f => fetch(f).then(r => { if (!r.ok) throw 0; return r.blob(); });
+    urls[i] = chain = chain.then(() => get(src(p)).catch(() => { if (!p.fb) throw 0; return get(p.fb + '.webp'); })
       .then(b => { const u = URL.createObjectURL(b); blobs.push(u); return u; }, () => src(p)));
   });
   const allIn = chain;
