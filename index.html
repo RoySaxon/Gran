@@ -1220,7 +1220,7 @@ const MUSIC = (() => {
   const T = {
     // the start of each file is trimmed so the music is there from the first moment (panel 0.43 s, waves 0.02 s, bintro 0.14 s)
     panel: { f: 'music/panel2.mp3', end: 115.77, xf: 1.5 },
-    story: LEVEL === 4 ? { f: 'music/country.mp3', end: 89.9, xf: 1.5 }   // the countryside's own story pictures (Roy 22 Dec): his village jig until its own track comes
+    story: LEVEL === 4 ? { f: 'music/story4.mp3', end: 137, xf: 1.5 }   // the countryside's own story pictures (Roy 22 Dec): The Stomp of the Unruly
       : { f: 'music/story.mp3', end: 154.8, xf: 1.5 },   // Roy's intro track (Dec 15): under the story pictures after Unleash; the menu keeps panel
     waves: LEVEL === 4 ? { f: 'music/country.mp3', end: 89.9, xf: 1.5 } : { f: 'music/waves2.mp3', end: 158.48, xf: 2 },   // Roy 21 Dec: his village jig in the countryside
     bintro: { f: 'music/bintro3.mp3' },   // Roy 19 Dec: the slow, quiet first 5.8 s cut off, so it opens on the big hit
@@ -1523,13 +1523,13 @@ const INTRO = (() => {
   ];
   // the countryside opens with its own story pictures (Roy 22 Dec). Until his pictures come (c4intro-1 to 5), each panel
   // shows a stand-in from what's already here (fb), picked to fit its caption
-  if (LEVEL === 4) P.splice(0, P.length,   // the six panels agreed with Roy (22 Dec)
-    { m: 'c4intro-1', fb: 'level-3', z: [[.5, .5, 1], [.5, .45, 1.1]], t: 'Skinny talked. He only needed a little bit of encouragement.' },
-    { m: 'c4intro-2', fb: 'level-3', z: [[.6, .4, 1.25], [.6, .4, 1.4]], t: 'A suspiciously oversized cucumber, a car battery and a few wires.' },
-    { m: 'c4intro-3', fb: 'level-4', z: [[0, .5, 1.05], [1, .5, 1.05]], t: 'The locket was chugging towards Crapshoot.' },
-    { m: 'c4intro-4', fb: 'level-4', z: [[.3, .6, 1.2], [.35, .6, 1.3]], t: 'A secluded village north of Scuffolk.' },
-    { m: 'c4intro-5', fb: 'level-4', z: [[.5, .5, 1], [.7, .55, 1.25]], t: 'You could see the dung pile from miles away.' },
-    { m: 'c4intro-6', fb: 'jim-1', z: [[.5, .5, 1], [.55, .4, 1.12]], t: 'In the cottage next to it lived one Jimmy Du’Halfwit. French ancestors. None of their brains.' });
+  if (LEVEL === 4) P.splice(0, P.length,   // the six panels agreed with Roy, his pictures (22 Dec); fb: a stand-in if one is missing
+    { m: 'c4intro-1', fb: 'level-3', z: [[.5, .5, 1], [.5, .4, 1.08]], t: 'Skinny talked. He only needed a little bit of encouragement.', cap: 'tr', cw: .34 },
+    { m: 'c4intro-2', fb: 'level-3', z: [[.5, .5, 1], [.55, .45, 1.08]], t: 'A suspiciously oversized cucumber, a car battery and a few wires.', cap: 'tr', cw: .25 },
+    { m: 'c4intro-3', fb: 'level-4', z: [[0, .5, 1.08], [1, .5, 1.08]], t: 'The locket was chugging towards Crapshoot.', cap: 'tl', cw: .5 },
+    { m: 'c4intro-4', fb: 'level-4', z: [[.4, .5, 1.04], [.25, .45, 1.12]], t: 'A secluded village north of Scuffolk.', cap: 'br', cw: .4 },
+    { m: 'c4intro-5', fb: 'level-4', z: [[.5, .5, 1], [.5, .4, 1.12]], t: 'You could see the dung pile from miles away.', cap: 'tr', cw: .36 },
+    { m: 'c4intro-6', fb: 'jim-1', z: [[.5, .5, 1], [.6, .45, 1.1]], t: 'In the cottage next to it lived one Jimmy Du’Halfwit. French ancestors. None of their brains.', cap: 'tr', cw: .38 });
   const AR = 1112 / 626;
   const cap = document.createElement('div'); cap.className = 'icap';
   const on = document.createElement('span'), off = document.createElement('span'); off.className = 'off'; cap.append(on, off);
@@ -1621,10 +1621,14 @@ const INTRO = (() => {
     } else {
       const aw = vw - 40, ah = vh - 24;
       bw = Math.min(aw, ah * AR); bh = bw / AR; bx = (vw - bw) / 2; by = (vh - bh) / 2;
-      // sideways the caption is a small strip along the bottom edge of the picture, so the picture stays in view
-      Object.assign(cap.style, { left: (bx + 10) + 'px', right: 'auto', top: 'auto', bottom: (vh - by - bh + 8) + 'px', maxWidth: (bw - 90) + 'px',
+      // sideways the caption is a small strip along the bottom edge of the picture, so the picture stays in view. A panel
+      // can put it in another corner and narrow it, so it sits over empty sky or ground (Roy 22 Dec: never over the good bits)
+      const pc = P[o.n].cap || 'bl', top = pc[0] === 't', right = pc[1] === 'r', cw = P[o.n].cw ? bw * P[o.n].cw : bw - 90;
+      Object.assign(cap.style, { left: right ? 'auto' : (bx + 10) + 'px', right: right ? (vw - bx - bw + 10) + 'px' : 'auto',
+        top: top ? (by + 8) + 'px' : 'auto', bottom: top ? 'auto' : (vh - by - bh + 8) + 'px', maxWidth: cw + 'px',
         fontSize: Math.max(11, Math.min(15, bw / 60)) + 'px', padding: '.35em .6em .4em' });
-      Object.assign(hint.style, { right: (vw - bx - bw + 14) + 'px', left: 'auto', top: (by + 14) + 'px', textAlign: 'right' });
+      Object.assign(hint.style, { right: (vw - bx - bw + 14) + 'px', left: 'auto', top: top && right ? 'auto' : (by + 14) + 'px',
+        bottom: top && right ? (vh - by - bh + 14) + 'px' : 'auto', textAlign: 'right' });
     }
     Object.assign(o.el.style, { left: bx + 'px', top: by + 'px', width: bw + 'px', height: bh + 'px' });
     o.layer.style.width = bw + 'px'; o.layer.style.height = bh + 'px';
