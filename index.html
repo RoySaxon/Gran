@@ -465,8 +465,8 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 /* ---- Roy's controls (20 Dec): a ball of wool on a lace doily for the stick, tweed coat buttons for the moves, the brass zimmer
    coin. The attack button wears the weapon in her hand, and turns into the zimmer coin (lightning round it) or the Tzar Bomba
    (smoking) once the meter is full. Block and Teeth have their own buttons; the Teeth count sits on its rim */
-#stick{background:url(ctl-doily.webp) center/100% no-repeat;border:0;border-radius:50%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45));opacity:.55;transition:opacity .15s}
-#stick.live{background:url(ctl-doily.webp) center/100% no-repeat;border:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45));opacity:.55}   /* see-through so the street shows (Roy 20 Dec), held or not (Roy 21 Dec) */
+#stick{background:url(ctl-doily.webp) center/100% no-repeat;border:0;border-radius:50%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45));opacity:.3;transition:opacity .15s}
+#stick.live{background:url(ctl-doily.webp) center/100% no-repeat;border:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45));opacity:.6}   /* Roy 23 Dec: fainter at rest, a little stronger while held, never fully solid */
 #knob{width:82px;height:82px;margin:-41px 0 0 -41px;border-radius:0;background:url(ctl-wool.webp) center/100% no-repeat;box-shadow:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
 .coat,#atk.coat{background:radial-gradient(circle at 50% 42%,#d0743a 0,#b65a28 55%,#8a3c16 82%,#5e240a 100%);border:3px solid #3e1606;
   box-shadow:0 4px 8px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,200,140,.12);color:#fff1cc;text-shadow:0 1px 0 #3e1606,0 0 3px #3e1606}
@@ -487,6 +487,8 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 #toss.art.empty{background-image:url(ctl-teeth-empty.webp)}
 #toss.art span,#toss span#toss-n{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);display:block;z-index:2;min-width:22px;text-align:center;font:800 14px/1 'Baloo 2',system-ui,sans-serif!important;color:#fff!important;-webkit-text-fill-color:#fff;background:rgba(62,22,6,.92)!important;border:2px solid #f2dfae;border-radius:999px;padding:2px 7px;visibility:visible;opacity:1}
 #toss{overflow:visible}
+/* Roy 23 Dec: the attack, Block and Teeth buttons see-through like the stick, pressed or not, so the scene shows behind them */
+#atk,#atk.on,#block,#block.on,#toss,#toss.on,#toss.art:not(.empty){opacity:.55}
 /* where they sit (Roy 20 Dec): the attack button in the corner; Block and then Teeth on a curve round its left and upper left; pause
    at the right edge above them. No kick buttons (the kicks are the stick's flicks). The stick is bigger, and twice its old size sideways;
    the combo count sits higher, clear of the buttons */
@@ -666,7 +668,7 @@ const C4 = Object.assign({"road": [[0, 0, 712, 494], [716, 0, 708, 494], [1428, 
   order: [0, 1, 0, 2, 0, 2, 1, 0],
   shots: { pebble: [0, 0, 71, 56, 36], apple: [75, 0, 113, 100, 52], mud: [192, 0, 126, 85, 54], band: [322, 0, 158, 106, 60] },   // drawn bigger (Roy 22 Dec: they all looked like stones)
       // Roy's catapult shots: place on c4-shots, and width drawn in the street
-  innK: 1.75,   // Roy 22 Dec: big enough that its door stands taller than Granny
+  innK: 2.5,   // Roy 23 Dec: still too small at 1.75 (its door was shorter than Granny); now the door is about a quarter taller than her
   boss: { ride: [0, 0, 608, 560, 304.0], foot: [612, 0, 537, 560, 221.0], chew: [1153, 0, 466, 300, 233.0], K: 0.74 },
   line: [['signpost', 320, 600], ['oak', 1250, 600], ['well', 2300, 604], ['cowbones', 3300, 618], ['scarecrow', 4350, 600], ['tractor', 5400, 604],
     ['boghut', 6500, 604, 0.8], ['deadtree', 7550, 600], ['sheepbones', 8600, 618], ['pubsign', 9480, 600], ['haybales', 10700, 604], ['oak', 11800, 600], ['well', 12500, 604]]
@@ -2971,7 +2973,7 @@ function teethLook(){
   // does the greying any more: the button swaps between two pictures, the full-colour one and a grey one made from it
   tossBtn.style.setProperty('background-image', 'url(' + (has ? 'ctl-teeth.webp' : 'ctl-teeth-empty.webp') + ')', 'important');
   tossBtn.style.setProperty('filter', 'drop-shadow(0 4px 5px rgba(0,0,0,.5))', 'important');
-  tossBtn.style.setProperty('opacity', '1', 'important');
+  tossBtn.style.setProperty('opacity', '.55', 'important');   // Roy 23 Dec: see-through like the other buttons
 }
 function hud(){
   teethLook();
