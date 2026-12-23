@@ -2889,7 +2889,9 @@ function zimReach(el){ return el < SWEEP_T ? 0 : CLIP_HALF + (el - SWEEP_T) * Ma
 function zimEl(){ return zim && !zim.bomb ? zimClock(performance.now() / 1000) : -1; }
 // the strike's own clock. Each level of the upgrade takes 0.2 s off the countdown (3 s, down to 2 s at level 5, Roy 16 Dec):
 // the countdown runs that much faster, and the strike after it plays as before
-function zimClock(now){ const r = now - zim.t0, T = zim.T || CHARGE; return r < T ? r * CHARGE / T : r - T + CHARGE; }
+// Roy 23 Dec: once the lightning is done, her getting back to her feet plays ZIM_REC times as fast
+const ZIM_REC = 1.8;
+function zimClock(now){ const r = now - zim.t0, T = zim.T || CHARGE, el = r < T ? r * CHARGE / T : r - T + CHARGE; return el < ZIM_END ? el : ZIM_END + (el - ZIM_END) * ZIM_REC; }
 // how sooty she is: blackened by the bolt, clean again by nine seconds
 function sootOf(el){ return el < CHARGE ? 0 : el < CHARGE + 0.2 ? 0.72 * (el - CHARGE) / 0.2 : el < ZIM_END ? 0.72 : Math.max(0, 0.72 * (ZIM_DONE - el) / (ZIM_DONE - ZIM_END)); }
 // the meter and the teeth button follow the game
@@ -4038,7 +4040,7 @@ function drawShocks(){
 }
 // sheets for the fight: the street's goons are let go to make room for him, and loaded back for another go
 // in the country: the foes' clip sheets make way for Jimmy's and Trevor's (the street's goons and the Bruiser never load there)
-const C4M_V = '?v=23b';   // the clip sheets change whenever clips are added; a new tag stops a phone mixing old sheets with the new table
+const C4M_V = '?v=23d';   // the clip sheets change whenever clips are added; a new tag stops a phone mixing old sheets with the new table
 const C4M_ALL = Array.from({ length: 1 + Math.max(...C4M.frames.map(q => q[0])) }, (_, i) => i), C4M_FOES = C4M_ALL.filter(i => !(C4M.boss || []).includes(i));
 const GOON_LIST = LEVEL === 4 ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [].concat(
   Array.from({ length: GV.sheets }, (_, i) => ['goonv' + i, 'vA2-' + i + '.webp']), Array.from({ length: GV3.sheets }, (_, i) => ['goonw' + i, 'vB2-' + i + '.webp']),
@@ -4067,6 +4069,7 @@ function shadow(mx, groundY, half){
 }
 // each figure is drawn to its own layer first, so it can take the street's light:
 // a dusk tint over the whole figure and a warm rim along the edges that face the shop lights
+let litVivid = false;   // set while Granny is drawn
 function lit(paint, topY, groundY, box, soot, tint){
   // only the box around the figure is worked on, not the whole screen
   const d = Math.max(2, 3.2 * s * dpr), pad = Math.ceil(d) + 4;
@@ -4089,12 +4092,18 @@ function lit(paint, topY, groundY, box, soot, tint){
   lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-atop';
   if (soot > 0){ lx.fillStyle = 'rgba(30,24,26,' + soot + ')'; lx.fillRect(0, 0, w, h); }   // blackened by the bolt
   if (tint){ lx.fillStyle = tint; lx.fillRect(0, 0, w, h); }   // the Bruiser's flash when hit, or red with rage
+  // the riverside's dusk over each figure; in the country's daylight (Roy 23 Dec: they looked dull against it) only a touch of shade at the feet
   const t = lx.createLinearGradient(0, topY - y0, 0, groundY - y0);
-  t.addColorStop(0, 'rgba(70,30,120,.14)'); t.addColorStop(1, 'rgba(30,8,60,.34)');
+  if (LEVEL === 4){ t.addColorStop(0, 'rgba(255,200,120,0)'); t.addColorStop(1, 'rgba(80,45,10,.1)'); }
+  else { t.addColorStop(0, 'rgba(70,30,120,.14)'); t.addColorStop(1, 'rgba(30,8,60,.34)'); }
   lx.fillStyle = t; lx.fillRect(0, 0, w, h);
   lx.globalCompositeOperation = 'source-over';
   cx.setTransform(1, 0, 0, 1, 0, 0);
+  // Granny's own pictures are shared with the riverside, so in the country her colours are lifted as she is drawn, where the phone can
+  const viv = LEVEL === 4 && litVivid && 'filter' in cx;
+  if (viv) cx.filter = 'saturate(1.3) contrast(1.05)';
   cx.drawImage(layer, 0, 0, w, h, x0, y0, w, h);
+  if (viv) cx.filter = 'none';
 }
 // where a frame lands on screen, in device pixels
 function frameBox(F, face, k, X, groundY){
@@ -4102,7 +4111,8 @@ function frameBox(F, face, k, X, groundY){
   return [Math.min(a, b), groundY + F[6] * k, Math.max(a, b), groundY + (F[6] + F[4]) * k];
 }
 // one frame of Granny's clip, standing on the pavement at her x, facing the way she's going
-function drawGranny(){
+function drawGranny(){ litVivid = true; try { drawGrannyAs(); } finally { litVivid = false; } }
+function drawGrannyAs(){
   const g = granny, f = grannyFrame(), F = GF(f), k = KG * s * dpr, face = g.dir;
   const bag = g.jig > 0 ? Math.sin(performance.now() * 0.11) * 4 * (g.jig / 0.2) : 0;   // the bag shaking as it takes a jab
   const X = ((g.x - camX) * s + jigX + bag) * dpr, groundY = (oy + FEET.granny * s) * dpr;
