@@ -1180,7 +1180,7 @@ const BADGE = (() => {
 const SFX = (() => {
   const NAMES = ['bomb_boom', 'bomb_whistle', 'sat_dial', 'sat_gab', 'sat_squelch', 'bag_hit', 'bag_swing', 'bat_swing', 'bru_punch1', 'bru_punch2', 'bru_punch3', 'can_throw', 'goon_knock', 'goon_land', 'goon_land2', 'goon_oof', 'goon_stars', 'her_gasp', 's_block', 's_break', 's_bump', 's_can_hit', 's_can_land', 's_can_ping', 's_clang', 's_clang2', 's_clang3', 's_coin', 's_eff1', 's_eff2', 's_eff3', 's_eff4', 's_heal', 's_hurt', 's_kick', 's_kick_swish', 's_lose', 's_munch', 's_ouch1', 's_ouch2', 's_ouch3', 's_ouch4', 's_punch', 's_punch2', 's_rage', 's_roar', 's_slam', 's_slap', 's_splat_big', 's_splat_small', 's_spin', 's_step', 's_tap', 's_teeth', 's_teeth_hit', 's_thud', 's_tooth', 's_wave', 's_whoosh', 's_whoosh_big', 's_win', 's_windup', 'shield_up', 'teeth_chatter', 'zim_strike', 's_warcry'];
   // how loud each one plays, against the rest (1 is as made)
-  const VOL = { s_thud: 1, s_spin: 0.85, s_splat_big: 0.9, s_splat_small: 0.45, s_lose: 0.45, s_win: 0.6, s_wave: 0.55, s_slam: 1, s_roar: 0.8, s_tap: 0.4, s_step: 0.6, s_munch: 0.9, s_heal: 0.5,
+  const VOL = { s_thud: 1, s_teeth_hit: 1, s_spin: 0.85, s_splat_big: 0.9, s_splat_small: 0.45, s_lose: 0.45, s_win: 0.6, s_wave: 0.55, s_slam: 1, s_roar: 0.8, s_tap: 0.4, s_step: 0.6, s_munch: 0.9, s_heal: 0.5,
     s_coin: 0.55, s_tooth: 0.55, s_break: 0.5, bag_swing: 0.55, s_whoosh: 0.45, s_kick_swish: 0.5, bat_swing: 0.6, can_throw: 0.6,
     s_can_land: 0.4, teeth_chatter: 0.5, goon_stars: 0.45, goon_oof: 0.7, s_windup: 0.8, shield_up: 0.6, zim_strike: 0.9, s_rage: 0.6,
     s_eff1: 0.28, s_eff2: 0.28, s_eff3: 0.28, s_eff4: 0.28, her_gasp: 0.8,
@@ -1191,7 +1191,7 @@ const SFX = (() => {
   try { on = localStorage.getItem('gvh-sound') !== 'off'; } catch (_){}
   const raw = {}, buf = {}, last = {}, hooks = [];
   // bumped whenever Roy's own sounds replace old ones, so a phone fetches the new files and not what it kept
-  const SFX_V = '?v=24k';
+  const SFX_V = '?v=24l';
   if (AC && window.fetch) NAMES.forEach(n => fetch('sfx/' + n + '.mp3' + SFX_V).then(r => r.ok ? r.arrayBuffer() : null)
     .then(a => { raw[n] = a; if (ctx) decode(n); }, () => {}));
   function decode(n){
@@ -2895,21 +2895,21 @@ function zimStep(dt){
     else if (held >= HOLD_ARM && (g.mode === 'idle' || g.mode === 'walk')){
       const f = grannyFrame(), walking = g.mode === 'walk';
       grannySwitch(() => { g.mode = 'power'; g.it = idleAt(walking ? G_STOP(f) : 217); }, walking);
-      zim = { phase: 'charge', t0: holdT0, n: 0, T: CHARGE - 0.2 * UPG.now('zim'), bomb: bombOn() }; holdT0 = -1; queued = false; pend = null; sfx('s_rage');
+      zim = { phase: 'charge', t0: holdT0, n: 0, T: CHARGE - 0.2 * UPG.now('zim'), bomb: bombOn() }; holdT0 = -1; queued = false; pend = null; zim.chg = sfx('s_rage');   // Roy's charge, cut off when the strike lands or she lets go
     }
   }
   if (!zim) return;
   if (zim.phase === 'charge'){
-    if (!atkDown || over){ zim = null; callout = null; if (g.mode === 'power') g.mode = 'idle'; return; }   // let go early: nothing lost
+    if (!atkDown || over){ if (zim.chg) zim.chg(0.12); zim = null; callout = null; if (g.mode === 'power') g.mode = 'idle'; return; }   // let go early: nothing lost
     const el = zimClock(now), n = Math.min(3, Math.floor(el) + 1);
     if (n !== zim.n){ zim.n = n; callout = { text: String(4 - n), t: 0 }; shake = Math.max(shake, 0.12); sfx('s_tap', { vol: 1.6, rate: 0.7 + 0.15 * n }); }
     if (el >= CHARGE && zim.bomb){
-      zim.phase = 'strike'; zim.x0 = g.x; zim.hit = new Set();
+      zim.phase = 'strike'; zim.x0 = g.x; zim.hit = new Set(); if (zim.chg){ zim.chg(0.15); zim.chg = null; }
       rage = 0; callout = { text: 'Tzar|Bomba!', t: 0, big: true }; shake = 0.2;   // no war cry: that's the zimmer's
       bombStart(); return;
     }
     if (el >= CHARGE){
-      zim.phase = 'strike'; zim.x0 = g.x; zim.hit = new Set();
+      zim.phase = 'strike'; zim.x0 = g.x; zim.hit = new Set(); if (zim.chg){ zim.chg(0.15); zim.chg = null; }
       rage = 0; callout = { text: 'By the power|of Zimmer!', t: 0, big: true }; shake = 0.3; sfx('zim_strike'); sfx('s_warcry'); sfx('s_slam', { vol: 0.6, at: 1.3 });
     }
     return;
