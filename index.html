@@ -1254,9 +1254,9 @@ const MUSIC = (() => {
     story: LEVEL === 4 ? { f: 'music/intro4.mp3', end: 105.3, xf: 1.5 }   // the countryside's own story pictures: Roy's track made for that comic (24 Dec), in place of The Stomp of the Unruly
       : { f: 'music/story.mp3', end: 154.8, xf: 1.5 },   // Roy's intro track (Dec 15): under the story pictures after Unleash; the menu keeps panel
     waves: LEVEL === 4 ? { f: 'music/country.mp3', end: 89.9, xf: 1.5 } : { f: 'music/waves2.mp3', end: 158.48, xf: 2 },   // Roy 21 Dec: his village jig in the countryside
-    bintro: LEVEL === 4 ? { f: 'music/jintro.mp3' } : { f: 'music/bintro3.mp3' },   // Roy 24 Dec: Jimmy's page has its own track, played whole until the fight's music cuts in   // Roy 19 Dec: the slow, quiet first 5.8 s cut off, so it opens on the big hit
-    fight: { f: 'music/fight.mp3', end: 163.3, xf: 1 },
-    win: LEVEL === 4 ? { f: 'music/jdown.mp3' } : { f: 'music/win.mp3' }   // Roy 24 Dec: Jimmy's outro comic has its own track
+    bintro: LEVEL === 4 ? { f: 'music/jintro.mp3', end: 61.4, xf: 1.5 } : { f: 'music/bintro3.mp3', end: 146.4, xf: 1.5 },   // Roy 24 Dec: Jimmy's page has its own track, played whole until the fight's music cuts in   // Roy 19 Dec: the slow, quiet first 5.8 s cut off, so it opens on the big hit
+    fight: LEVEL === 4 ? { f: 'music/jfight.mp3', end: 145.4, xf: 1.5 } : { f: 'music/fight.mp3', end: 163.3, xf: 1 },   // Roy 24 Dec: Jimmy and Trevor's own fight track
+    win: LEVEL === 4 ? { f: 'music/jdown.mp3', end: 37.6, xf: 1.5 } : { f: 'music/win.mp3', end: 19.4, xf: 1 }   // Roy 24 Dec: every comic's track loops, none falls silent   // Roy 24 Dec: Jimmy's outro comic has its own track
   };
   const MUSIC_LEVEL = 0.56, DUCK = 0.45;   // the music's level under the effects (0.4 until 14 Dec; Roy wanted it a bit louder)
   const can = typeof Audio !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext);
@@ -1322,6 +1322,10 @@ const MUSIC = (() => {
     }
   }
   if (can) SFX.onUnlock(hook);
+  // a track the phone refused to start (it wasn't inside a touch) gets another go on the next touch, which it will allow
+  const nudge = () => { if (!ctx) return; if (cur && cur.live && !cur.paused && cur.el.paused){ cur.tries = 0; cur.at = performance.now(); go(cur.el); }
+    else if (!cur && want) start(want, 0.5, 0); };
+  if (can) for (const ev of ['touchend', 'click', 'keydown']) document.addEventListener(ev, nudge, { capture: true, passive: true });
   SETTINGS.on(k => { if (k === 'music' && bus) ramp(bus.gain, MUSIC_LEVEL * SETTINGS.gain('music'), 0.08); });
   // tucked away while the page is hidden, and carried on where it was when it comes back
   document.addEventListener('visibilitychange', () => {
@@ -1524,7 +1528,11 @@ const MENU = (() => {
   }
   return {
     // the intro hands over what Unleash starts; the menu is already showing
-    start(f){ onPlay = f; if (autoPlay){ autoPlay = false; setTimeout(() => go('play'), 120); } },
+    start(f){ onPlay = f; if (autoPlay){ autoPlay = false;
+      // Roy 24 Dec, no sound under the countryside's comic: after a change of level the page starts again untouched, and a
+      // phone lets nothing play until a touch. So it waits on Tap to start, and that touch wakes the sound before the comic
+      if (SFX.ctx || !BLACK.hold()) setTimeout(() => go('play'), 120);
+      else { const b = $('blk'), on = e => { e.stopPropagation(); b.removeEventListener('click', on); BLACK.lift(); setTimeout(() => go('play'), 150); }; b.addEventListener('click', on); } } },
     // back from the game: the menu again, and Unleash now picks the run up where it was
     reopen(f){ onPlay = f; leaving = false; subBack = null; el.hidden = false; go('main'); },
     // one screen of the menu over the paused game, with Back to the game
@@ -4109,7 +4117,7 @@ function drawShocks(){
 }
 // sheets for the fight: the street's goons are let go to make room for him, and loaded back for another go
 // in the country: the foes' clip sheets make way for Jimmy's and Trevor's (the street's goons and the Bruiser never load there)
-const C4M_V = '?v=24f';   // the clip sheets change whenever clips are added; a new tag stops a phone mixing old sheets with the new table
+const C4M_V = '?v=24g';   // the clip sheets change whenever clips are added; a new tag stops a phone mixing old sheets with the new table
 const C4M_ALL = Array.from({ length: 1 + Math.max(...C4M.frames.map(q => q[0])) }, (_, i) => i), C4M_FOES = C4M_ALL.filter(i => !(C4M.boss || []).includes(i));
 const GOON_LIST = LEVEL === 4 ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [].concat(
   Array.from({ length: GV.sheets }, (_, i) => ['goonv' + i, 'vA2-' + i + '.webp']), Array.from({ length: GV3.sheets }, (_, i) => ['goonw' + i, 'vB2-' + i + '.webp']),
