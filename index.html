@@ -113,10 +113,12 @@ body.boss #hearts{display:flex}
 #end>div{text-align:center;background:rgba(20,10,40,.88);border:2px solid rgba(255,255,255,.4);border-radius:18px;padding:18px 26px}
 #end h2{font:800 30px/1.1 'Baloo 2',system-ui,sans-serif;color:#ffcf4a}
 #end p{margin:6px 0 14px}
-#again,#tomenu{font:800 18px/1 'Baloo 2',system-ui,sans-serif;color:#2a1450;background:#ffcf4a;border:0;border-radius:999px;padding:12px 26px;min-height:44px}
-#tomenu{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.5)}
+/* Roy 24 Dec: the end card's choices in the menu's brass */
+#end .erow .mb{width:min(27vw, 200px, 30vh * 760 / 178);--fs:min(3.4vw, 22px, 4.5vh)}
+#menu .mlap1{width:min(80%, 320px);margin:6px auto 2px;--fs:min(5vw, 20px)}
+#end .erow .mb:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
 #end .erow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-#end .erow [hidden],#again[hidden]+#tomenu{display:none}
+#end .erow [hidden],#end .erow:has(#again[hidden]) #tomenu{display:none}
 /* the combo counter: up the right-hand side, gold, warming to orange past 5 hits and to red past 10 */
 #combo{position:fixed;right:calc(14px + env(safe-area-inset-right));top:32vh;z-index:5;pointer-events:none;text-align:right;line-height:.9;
   font:400 20px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.06em;color:#ffcf4a;-webkit-text-stroke:1px #14090a;text-shadow:2px 3px 0 #14090a;transition:opacity .4s}
@@ -324,10 +326,13 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
   #mmain .mb.big{position:fixed;z-index:2;left:var(--sl);top:var(--top);transform:none;width:var(--uw);--fs:calc(var(--uw) * .07)}
   #mmain .mb.big:active{transform:scale(.94)}
   #mmain{--mw:min(24vw, 52vh)}
-  #mmain .mmenu{left:var(--sl);top:calc(var(--top) + var(--uw) * 178 / 760 + 10px)}
-  #mmain .mlist{left:var(--sl);top:calc(var(--top) + var(--uw) * 178 / 760 + 18px + var(--mw) * 178 / 760)}
+  /* Roy 24 Dec: Menu hid Sergei's head, so it now sits at the right on Unleash's row, its list folding down under it;
+     the playthrough line takes its old place under Unleash */
+  #mmain{--sr:calc(14px + env(safe-area-inset-right))}
+  #mmain .mmenu{right:var(--sr);top:calc(var(--top) + (var(--uw) - var(--mw)) * 178 / 760 / 2)}
+  #mmain .mlist{right:calc(var(--sr) + var(--mw) * .17);top:calc(var(--top) + (var(--uw) + var(--mw)) * 178 / 760 / 2 + 10px)}
   #mmain .mtap{right:calc(18px + env(safe-area-inset-right));bottom:max(12px, env(safe-area-inset-bottom))}
-  #mmain .mlap{right:calc(18px + env(safe-area-inset-right));bottom:calc(max(12px, env(safe-area-inset-bottom)) + 28px)}
+  #mmain .mlap{left:calc(var(--sl) + 6px);top:calc(var(--top) + var(--uw) * 178 / 760 + 10px);bottom:auto}
 }
 /* Roy 19 Dec, upright: the title across the top with Settings, Info and Levels in a row under it, the picture moved
    over so Granny is in the middle (she stands at .44 of its width), the big button at the bottom by her feet */
@@ -335,7 +340,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
   /* Roy 24 Dec: an empty strip along the bottom: the phone shows a little more than the page's own height, so the
      picture now runs on past the bottom edge, drawn big enough to fill it */
   #menu{overflow:visible}
-  #menu .mbg{bottom:calc(-3% - 160px);--pw:max(106vw, calc((106vh + 160px) * .5628));background-image:url(title-port.webp);background-size:var(--pw) auto;background-position:calc(53vw - .44 * var(--pw)) 0%}
+  #menu .mbg{bottom:calc(-3% - 48px);--pw:max(106vw, calc((106vh + 48px) * .5628));background-image:url(title-port.webp);background-size:var(--pw) auto;background-position:calc(53vw - .44 * var(--pw)) 0%}
   #mmain{--w:min(92vw, 62vh);--top:max(14px, calc(env(safe-area-inset-top) + 6px))}
   #mmain .mlogo{left:50%;transform:translateX(-50%);top:var(--top);width:var(--w)}
   #mmain .mcol{left:calc(50% - var(--w) / 2);top:calc(var(--top) + var(--w) * .424);width:var(--w);grid-template-columns:repeat(3,minmax(0,1fr));--gap:calc(var(--w) * .02)}
@@ -574,7 +579,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 <div id="bossbar"><span id="bossname">SERGEI THE BRUISER</span><div class="bar"><b></b></div></div>
 <div id="brk" hidden><div><h2></h2><div class="ask"><p>Eat a bagel?</p><div class="hp"><div class="bar"><b></b></div></div><div class="row"><button id="brk-eat" type="button"><i></i>+2 <span class="n">0</span> left</button><button id="brk-go" type="button">Carry on</button></div></div></div></div>
 <div id="combo" class="out" aria-hidden="true"><b>0</b>hit combo<i></i></div>
-<div id="end" hidden><div><h2></h2><p></p><div class="erow"><button id="again">Go again</button><button id="tomenu" type="button">Main menu</button></div></div></div>
+<div id="end" hidden><div><h2></h2><p></p><div class="erow"><button class="mb" id="tomenu" type="button">Main menu</button><button class="mb" id="again" type="button">Go again</button><button class="mb" id="nextlv" type="button" hidden>Next level</button></div></div></div>
 <button id="atk" class="coat" data-w="bag" aria-label="Swing the bag">Swing</button>
 <button id="block" class="mv art" aria-label="Block, hold down">Block</button>
 <button id="toss" class="mv art empty" aria-label="Throw her teeth">Teeth<span id="toss-n">0</span></button><button id="pbtn" class="art" type="button" aria-label="Pause" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
@@ -609,6 +614,8 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 <label>Screen shake</label><button class="mtog" id="set-shake" type="button" aria-pressed="true">On</button>
 </div>
 <p class="mnote">Sound in the game's pause menu still turns all sound off and on. Settings are kept on this phone.</p>
+<button class="mb mlap1" type="button" id="m-lap1">Back to playthrough 1</button>
+<p class="mnote">Two taps start every level again at playthrough 1, wave 1. Coins, upgrades and badges stay.</p>
 <button class="sbuy ureset" type="button" id="m-reset">Reset game</button>
 <p class="mnote">For testing: two taps wipe all progress and upgrades and set coins to 10,000.</p>
 </div></section>
@@ -975,7 +982,7 @@ const LIFETIME = (() => {
 const RUN = (() => {
   // wave, boss: where she is (the wave she is on, or 1 in the Bruiser's fight); tries: her lost goes at him; hp: her health
   // as that wave or fight began, 0 for full. Closing the page picks up from there
-  const v = { lap: 0, penny: 0, bagel: 0, tooth: 0, wave: 0, boss: 0, tries: 0, hp: 0 };
+  const v = { lap: 0, lap4: 0, won: 0, penny: 0, bagel: 0, tooth: 0, wave: 0, boss: 0, tries: 0, hp: 0 };   // lap4: the countryside's own playthrough; won: the choice after a win, not yet made
   try { const s = JSON.parse(localStorage.getItem('gvh-run') || '{}'); for (const k in v) if (Number.isFinite(s[k]) && s[k] >= 0) v[k] = k === 'hp' ? s[k] : Math.floor(s[k]); } catch (_){}
   // Roy's test purse: 10,000 coins, added once on this phone (Dec 15). Take this out before the demo goes public
   try { if (!localStorage.getItem('gvh-test10k')){ v.penny += 10000; localStorage.setItem('gvh-run', JSON.stringify(v)); localStorage.setItem('gvh-test10k', '1'); } } catch (_){}
@@ -985,10 +992,11 @@ const RUN = (() => {
 // trips and closing the page. Each stat has five levels; a weapon is bought once and then takes the bag's place
 const UPG = (() => {
   // wl: each weapon's own upgrade level, the bag's included (Roy 16 Dec: these replace the old Hand sweep stat)
-  const v = { hp: 0, speed: 0, kick: 0, teeth: 0, zim: 0, own: [], eq: 'bag', wl: { bag: 0, cucumber: 0, turkey: 0, rapier: 0 } };
+  const v = { hp: 0, speed: 0, kick: 0, teeth: 0, zim: 0, own: [], eq: 'bag', sp: 'bomb', wl: { bag: 0, cucumber: 0, turkey: 0, rapier: 0 } };
   try { const s = JSON.parse(localStorage.getItem('gvh-upg') || '{}');
     for (const k in v){ if (k === 'own'){ if (Array.isArray(s.own)) v.own = s.own.filter(w => typeof w === 'string'); }
       else if (k === 'eq'){ if (typeof s.eq === 'string') v.eq = s.eq; }
+      else if (k === 'sp'){ if (s.sp === 'zim' || s.sp === 'bomb') v.sp = s.sp; }   // the special on a full meter, once the bomb is hers
       else if (k === 'wl'){ for (const w in v.wl) if (s.wl && Number.isFinite(s.wl[w])) v.wl[w] = Math.max(0, Math.min(5, Math.floor(s.wl[w]))); }
       else if (Number.isFinite(s[k])) v[k] = Math.max(0, Math.min(5, Math.floor(s[k]))); }
     // Hand sweep levels bought before 16 Dec carry over to the bag
@@ -1178,7 +1186,7 @@ const BADGE = (() => {
     sweep(){ const e = k => { if (!offT.has(k)) earn(k); };
       if (Object.keys(WEAPONS).every(w => UPG.owns(w))) e('arsenal'); for (const s of STATS) if (UPG.get(s.k) >= UP_MAX) e('max_' + s.k);
       for (const w of ['bag', 'cucumber', 'turkey', 'rapier']) if (UPG.wl(w) >= UP_MAX) e('wmax_' + w);
-      try { if (bombOn()) e('tsar'); } catch (_){} }
+      try { if (bombReal()) e('tsar'); } catch (_){} }
   };
 })();
 // ---- sound: every effect is a short mp3 in sfx/, decoded once into Web Audio. A phone lets a page make sound only
@@ -1199,7 +1207,7 @@ const SFX = (() => {
   try { on = localStorage.getItem('gvh-sound') !== 'off'; } catch (_){}
   const raw = {}, buf = {}, last = {}, hooks = [];
   // bumped whenever Roy's own sounds replace old ones, so a phone fetches the new files and not what it kept
-  const SFX_V = '?v=24o';
+  const SFX_V = '?v=24p';
   if (AC && window.fetch) NAMES.forEach(n => fetch('sfx/' + n + '.mp3' + SFX_V).then(r => r.ok ? r.arrayBuffer() : null)
     .then(a => { raw[n] = a; if (ctx) decode(n); }, () => {}));
   function decode(n){
@@ -1257,13 +1265,21 @@ const SFX = (() => {
   if (btn){
     btn.setAttribute('aria-pressed', on);
     if (!AC) btn.hidden = true;
-    btn.addEventListener('click', e => { e.stopPropagation(); unlock(); set(!on); if (on) play('s_tap', { gap: 0 }); });
+    btn.addEventListener('click', e => { e.stopPropagation(); unlock(); set(!on); if (on) play('s_tap', { gap: 0.1, flat: 1 }); });
     btn.addEventListener('pointerdown', e => e.stopPropagation()); btn.addEventListener('pointerup', e => e.stopPropagation());
   }
   SETTINGS.on(k => { if (k === 'sfx' && fx) fx.gain.setTargetAtTime(SETTINGS.gain('sfx') * FX_LEVEL, ctx.currentTime, 0.03); });
   return { play, get on(){ return on; }, get ctx(){ return ctx; }, get out(){ return out; }, onUnlock(f){ hooks.push(f); } };
 })();
 const sfx = (n, opt) => SFX.play(n, opt);
+// Roy 24 Dec: a click on every button, a soft thud on any other surface that takes a tap (a comic page, Tap to start,
+// the dimmed street behind a pop-up). The game's own controls make their own sounds and are left out
+document.addEventListener('click', e => {
+  const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+  if (t.closest('#atk,#block,#toss,#stick,#pad,#g-card,#game,#snd')) return;
+  if (t.closest('button,.mb,.ltile,[data-go],[data-p],[data-bk],a[href]')) sfx('s_tap', { gap: 0.1, flat: 1 });
+  else if (t.closest('#intro,#bpage,#blk,.lpop,#pmenu')) sfx('s_thud', { vol: 0.35, rate: 1.3, gap: 0.12 });
+}, { capture: true });
 // ---- the music. Each track streams from its own file through the sound system, under the effects and on the same mute button.
 // Tracks change with a crossfade (xf seconds; 0 cuts straight in), and the looping ones run into their own start over a short crossfade
 const MUSIC = (() => {
@@ -1450,7 +1466,7 @@ const MENU = (() => {
   const tog = $('set-shake');
   const showTog = () => { if (!tog) return; const v = SETTINGS.get('shake'); tog.setAttribute('aria-pressed', v); tog.textContent = v ? 'On' : 'Off'; };
   showTog();
-  if (tog) tog.addEventListener('click', () => { SETTINGS.set('shake', !SETTINGS.get('shake')); showTog(); sfx('s_tap', { gap: 0 }); });
+  if (tog) tog.addEventListener('click', () => { SETTINGS.set('shake', !SETTINGS.get('shake')); showTog(); sfx('s_tap', { gap: 0.1, flat: 1 }); });
   let subBack = null;   // Settings or Upgrades opened from the pause menu: Back goes back to the game, still paused
   // Controls, Upgrades and Collectibles open from Info (Roy, 16 Dec), so their Back goes to Info; the rest go to the main menu
   const PARENT = {};   // Roy 24 Dec: every screen opens from the Menu column, so Back always goes to the main menu let cur = 'main';
@@ -1502,22 +1518,22 @@ const MENU = (() => {
   const lvPop = $('lv-pop'), lvCoffee = $('lv-coffee');
   if (lvCoffee) lvCoffee.href = COFFEE_URL;
   const lvClose = () => { if (lvPop) lvPop.hidden = true; };
-  if ($('lv-ok')) $('lv-ok').addEventListener('click', e => { e.stopPropagation(); sfx('s_tap', { gap: 0 }); lvClose(); });
+  if ($('lv-ok')) $('lv-ok').addEventListener('click', e => { e.stopPropagation(); sfx('s_tap', { gap: 0.1, flat: 1 }); lvClose(); });
   if (lvPop) lvPop.addEventListener('click', e => { e.stopPropagation(); if (e.target === lvPop) lvClose(); });
   if ($('lv-grid')) $('lv-grid').addEventListener('click', e => {
     e.stopPropagation();
     const t = e.target && e.target.closest ? e.target.closest('.ltile') : null; if (!t) return;
     const n = +t.dataset.lv;
-    if (lvPick !== n){ lvPick = n; for (const b of $('lv-grid').querySelectorAll('.ltile')) b.classList.toggle('pick', b === t); sfx('s_tap', { gap: 0 }); showStory(LEVELS.find(L => L.n === n)); return; }
+    if (lvPick !== n){ lvPick = n; for (const b of $('lv-grid').querySelectorAll('.ltile')) b.classList.toggle('pick', b === t); sfx('s_tap', { gap: 0.1, flat: 1 }); showStory(LEVELS.find(L => L.n === n)); return; }
     // the second tap plays it; the full version's levels stay on their story and the note about the demo
     if (n === 1 || n === 4){ sfx('s_whoosh_big', { gap: 0 }); return pickLevel(n); }
-    sfx('s_tap', { gap: 0 });
+    sfx('s_tap', { gap: 0.1, flat: 1 });
   });
   // level 1 and level 4 can be played. Changing level starts that level's run afresh; mid-game the page starts again on it
   function pickLevel(n){
     const was = LEVEL;
     try { localStorage.setItem('gvh-level', String(n)); } catch (_){}
-    if (n !== was) RUN.save({ wave: 0, boss: 0, hp: 0, tries: 0 });
+    if (n !== was) RUN.save({ wave: 0, boss: 0, hp: 0, tries: 0, won: 0 });
     // the level's pictures and cast are set up as the page loads, so a change of level always starts the page again
     // (Roy 21 Dec: picking Countryside before the first game left level 1's pictures in place). It opens on the menu
     // (Roy 22 Dec: and it goes straight into that level, not back to the main menu)
@@ -1531,8 +1547,14 @@ const MENU = (() => {
   }
   // Roy's test button (Dec 15, take it out before the demo goes public): two taps wipe the run, the upgrades and the
   // lifetime haul, set coins to 10,000 and start the page again. Settings and sound stay as they are
+  // Roy 24 Dec: back to playthrough 1 on every level, from Settings. Two taps, so a stray one changes nothing; the page
+  // starts again so the run picks up from the very start
+  const lb = document.getElementById('m-lap1'); let lArm = 0;
+  if (lb) lb.addEventListener('click', e => { e.stopPropagation();
+    if (Date.now() - lArm > 3000){ lArm = Date.now(); lb.textContent = 'Tap again to reset'; setTimeout(() => { if (Date.now() - lArm >= 3000) lb.textContent = 'Back to playthrough 1'; }, 3100); return; }
+    RUN.save({ lap: 0, lap4: 0, won: 0, wave: 0, boss: 0, hp: 0, tries: 0 }); lb.textContent = 'Done'; leaving = true; setTimeout(() => location.reload(), 450); });
   const rb = document.getElementById('m-reset'); let rArm = 0;
-  if (rb) rb.addEventListener('click', e => { e.stopPropagation(); sfx('s_tap', { gap: 0 });
+  if (rb) rb.addEventListener('click', e => { e.stopPropagation(); sfx('s_tap', { gap: 0.1, flat: 1 });
     if (Date.now() - rArm > 4000){ rArm = Date.now(); rb.textContent = 'Tap again to reset';
       setTimeout(() => { if (Date.now() - rArm >= 4000) rb.textContent = 'Reset game'; }, 4100); return; }
     try { localStorage.setItem('gvh-run', JSON.stringify({ lap: 0, penny: 10000, bagel: 0, tooth: 0, wave: 0, boss: 0, tries: 0, hp: 0 }));
@@ -1540,10 +1562,10 @@ const MENU = (() => {
     rb.textContent = 'Reset'; setTimeout(() => location.reload(), 250); });
   // Roy 24 Dec: one brass Menu button under the title; a tap drops the rest down under it in a column, another tap folds them away
   const mBtn = document.getElementById('mmenu'), mList = document.getElementById('mlist');
-  if (mBtn && mList) mBtn.addEventListener('click', e => { e.stopPropagation(); sfx('s_tap', { gap: 0 });
+  if (mBtn && mList) mBtn.addEventListener('click', e => { e.stopPropagation(); sfx('s_tap', { gap: 0.1, flat: 1 });
     const open = mList.hidden; mList.hidden = !open; mBtn.setAttribute('aria-expanded', String(open)); mBtn.classList.toggle('open', open); });
   for (const b of el.querySelectorAll('[data-go]')){
-    b.addEventListener('click', e => { e.stopPropagation(); sfx(b.dataset.go === 'play' ? 's_whoosh_big' : 's_tap', { gap: 0 }); go(b.dataset.go); });
+    b.addEventListener('click', e => { e.stopPropagation(); if (b.dataset.go === 'play') sfx('s_whoosh_big', { gap: 0 }); go(b.dataset.go); });
   }
   return {
     // the intro hands over what Unleash starts; the menu is already showing
@@ -1557,6 +1579,7 @@ const MENU = (() => {
     // one screen of the menu over the paused game, with Back to the game
     sub(name, back){ subBack = back || (() => {}); leaving = false; el.hidden = false; go(name); },
     get open(){ return !el.hidden; },
+    level: n => pickLevel(n),
     go
   };
 })();
@@ -1908,7 +1931,7 @@ let G_HP = 10 + UPG.now('hp');   // health, ten bars plus one for each Health up
 // throw a punch at the same moment; flank: new goons come in on whichever side of her has fewer, so she gets surrounded;
 // gap: the wait between one goon's attacks (0.8 is a fifth shorter), on top of the speed; refill: health back once the
 // wave is cleared; bagel: how likely a dropped pick-up is to be a bagel (1 is as usual)
-const WAVES = [
+const WAVES1 = [
   { n: 8,  him: { speed: 1,    hurt: 1 },   her: { speed: 1,   hurt: 1 },     third: { speed: 1,    hurt: 1 }, girls: [3, 5], thirds: 0,
     atOnce: 2, jabbers: 1, flank: false, gap: 1,    refill: 2, bagel: 1 },
   { n: 10, him: { speed: 1.08, hurt: 1.5 }, her: { speed: 1.5, hurt: 0.875 }, third: { speed: 1,    hurt: 1 }, girls: [4, 6], thirds: 0,
@@ -1916,13 +1939,27 @@ const WAVES = [
   { n: 12, him: { speed: 1.15, hurt: 2 },   her: { speed: 2,   hurt: 0.75 },  third: { speed: 1.15, hurt: 1 }, girls: [4, 6], thirds: 4,
     atOnce: 4, jabbers: 2, flank: true,  gap: 0.65, refill: 0, bagel: 0.6 }
 ];
+// Roy 24 Dec: the countryside in four waves, each bringing new foes until all eight are in by wave 4. adds: the foes that
+// first come in that wave (at least two of each); ranged: the most who throw (eggs, catapult) in it
+const WAVES4 = [
+  { n: 8,  adds: ['poacher', 'stag'],     ranged: 0, him: { speed: 1,    hurt: 1 },   her: { speed: 1,   hurt: 1 },    third: { speed: 1,    hurt: 1 },
+    atOnce: 2, jabbers: 1, flank: false, gap: 1,    refill: 2, bagel: 1 },
+  { n: 10, adds: ['morris', 'eggwife'],   ranged: 2, him: { speed: 1.08, hurt: 1.5 }, her: { speed: 1.2, hurt: 1 },    third: { speed: 1,    hurt: 1 },
+    atOnce: 3, jabbers: 2, flank: true,  gap: 0.8,  refill: 0, bagel: 1 },
+  { n: 12, adds: ['sheep1', 'sheep3'],    ranged: 2, him: { speed: 1.15, hurt: 2 },   her: { speed: 1.4, hurt: 1 },    third: { speed: 1.1,  hurt: 1 },
+    atOnce: 4, jabbers: 2, flank: true,  gap: 0.65, refill: 0, bagel: 0.8 },
+  { n: 14, adds: ['goose3', 'quad'],      ranged: 4, him: { speed: 1.2,  hurt: 2.3 }, her: { speed: 1.5, hurt: 1.1 },  third: { speed: 1.15, hurt: 1.1 },
+    atOnce: 4, jabbers: 3, flank: true,  gap: 0.6,  refill: 0, bagel: 0.6 }
+];
+const WAVES = LEVEL === 4 ? WAVES4 : WAVES1;
 // each round won makes the next one harder: two more goons a wave for every round won, their speed and hurt half as much
 // again, and every coin they drop doubled, all compounding (round 3: four more goons, 2.25 times as quick and hard, four coins for one)
 const LAP = { more: 2, stat: 1.5, coins: 2, boss: 1.2, tries: 3 };
 // her goes at the Bruiser this playthrough: losses 1 and 2 let Go again restart his fight, the third sends her back to
 // wave 1 and playthrough 1
 let bossLost = Math.min(LAP.tries - 1, RUN.get('tries')), retryHim = false;
-let lap = RUN.get('lap');
+const LAPK = LEVEL === 4 ? 'lap4' : 'lap';   // Roy 24 Dec: each level counts its own playthroughs, with no top limit
+let lap = RUN.get(LAPK);
 const coinMul = () => Math.round(Math.pow(LAP.coins, lap));
 // the Bruiser grows more slowly than the goons: 1.2 times quicker and harder each playthrough
 const bossK = () => Math.pow(LAP.boss, lap);
@@ -1972,14 +2009,29 @@ function newWave(i){
     for (const m of LEVEL === 4 ? ['jim-1', 'jim-2', 'jim-3'] : ['bru-1', 'bru-2', 'bru-3', 'bru-4']) fetch(m + '.webp').then(r => r.blob()).catch(() => {});
     MUSIC.warm('bintro', 'fight');
   }
-  const nHer = W.girls[0] + Math.floor(Math.random() * (W.girls[1] - W.girls[0] + 1));
-  const nThird = LEVEL === 4 ? [1, 2, 4][i] || 4 : TYPES.third ? W.thirds : 0;   // the new goon's slot: empty until his clips are in; in the country they throw from the start
-  const kinds = shuffle(Array.from({ length: W.n }, (_, i) => i < nHer ? 'her' : i < nHer + nThird ? 'third' : 'him'));
   const RO = LEVEL === 4 ? ROSTER4 : ROSTER;
+  if (LEVEL === 4){ wave = { list: wave4(i), next: 0, down: 0 }; return; }
+  const nHer = W.girls[0] + Math.floor(Math.random() * (W.girls[1] - W.girls[0] + 1));
+  const nThird = TYPES.third ? W.thirds : 0;   // the new goon's slot: empty until his clips are in
+  const kinds = shuffle(Array.from({ length: W.n }, (_, i) => i < nHer ? 'her' : i < nHer + nThird ? 'third' : 'him'));
   const pool = { him: shuffle(RO.him.slice()), her: shuffle(RO.her.slice()), third: shuffle((RO.third || RO.him).slice()) };
   const take = k => { if (!pool[k].length) pool[k] = shuffle(RO[k].slice()); return pool[k].pop(); };   // a short list starts over
   wave = { list: kinds.map(k => { const e = take(k);
     return LEVEL === 4 ? { k, name: e[0], pic: 'face-c4-' + e[1] + '.webp', ty: 'c4' + e[1] } : { k, name: e[0], pic: e[1] }; }), next: 0, down: 0 };
+}
+// a countryside wave: two of each foe new to this wave, the rest drawn from every foe met so far, the throwers kept to the
+// wave's limit. Each foe's kind (him, her, third) keeps the stats it always had: the farmhands, the animals, the throwers
+function wave4(i){
+  const KIND = {}; for (const k in ROSTER4) for (const [, t] of ROSTER4[k]) KIND[t] = k;
+  const W4 = WAVES4[i], met = WAVES4.slice(0, i + 1).flatMap(w => w.adds), isR = t => KIND[t] === 'third';
+  const types = [];
+  for (const t of W4.adds) types.push(t, t);
+  let r = types.filter(isR).length;
+  while (types.length < W.n){ const pool = met.filter(t => !isR(t) || r < W4.ranged), t = pool[Math.floor(Math.random() * pool.length)]; if (isR(t)) r++; types.push(t); }
+  const names = {}; for (const k in ROSTER4) for (const [n, t] of ROSTER4[k]) (names[t] = names[t] || []).push(n);
+  const used = {};
+  return shuffle(types).map(t => { const ns = names[t], j = used[t] = ((used[t] ?? Math.floor(Math.random() * ns.length)) + 1) % ns.length;
+    return { k: KIND[t], name: ns[j], pic: 'face-c4-' + t + '.webp', ty: 'c4' + t }; });
 }
 // 'WAVE 1', 'WAVE 2'... slams in mid-screen with a shake
 function callWave(){ BLACK.whenClear(() => { sfx('s_wave'); callout = lap && !waveNo ? { text: 'PLAYTHROUGH ' + (lap + 1), t: 0, life: 1.5, size: 140 } : { text: 'WAVE ' + (waveNo + 1), t: 0, life: 1.5, size: 190 }; shake = Math.max(shake, 0.2); }); }
@@ -2803,7 +2855,12 @@ function bombFrame(){
   if (t < BOMB.land) return BOMB.call.base + Math.min(BOMB.call.n - 1, Math.floor(t * BOMB.fps));
   return BOMB.dust.base + Math.min(BOMB.dust.n - 1, Math.floor((t - BOMB.land) * BOMB.fps));
 }
-const bombOn = () => badgesGot() >= BOMB_AT && UPG.get('zim') >= UP_MAX;
+const bombReal = () => badgesGot() >= BOMB_AT && UPG.get('zim') >= UP_MAX;
+// Roy 24 Dec: switched on for his testing. Take BOMB_TEST out before the demo goes public
+const BOMB_TEST = true;
+const bombOn = () => BOMB_TEST || bombReal();
+// Roy 24 Dec: once it's hers, she picks the bomb or the zimmer strike for a full meter, on Upgrades, like a weapon
+const bombUse = () => bombOn() && UPG.get('sp') !== 'zim';
 const zimTop = () => 1 + STATS.find(x => x.k === 'zim').per * UP_MAX;   // a fully upgraded zimmer strike's multiplier
 const bombAt = () => zim && zim.bomb && zim.phase === 'strike' ? zim.bt : -1;   // its own clock, so a pause holds it
 const bombFreeze = () => { const t = bombAt(); return t >= 0 && t < BOMB.land; };   // the street holds still till it lands
@@ -2912,7 +2969,7 @@ function zimStep(dt){
     else if (held >= HOLD_ARM && (g.mode === 'idle' || g.mode === 'walk')){
       const f = grannyFrame(), walking = g.mode === 'walk';
       grannySwitch(() => { g.mode = 'power'; g.it = idleAt(walking ? G_STOP(f) : 217); }, walking);
-      zim = { phase: 'charge', t0: holdT0, n: 0, T: CHARGE - 0.2 * UPG.now('zim'), bomb: bombOn() }; holdT0 = -1; queued = false; pend = null; zim.chg = sfx('s_rage');   // Roy's charge, cut off when the strike lands or she lets go
+      zim = { phase: 'charge', t0: holdT0, n: 0, T: CHARGE - 0.2 * UPG.now('zim'), bomb: bombUse() }; holdT0 = -1; queued = false; pend = null; zim.chg = sfx('s_rage');   // Roy's charge, cut off when the strike lands or she lets go
     }
   }
   if (!zim) return;
@@ -4483,7 +4540,7 @@ function showWeapon(){ const w = WEAP(); atkBtn.dataset.w = weapKey(w); atkBtn.s
 // the attack button: the weapon in her hand, or with a full meter the zimmer coin, or once it's unlocked the Tzar Bomba
 let atkWas = '';
 function atkLook(force){
-  const full = rage >= 1, bomb = full && bombOn(), w = WEAP(), key = weapKey(w);
+  const full = rage >= 1, bomb = full && bombUse(), w = WEAP(), key = weapKey(w);
   const look = full ? (bomb ? 'bomb' : 'zim') : key;
   if (look === atkWas && !force) return; atkWas = look;
   if (bomb) bombClips();   // her call and dust-off sheets come in while the meter shows the bomb
@@ -4905,7 +4962,7 @@ function renderBadges(stay){
 // second tap also locks the badge, or unlocks a locked one
 { const bw = document.getElementById('badge-wall');
   if (bw && bw.addEventListener) bw.addEventListener('click', e => { const t = e.target && e.target.closest ? e.target.closest('.badge[data-bk]') : null; if (!t) return;
-    e.stopPropagation(); const k = t.dataset.bk; sfx('s_tap', { gap: 0 });
+    e.stopPropagation(); const k = t.dataset.bk; sfx('s_tap', { gap: 0.1, flat: 1 });
     if (badgeOpen !== k) badgeOpen = k;
     else { badgeOpen = null; if (BADGE_TAP_TEST){ if (BADGE.has(k)) BADGE.unearn(k); else BADGE.earnTest(k); } }
     const sc = bw.closest ? bw.closest('.mcard') : null, top = sc ? sc.scrollTop : 0; renderBadges(true); if (sc) sc.scrollTop = top; }); }
@@ -4924,7 +4981,7 @@ function renderShop(){
     return row(k, '<div class="sinfo"><b>' + w.name + '</b>' + pips + '</div>',
       on ? 'In hand' : own ? 'Yours' : w.price + ' coins', on ? 'eq' : !own && haul.penny < w.price ? 'no' : ''); }).join('')
     + row('bomb', '<span class="bico qico" aria-hidden="true" style="' + badgeIco(BADGE_ICO_BOMB, bombOn()) + '"></span><div class="sinfo"><b>Tzar Bomba</b><span class="sw">' + (bombOn() ? 'Unlocked' : 'Locked') + '</span></div>',
-      bombOn() ? 'Ready' : badgesGot() >= BOMB_AT ? 'Max the zimmer' : Math.min(badgesGot(), BOMB_AT) + ' / ' + BOMB_AT + ' badges', bombOn() ? 'eq' : 'no');
+      bombOn() ? (bombUse() ? 'In hand' : 'Yours') : badgesGot() >= BOMB_AT ? 'Max the zimmer' : Math.min(badgesGot(), BOMB_AT) + ' / ' + BOMB_AT + ' badges', bombUse() ? 'eq' : bombOn() ? '' : 'no');
   renderStage();
   STAGE.start();
 }
@@ -4941,11 +4998,12 @@ function renderStage(){
     name = 'Tzar Bomba'; label = 'Locked';
     what = 'Earn ' + BOMB_AT + ' badges and fully upgrade the zimmer strike to unlock the ultimate weapon of destruction.';
     lvT = 'Locked: ' + Math.min(got, BOMB_AT) + ' of ' + BOMB_AT + ' badges, zimmer strike ' + (zimMax ? 'maxed' : 'not maxed yet');
-    if (bombOn()){ lvT = 'Unlocked'; label = 'Ready';
+    if (bombOn()){ lvT = bombUse() ? 'Unlocked. In her hand for a full meter' : 'Unlocked. The zimmer strike is in use'; label = 'Ready'; eqB = bombUse() ? ['In hand', null] : ['Use it', 'bomb'];
       what = 'Granny calls it in on her satellite phone and orders everyone to stop. A huge bomb drops out of the sky and flattens every foe on the screen, twice as hard as a fully upgraded zimmer strike. With a full meter the attack button turns into the bomb in place of the zimmer coin: hold it through the 3, 2, 1.'; }
   } else if (isStat(k)){
     const s = STATS.find(x => x.k === k), lv = UPG.get(k), cost = UP_COST[lv];
     name = s.name; what = s.what;
+    if (k === 'zim' && bombOn()) eqB = bombUse() ? ['Use it', 'zim'] : ['In hand', null];   // the bomb or the zimmer for a full meter
     lvT = lv >= UP_MAX ? 'Level ' + lv + ' of ' + UP_MAX + ', maxed out' : lv ? 'Level ' + lv + ' of ' + UP_MAX + '. Next: level ' + (lv + 1) : 'Not bought yet. Next: level 1';
     if (lv >= UP_MAX) label = 'Maxed';
     else { label = haul.penny < cost ? 'Need ' + cost + ' coins' : 'Buy for ' + cost + ' coins'; attr = ['up', k]; can = haul.penny >= cost; }
@@ -4967,7 +5025,7 @@ function renderStage(){
   if (e){ e.hidden = !eqB; delete e.dataset.eq;
     if (eqB){ e.textContent = eqB[0]; e.disabled = !eqB[1]; e.className = 'sbuy' + (eqB[1] ? '' : ' eq'); if (eqB[1]) e.dataset.eq = eqB[1]; } }
 }
-function pickRow(k){ if (!k || k === upSel) return; upSel = k; sfx('s_tap', { gap: 0 }); renderShop(); STAGE.pick(k); }
+function pickRow(k){ if (!k || k === upSel) return; upSel = k; sfx('s_tap', { gap: 0.1, flat: 1 }); renderShop(); STAGE.pick(k); }
 if (shopEl) shopEl.addEventListener('click', e => {
   const t = e.target;
   if (t && t.closest && t.closest('#up-reset')){ resetUpg(); return; }
@@ -4984,7 +5042,8 @@ if (shopEl) shopEl.addEventListener('click', e => {
   else if (b.dataset.wup){ const k = b.dataset.wup, lv = UPG.wl(k), cost = UP_COST[lv];
     if (!UPG.owns(k) || lv >= UP_MAX || haul.penny < cost) return;
     setHaul('penny', haul.penny - cost); UPG.setWl(k, lv + 1); sfx('s_coin', { gap: 0, rate: 1.2 }); got = [k, 'Level ' + (lv + 1)]; }
-  else if (b.dataset.eq){ const k = b.dataset.eq; if (!UPG.owns(k)) return; UPG.set('eq', k); sfx('s_tap', { gap: 0 }); got = [k, 'In hand']; }
+  else if (b.dataset.eq === 'bomb' || b.dataset.eq === 'zim'){ const k = b.dataset.eq; if (!bombOn()) return; UPG.set('sp', k); got = [k, 'In hand']; }
+  else if (b.dataset.eq){ const k = b.dataset.eq; if (!UPG.owns(k)) return; UPG.set('eq', k); sfx('s_tap', { gap: 0.1, flat: 1 }); got = [k, 'In hand']; }
   if (!gameOn) freshUpg();   // before the first fight: straight away. In a fight: from the next wave
   BADGE.sweep();
   if (got && got[0] !== upSel){ upSel = got[0]; STAGE.pick(upSel); }
@@ -5003,7 +5062,7 @@ function resetUpg(){
   const btn = document.getElementById('up-reset'), back = upgSpent();
   if (!back){ if (btn){ btn.textContent = 'Nothing to reset'; setTimeout(() => { btn.textContent = 'Reset upgrades'; }, 1800); } return; }
   if (Date.now() - resetArm > 4000){ resetArm = Date.now(); if (btn) btn.textContent = 'Tap again: refund ' + back + ' coins';
-    setTimeout(() => { if (Date.now() - resetArm >= 4000 && btn) btn.textContent = 'Reset upgrades'; }, 4100); sfx('s_tap', { gap: 0 }); return; }
+    setTimeout(() => { if (Date.now() - resetArm >= 4000 && btn) btn.textContent = 'Reset upgrades'; }, 4100); sfx('s_tap', { gap: 0.1, flat: 1 }); return; }
   resetArm = 0; UPG.reset(); setHaul('penny', haul.penny + back); sfx('s_coin', { gap: 0, rate: 0.8 });
   if (!gameOn) freshUpg();   // in a fight: from the next wave, as with buying
   if (btn) btn.textContent = 'Reset upgrades';
@@ -5148,29 +5207,37 @@ function endFight(won){
   // sends the counter back to playthrough 1
   const his = !won && lostToHim();
   retryHim = false;
-  if (won){ lap++; RUN.save({ lap }); bossLost = 0; BADGE.bossWon(); }
+  if (won){ lap++; RUN.save({ [LAPK]: lap, won: 1 }); bossLost = 0; BADGE.bossWon(); }
   else {
     setHaul('bagel', 0); setHaul('tooth', 0);
-    if (his){ bossLost++; if (bossLost >= LAP.tries){ bossLost = 0; lap = 0; RUN.save({ lap }); } else retryHim = true; }
+    if (his){ bossLost++; if (bossLost >= LAP.tries){ bossLost = 0; lap = 0; RUN.save({ [LAPK]: lap }); } else retryHim = true; }
   }
   // what a fresh start of the page picks up: his fight again, or wave 1 of whichever playthrough she is on
   RUN.save(retryHim ? { boss: 1, tries: bossLost, hp: 0 } : { wave: 0, boss: 0, tries: bossLost, hp: 0 });
   const goesLeft = LAP.tries - bossLost;
   document.body.classList.remove('boss'); showLap(); if (retryHim) document.body.classList.add('boss');
   comboBreak();
-  endEl.querySelector('h2').textContent = won ? 'Streets cleared' : 'Granny\u2019s had enough';
-  endEl.querySelector('p').textContent = won
-    ? 'The Bruiser\u2019s down. Coins ' + haul.penny + ', bagels ' + haul.bagel + ', teeth ' + haul.tooth + '. Go again for playthrough ' + (lap + 1) + ': two more goons a wave, quicker and harder, a tougher Bruiser, and twice the coins.'
-    : boss ? 'The Bruiser still had ' + Math.max(1, Math.round(100 * (1 - boss.hp / BOSS.hp))) + '% of his health left. You keep your coins, but bagels and teeth are gone. '
+  if (won){ winCard(); sfx('s_win', { gap: 0 }); return; }
+  endEl.querySelector('h2').textContent = 'Granny\u2019s had enough';
+  endEl.querySelector('p').textContent = boss ? 'The ' + (LEVEL === 4 ? 'farmer\u2019s boy' : 'Bruiser') + ' still had ' + Math.max(1, Math.round(100 * (1 - boss.hp / BOSS.hp))) + '% of his health left. You keep your coins, but bagels and teeth are gone. '
       + (retryHim ? (goesLeft === 1 ? 'One more go at him' : goesLeft + ' more goes at him') + ' before it\u2019s back to wave 1. Go again starts his fight over, with Granny at full health.'
         : 'That was her last heart, so it\u2019s back to playthrough 1. Go again takes her back to wave 1.')
     : 'Wave ' + (waveNo + 1) + ': ' + wave.down + ' of the ' + wave.list.length + ' down before they got her. You keep your coins, but bagels and teeth are gone.';
-  againBtn.hidden = false;
+  againBtn.hidden = false; nextBtn.hidden = true;
   endEl.hidden = false;
-  sfx(won ? 's_win' : 's_lose', { gap: 0 });
-  if (!won) MUSIC.stop(2);
+  sfx('s_lose', { gap: 0 });
+  MUSIC.stop(2);
 }
-const againBtn = document.getElementById('again');
+// Roy 24 Dec: after a win, three brass choices: the main menu (Unleash brings this card back), go again on the next
+// playthrough, or on to the next level. Shown again when the page reopens with the choice still waiting
+function winCard(){
+  showLap();
+  endEl.querySelector('h2').textContent = LEVEL === 4 ? 'Countryside cleared' : 'Streets cleared';
+  endEl.querySelector('p').textContent = (LEVEL === 4 ? 'Jimmy\u2019s down.' : 'The Bruiser\u2019s down.') + ' Coins ' + haul.penny + ', bagels ' + haul.bagel + ', teeth ' + haul.tooth + '. Go again for playthrough ' + (lap + 1) + ': more foes a wave, quicker and harder, a tougher boss, and bigger drops.' + (LEVEL === 4 ? '' : ' Or carry on to the countryside.');
+  againBtn.hidden = false; nextBtn.hidden = false; nextBtn.disabled = LEVEL === 4; nextBtn.textContent = LEVEL === 4 ? 'Level 5 soon' : 'Next level';
+  endEl.hidden = false;
+}
+const againBtn = document.getElementById('again'), nextBtn = document.getElementById('nextlv');
 // a comic page between fights: panels pop in one by one, each with its caption or speech bubble typed out.
 // Its pictures load only when it opens and are let go when it closes
 // opt.hold: how long each panel stays once its words are typed out; opt.delay: the wait before the words start
@@ -5472,14 +5539,23 @@ function rerun(his){ if (his){ gHP = G_HP; showGranny(false); rage = 0; zim = nu
 // Go again: after her first or second loss to the Bruiser, his fight starts over; otherwise the street starts over at wave 1
 function again(){
   if (BLACK.busy) return;
+  RUN.save({ won: 0 });
   const his = retryHim;
   BLACK.cut(() => rerun(his), his ? { music: 'fight', xf: 0 } : { music: 'waves' });
 }
 // back to the main menu: nothing is lost, and Unleash the Granny picks up where Go again would
 function toMenu(){
   if (BLACK.busy || againBtn.hidden) return;
+  // after a win, Unleash the Granny brings the same choice back (Roy 24 Dec); after a loss it picks up where Go again would
+  if (RUN.get('won')){ BLACK.cut(() => MENU.reopen(() => { endEl.hidden = false; MUSIC.play('win', 0.2); }), { music: 'panel' }); return; }
   BLACK.cut(() => MENU.reopen(() => { const his = retryHim; if (his) MUSIC.play('fight', 0); rerun(his); }), { music: 'panel' });
 }
+// Next level: from the riverside on to the countryside, at its own playthrough. The countryside's goes to level 5, not built yet
+function nextLevel(){
+  if (BLACK.busy || LEVEL === 4) return;
+  RUN.save({ won: 0 }); MENU.level(4);
+}
+if (nextBtn) nextBtn.addEventListener('click', e => { e.stopPropagation(); nextLevel(); });
 document.getElementById('again').addEventListener('click', e => { e.stopPropagation(); again(); });
 const toMenuBtn = document.getElementById('tomenu');
 if (toMenuBtn) toMenuBtn.addEventListener('click', e => { e.stopPropagation(); toMenu(); });
@@ -5507,7 +5583,7 @@ function pauseToMenu(){
   BLACK.cut(() => { showPause(false); MENU.reopen(() => { paused = false; letGoAll(); MUSIC.play(track, 0); if (carryOn.later){ carryOn.later = false; carryOn(); } }); }, { music: 'panel' });
 }
 if (pBtn){
-  pBtn.addEventListener('click', e => { e.stopPropagation(); if (paused) resumeGame(); else if (pauseGame()) sfx('s_tap', { gap: 0 }); });
+  pBtn.addEventListener('click', e => { e.stopPropagation(); if (paused) resumeGame(); else if (pauseGame()) sfx('s_tap', { gap: 0.1, flat: 1 }); });
   for (const ev of ['pointerdown', 'pointerup']) pBtn.addEventListener(ev, e => e.stopPropagation());
 }
 if (pMenu){
@@ -5517,7 +5593,7 @@ if (pMenu){
     const b = e.target && e.target.closest ? e.target.closest('[data-p]') : null;
     if (!b){ if (e.target === pMenu) resumeGame(); return; }   // a tap on the dimmed street outside the drop-down carries on too
     const p = b.dataset.p;
-    sfx('s_tap', { gap: 0 });
+    sfx('s_tap', { gap: 0.1, flat: 1 });
     if (p === 'resume') resumeGame();
     else if (p === 'settings' || p === 'upgrades') MENU.sub(p);
     else if (p === 'menu') pauseToMenu();
@@ -5528,6 +5604,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p'){ if (paused && !MENU.open) resumeGame(); else pauseGame(); } });
 // a fresh start of the page: the run picks up at the start of the wave she was on, or his fight, with what she had then
 function pickUp(){
+  if (RUN.get('won')){ over = true; winCard(); MUSIC.play('win', 0.2); return; }
   const hp = RUN.get('hp'), at = RUN.get('wave');
   bossLost = Math.min(LAP.tries - 1, RUN.get('tries'));
   if (hp > 0) gHP = Math.min(G_HP, hp); showGranny(false);
