@@ -295,6 +295,13 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 #mmain .mlogo{position:absolute;display:block;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 #mmain .mcol{position:absolute;display:grid;gap:var(--gap,8px)}
 #mmain .mb.big{--fs:calc(var(--w) * .075);color:#3a0e02}
+/* Roy 24 Dec: the Menu button, and the column it drops down: the same brass, about two thirds its size */
+#mmain .mmenu{position:fixed;z-index:2;width:var(--mw);--fs:calc(var(--mw) * .1);color:#3a0e02}
+#mmain .mlist{position:fixed;z-index:2;display:flex;flex-direction:column;gap:calc(var(--mw) * .03);width:calc(var(--mw) * .66)}
+#mmain .mlist[hidden]{display:none}
+#mmain .mlist .mb.sm{width:100%;height:auto;flex:none;--fs:calc(var(--mw) * .066);animation:mdrop .22s ease-out both}
+#mmain .mlist .mb:nth-child(2){animation-delay:.03s}#mmain .mlist .mb:nth-child(3){animation-delay:.06s}#mmain .mlist .mb:nth-child(4){animation-delay:.09s}#mmain .mlist .mb:nth-child(5){animation-delay:.12s}#mmain .mlist .mb:nth-child(6){animation-delay:.15s}
+@keyframes mdrop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 #mmain .mtap{position:absolute;margin:0;font:400 16px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.1em;color:#ffcf4a;text-shadow:0 2px 3px #000;
   animation:ir 1.4s ease-in-out infinite alternate;pointer-events:none;transition:opacity .4s}
 #menu.heard .mtap{opacity:0;animation:none}
@@ -313,6 +320,9 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
   #mmain .mb.sm{flex:none;height:var(--bh);width:calc(var(--bh) * 760 / 178);--fs:calc(var(--bh) * .5)}
   #mmain .mb.big{position:fixed;z-index:2;left:var(--sl);top:var(--top);transform:none;width:var(--uw);--fs:calc(var(--uw) * .07)}
   #mmain .mb.big:active{transform:scale(.94)}
+  #mmain{--mw:min(24vw, 52vh)}
+  #mmain .mmenu{left:var(--sl);top:calc(var(--top) + var(--uw) * 178 / 760 + 10px)}
+  #mmain .mlist{left:var(--sl);top:calc(var(--top) + var(--uw) * 178 / 760 + 18px + var(--mw) * 178 / 760)}
   #mmain .mtap{right:calc(18px + env(safe-area-inset-right));bottom:max(12px, env(safe-area-inset-bottom))}
   #mmain .mlap{right:calc(18px + env(safe-area-inset-right));bottom:calc(max(12px, env(safe-area-inset-bottom)) + 28px)}
 }
@@ -326,6 +336,9 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
   #mmain .mb.sm{--fs:calc(var(--w) * .044)}
   #mmain .mb.big{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:max(18px, calc(env(safe-area-inset-bottom) + 10px));width:calc(var(--w) * .86)}
   #mmain .mb.big:active{transform:translateX(-50%) scale(.94)}
+  #mmain{--mw:calc(var(--w) * .56)}
+  #mmain .mmenu{left:calc(50% - var(--w) / 2);top:calc(var(--top) + var(--w) * .45)}
+  #mmain .mlist{left:calc(50% - var(--w) / 2);top:calc(var(--top) + var(--w) * .45 + var(--mw) * 178 / 760 + 8px)}
   #mmain .mtap{left:0;right:0;text-align:center;bottom:calc(max(18px, calc(env(safe-area-inset-bottom) + 10px)) + var(--w) * .86 * .234 + 10px)}
   #mmain .mlap{left:0;right:0;text-align:center;bottom:calc(max(18px, calc(env(safe-area-inset-bottom) + 10px)) + var(--w) * .86 * .234 + 38px)}
 }
@@ -570,9 +583,15 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 <img class="mlogo" src="menu-logo.webp" alt="The Dawn of the Granny">
 <div class="mcol">
 <button class="mb big" type="button" data-go="play">Unleash the Granny</button>
+</div>
+<button class="mb mmenu" type="button" id="mmenu" aria-expanded="false" aria-controls="mlist">Menu</button>
+<div class="mlist" id="mlist" hidden>
+<button class="mb sm" type="button" data-go="levels">Levels</button>
+<button class="mb sm" type="button" data-go="upgrades">Upgrades</button>
+<button class="mb sm" type="button" data-go="badges">Collectibles</button>
+<button class="mb sm" type="button" data-go="controls">Controls</button>
 <button class="mb sm" type="button" data-go="settings">Settings</button>
 <button class="mb sm" type="button" data-go="info">Info</button>
-<button class="mb sm" type="button" data-go="levels">Levels</button>
 </div>
 <p class="mlap" id="mlap">Playthrough 1</p>
 <p class="mtap">Tap anywhere for sound</p>
@@ -599,7 +618,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 <div class="mrow"><span class="ic"><span class="kb sw" style="font:400 20px/1 'Bangers','Impact',system-ui,sans-serif">x6</span></span><p><b>Combo.</b> Every hit she lands without being hurt adds to the combo. Over 5 hits, a goon she finishes off drops an extra coin. Over 10, two extra.</p></div>
 <div class="mrow"><span class="ic"><span class="kb te" style="font-size:11px">Again</span></span><p><b>Go again.</b> Beat the Bruiser and Go again starts the next playthrough. You keep what you collected, each wave has two more goons, they hit harder and move faster, the Bruiser gets tougher, and coins come down twice as thick. Lose and only your coins stay with you. Against the Bruiser she has three hearts. Each time he puts her down she loses one, gets straight back up at full health and flickers for two seconds while nothing can touch her, and the fight carries on. Lose the third heart and you’re back to wave 1 and playthrough 1. Lose to the goons and Go again starts from wave 1.</p></div>
 </div></section>
-<section class="mscr sub" id="m-info"><button class="mb back" type="button" data-go="back">Back</button><h2>Info</h2><div class="mnav"><button class="mb" type="button" data-go="controls">Controls</button><button class="mb" type="button" data-go="upgrades">Upgrades</button><button class="mb" type="button" data-go="badges">Collectibles</button></div><div class="mcard">
+<section class="mscr sub" id="m-info"><button class="mb back" type="button" data-go="back">Back</button><h2>Info</h2><div class="mcard">
 <h3>The story so far</h3>
 <div class="mstory"><p>Dark times had descended upon the streets of London. Dark times indeed, when a chubby old lady ran into trouble on her regular trip to the local supermarket.</p>
 <p>Sergei the Bruiser and his lot had ruled the high street for months. Nobody dared say a word. Until the day his boys nicked her locket, the one thing she’d never let go of.</p>
@@ -1408,7 +1427,7 @@ const MENU = (() => {
   if (tog) tog.addEventListener('click', () => { SETTINGS.set('shake', !SETTINGS.get('shake')); showTog(); sfx('s_tap', { gap: 0 }); });
   let subBack = null;   // Settings or Upgrades opened from the pause menu: Back goes back to the game, still paused
   // Controls, Upgrades and Collectibles open from Info (Roy, 16 Dec), so their Back goes to Info; the rest go to the main menu
-  const PARENT = { controls: 'info', upgrades: 'info', badges: 'info' }; let cur = 'main';
+  const PARENT = {};   // Roy 24 Dec: every screen opens from the Menu column, so Back always goes to the main menu let cur = 'main';
   function go(name){
     if (name === 'back') name = subBack ? 'main' : (PARENT[cur] || 'main');
     if (name === 'main' && subBack){ const f = subBack; subBack = null; el.hidden = true; el.classList.remove('sub'); return f(); }
@@ -1493,6 +1512,10 @@ const MENU = (() => {
     try { localStorage.setItem('gvh-run', JSON.stringify({ lap: 0, penny: 10000, bagel: 0, tooth: 0, wave: 0, boss: 0, tries: 0, hp: 0 }));
       localStorage.removeItem('gvh-upg'); localStorage.removeItem('gvh-haul'); localStorage.removeItem('gvh-badges'); localStorage.setItem('gvh-test10k', '1'); } catch (_){}
     rb.textContent = 'Reset'; setTimeout(() => location.reload(), 250); });
+  // Roy 24 Dec: one brass Menu button under the title; a tap drops the rest down under it in a column, another tap folds them away
+  const mBtn = document.getElementById('mmenu'), mList = document.getElementById('mlist');
+  if (mBtn && mList) mBtn.addEventListener('click', e => { e.stopPropagation(); sfx('s_tap', { gap: 0 });
+    const open = mList.hidden; mList.hidden = !open; mBtn.setAttribute('aria-expanded', String(open)); mBtn.classList.toggle('open', open); });
   for (const b of el.querySelectorAll('[data-go]')){
     b.addEventListener('click', e => { e.stopPropagation(); sfx(b.dataset.go === 'play' ? 's_whoosh_big' : 's_tap', { gap: 0 }); go(b.dataset.go); });
   }
