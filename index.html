@@ -1996,10 +1996,12 @@ function showLap(keepHearts){
   if (!keepHearts) showHearts();
   if (m) m.textContent = t;
 }
+// Roy 24 Dec: the ones who come at her with fists and bats a notch quicker; the animals (the countryside's 'her') and
+// everyone who throws ('third') keep their pace
+const MELEE_K = 1.15;
 function lapped(w){
-  if (!lap) return w;
   const k = Math.pow(LAP.stat, lap), o = Object.assign({}, w, { n: w.n + LAP.more * lap });
-  for (const t of ['him', 'her', 'third']) o[t] = { speed: w[t].speed * k, hurt: w[t].hurt * k };
+  for (const t of ['him', 'her', 'third']){ const q = t === 'him' || (t === 'her' && LEVEL !== 4) ? MELEE_K : 1; o[t] = { speed: w[t].speed * k * q, hurt: w[t].hurt * k }; }
   return o;
 }
 const BETWEEN = { pause: 1.2, cleared: 1.6 };   // the pause runs after the 'WAVE' call; 'cleared' is how long the Wave cleared card stays when there's nothing to eat
@@ -2011,7 +2013,7 @@ const ROSTER = {"him": [["Bazza", "face-bazza.webp"], ["Knobhead", "face-knobhea
 ROSTER.third = ROSTER.him.filter(([n]) => n === 'Tash' || n === 'Pint Pete');
 ROSTER.him = ROSTER.him.filter(([n]) => n !== 'Tash' && n !== 'Pint Pete');
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-let wave, waveNo = 0, W = WAVES[0], gHP = G_HP, koT = -1, endT = -1, over = false;
+let wave, waveNo = 0, W = lapped(WAVES[0]), gHP = G_HP, koT = -1, endT = -1, over = false;
 function newWave(i){
   waveNo = i; W = lapped(WAVES[i]);
   if (newWave.ready){ freshUpg(); RUN.save({ wave: i, boss: 0, hp: +gHP.toFixed(3) }); }
@@ -2844,7 +2846,8 @@ const BOMB_AT = 15;
 if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h){ this.rect(x, y, w, h); };   // older phones
 // Roy's clips (20 Dec): her call (frames 19000 on, the walk-in cut and played faster) and her sooty dust-off (20000 on), both
 // at 20 frames a second. Seconds after the countdown: the bomb starts to fall, it lands; then how long her dusting off takes
-const BOMB = { drop: 1.9, land: 3.1, out: 3.3, kZim: 2, fps: 20, call: { base: 19000, n: 53, sheet: 9 }, dust: { base: 20000, n: 61, sheet: 10 } };
+const BOMB = { drop: 1.9, land: 3.1, out: 4.4, dustFps: 14, kZim: 2, fps: 20,   // Roy 24 Dec: her recovery after the blast slowed (out 3.3, 20 fps until then)
+  call: { base: 19000, n: 53, sheet: 9 }, dust: { base: 20000, n: 61, sheet: 10 } };
 // Roy's explosion (20 Dec): one huge mushroom cloud, behind the street's people and bigger than the screen. Frames packed from his
 // clip at 0.42 of its size: [x, y, w, h on the sheet, then left and top from the ground point, and width and height, in clip pixels]
 const BOOM = {"k":0.42,"fps":20,"f":[[0,0,66,59,-72,-138,156,140],[68,0,223,104,-274,-230,531,248],[293,0,291,144,-350,-318,694,342],[586,0,297,177,-357,-396,707,422],[885,0,312,203,-362,-462,742,484],[1199,0,347,225,-402,-518,826,536],[1548,0,370,244,-430,-566,880,580],[0,246,366,260,-428,-606,872,620],[368,246,371,274,-426,-640,884,652],[741,246,378,285,-440,-666,900,678],[1121,246,388,298,-448,-698,924,710],[1511,246,393,309,-456,-724,936,736],[0,557,384,319,-462,-748,914,760],[386,557,387,328,-468,-770,922,782],[775,557,386,338,-466,-792,920,804],[1163,557,365,346,-422,-812,868,824],[1530,557,371,353,-430,-830,884,840],[0,912,373,311,-437,-730,887,740],[375,912,378,283,-443,-664,899,674],[755,912,381,311,-446,-730,907,740],[1138,912,344,310,-410,-730,818,738],[1484,912,329,308,-408,-726,784,734],[0,1225,330,306,-406,-720,786,728],[332,1225,331,303,-404,-714,788,722],[665,1225,320,302,-376,-710,762,718],[987,1225,322,305,-378,-718,766,726],[1311,1225,323,309,-378,-728,768,736],[1636,1225,323,312,-380,-734,770,742],[0,1539,324,315,-380,-742,772,750],[326,1539,324,318,-380,-748,772,756],[652,1539,324,320,-380,-754,772,762],[978,1539,323,323,-378,-760,770,768],[1303,1539,323,323,-380,-764,770,770],[1628,1539,323,326,-382,-770,770,776],[0,1867,323,327,-384,-774,768,778],[325,1867,322,328,-386,-778,766,782],[649,1867,322,329,-387,-782,767,784],[973,1867,323,331,-388,-785,768,787],[1298,1867,324,331,-388,-788,771,788],[1624,1867,324,332,-388,-791,772,791],[0,2201,325,333,-388,-794,774,792],[327,2201,326,333,-388,-798,775,794],[655,2201,326,334,-387,-802,775,796],[983,2201,325,336,-386,-805,774,799],[1310,2201,325,337,-385,-808,773,802],[1637,2201,324,338,-384,-812,772,804],[0,2541,323,339,-382,-816,769,806],[325,2541,281,340,-308,-819,668,809],[608,2541,270,340,-304,-822,644,810],[880,2541,269,341,-300,-824,641,812],[1151,2541,269,341,-299,-827,640,813],[1422,2541,265,327,-290,-830,630,778],[1689,2541,264,323,-289,-832,629,770],[0,2884,265,320,-292,-834,630,762],[267,2884,265,289,-296,-762,630,688],[534,2884,264,289,-298,-762,629,689],[800,2884,182,218,-266,-702,434,519],[984,2884,131,55,-375,-136,311,130],[1117,2884,131,54,-376,-134,312,128]]};
@@ -2866,7 +2869,7 @@ const bombClips = () => { boomReady(); const ok = !!(imgs.grannyE9 && imgs.grann
 function bombFrame(){
   const t = bombAt(); if (t < 0 || !bombClips()) return -1;
   if (t < BOMB.land) return BOMB.call.base + Math.min(BOMB.call.n - 1, Math.floor(t * BOMB.fps));
-  return BOMB.dust.base + Math.min(BOMB.dust.n - 1, Math.floor((t - BOMB.land) * BOMB.fps));
+  return BOMB.dust.base + Math.min(BOMB.dust.n - 1, Math.floor((t - BOMB.land) * BOMB.dustFps));
 }
 const bombReal = () => badgesGot() >= BOMB_AT && UPG.get('zim') >= UP_MAX;
 // Roy 24 Dec: switched on for his testing. Take BOMB_TEST out before the demo goes public
@@ -3846,9 +3849,10 @@ const BV2 = BRUVID, BF = f => BV2.frames[f];
 // coinsFirst / coinsLast: pennies he drops when knocked down at half health, and when he's down for good; coinWait: the longest
 // the last page waits for her to pick them up
 // pace: his whole fight runs at this speed (the goons run at PACE); margin: how close to the screen's edge his own moves may take him
-const BOSS = { hp: 24, staggerEvery: 3, flash: 0.12, near: 250, punchHurt: 1, slamHurt: 2, waveSpeed: 1150, waveRange: 1400,
-  chargeFrom: 520, chargeTime: 0.8, chargeSpeed: [520, 900], chargeHurt: 3, knock: 220, chargeRun: 1100, contact: 130, overrun: 0.25, chaseFar: 1,
-  dazeHits: 3, dazeTime: 3.5, zimmer: 4, rageAt: 0.5, rageSpeed: 1.15, think: [0.9, 1.6], walk: 170, half: 70, endDelay: 2.2, coinsFirst: 3, coinsLast: 7, coinWait: 7, pace: 1, margin: 90,
+// Roy 24 Dec: the bosses a bigger challenge: a quarter more health, quicker to act, blows a quarter harder, staggered less often
+const BOSS = { hp: 30, staggerEvery: 4, flash: 0.12, near: 250, punchHurt: 1.25, slamHurt: 2.5, waveSpeed: 1150, waveRange: 1400,
+  chargeFrom: 520, chargeTime: 0.8, chargeSpeed: [520, 900], chargeHurt: 3.5, knock: 220, chargeRun: 1100, contact: 130, overrun: 0.25, chaseFar: 1,
+  dazeHits: 4, dazeTime: 3.2, zimmer: 4, rageAt: 0.5, rageSpeed: 1.15, think: [0.7, 1.25], walk: 190, half: 70, endDelay: 2.2, coinsFirst: 3, coinsLast: 7, coinWait: 7, pace: 1, margin: 90,
   punishHits: 2, punishWithin: 1.5, punishNear: 340 };
 // punishHits: that many of her blows up close (within punishNear) inside punishWithin seconds and he answers at once with
 // his ground slam, whatever he was doing (not while dazed, charging or getting up); she has to jump its shockwave
@@ -4059,7 +4063,7 @@ function hitBoss(n, opt = {}){
   // braced with his fists up for the slam he can't be hurt; once they hit the ground he is open again
   if (b.anim === 'slam' && !b.done.slam) return false;
   const before = b.hp;
-  b.hp = Math.min(BOSS.hp, b.hp + n * (opt.mult || 1)); b.flash = BOSS.flash; comboHit();
+  b.hp = Math.min(BOSS.hp, b.hp + n * (opt.mult || 1)); b.flash = BOSS.flash; b.hitT = performance.now(); comboHit();
   if (n === 1) rage = Math.min(1, rage + RAGE_GIVE);
   freeze = Math.max(freeze, 0.05);
   if (b.hp >= BOSS.hp){ b.dead = true; b.face = granny.x > b.x ? 1 : -1; bPlay('fall'); freeze = 0.15; shake = 0.35; shocks.length = 0; dropCoins(b.x, BOSS.coinsLast * coinMul()); return true; }
@@ -4165,7 +4169,14 @@ function drawJimmy(){
     const lean = a === 'chargeIn' || a === 'roar';
     if (clip(JT.guard[Math.floor(t * 10) % JT.guard.length], X, face, lean ? -0.06 : 0, lean ? -h * 0.03 : 0, a === 'roar' ? Math.sin(t * 40) * 3 : 0, JF)) return;
   }
-  if (!onFoot && TV && TV.guard && clip(TV.guard[Math.floor(t * 10) % TV.guard.length], X, face, rot, dx * 0.6, dy * 0.6)) return;
+  if (!onFoot && TV && TV.guard){
+    // Roy 24 Dec: Trevor had no reaction to a blow, and his dazed sway rocked him off his feet. A hit jolts them both back a
+    // step with a shudder; bumped, dazed or staggered, he shakes his head on the spot; any tilt stays small so his feet stay down
+    const e = b.hitT ? Math.max(0, 1 - (performance.now() - b.hitT) / 380) : 0;
+    let rr = 0, rx = 0;
+    if (a === 'bump' || a === 'bumpZ' || a === 'daze' || a === 'stagger'){ rr = Math.sin(t * 9) * 0.025; rx = -h * 0.04 + Math.sin(t * 22) * h * 0.012; }
+    rr += -0.035 * e; rx += -h * 0.09 * e * e + Math.sin(t * 70) * h * 0.012 * e;
+    if (clip(TV.guard[Math.floor(t * 10) % TV.guard.length], X, face, rr, rx, 0)) return; }
   lit((c, ox, oy2) => {
     c.setTransform(face * kS, 0, 0, kS, X - ox, groundY - oy2); c.translate(dx, dy); c.rotate(rot);
     c.drawImage(im, R[0], R[1], R[2], R[3], -R[4], -R[3], R[2], R[3]);
@@ -5092,7 +5103,7 @@ function skipToBoss(){
   if (boss || BRU.live || JIM.live || OUTRO.live || OUT4.live || restart.busy || !imgs.granny0) return;
   granny.knock = 0; brkOn = false; brkEl.hidden = true; endEl.hidden = true; koT = -1; endT = -1;
   BADGE.spoil();   // the test skip doesn't count towards Untouchable
-  waveNo = WAVES.length - 1; W = WAVES[waveNo];
+  waveNo = WAVES.length - 1; W = lapped(WAVES[waveNo]);
   gHP = G_HP; showGranny(false); setHaul('tooth', haul.tooth + 5);
   bruiser();
 }
