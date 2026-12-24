@@ -313,7 +313,10 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
    --bw is how wide the picture is drawn (its own box is 106% of the screen); its middle (.53) sits mid screen and the
    Bruiser stands at .41 of it */
 @media (orientation:landscape){
-  #menu .mbg{--bw:max(119vw, 188.4vh);background-size:var(--bw) auto;background-position:calc(53vw - .53 * var(--bw)) 70%}
+  /* Roy 24 Dec: the picture's own left edge fades to an empty dark sky, which showed as a strip down the left. Now drawn a
+     little bigger and further left, so the screen's left edge falls on the wall (.17 of the picture) and Granny stays
+     right of middle (at half the picture's width) */
+  #menu .mbg{--bw:max(126vw, 199.5vh);background-size:var(--bw) auto;background-position:calc(3vw - .17 * var(--bw)) 58%}
   #mmain{--lw:min(45.6vw, 74.4vh);--bh:min(9vh, 40px);--uw:min(32vw, 58vh);--top:max(8px, env(safe-area-inset-top));--sl:calc(14px + env(safe-area-inset-left))}
   #mmain .mlogo{left:calc(50vw - .12 * max(119vw, 188.4vh));transform:translateX(-50%);top:auto;bottom:max(6px, env(safe-area-inset-bottom));width:var(--lw)}
   #mmain .mcol{left:max(calc(50vw - (var(--bh) * 760 / 178 * 3 + 16px) / 2), calc(var(--sl) + var(--uw) + 14px));top:calc(var(--top) + (var(--uw) * 178 / 760 - var(--bh)) / 2);display:flex;gap:8px}
@@ -329,7 +332,10 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 /* Roy 19 Dec, upright: the title across the top with Settings, Info and Levels in a row under it, the picture moved
    over so Granny is in the middle (she stands at .44 of its width), the big button at the bottom by her feet */
 @media (orientation:portrait){
-  #menu .mbg{background-image:url(title-port.webp);background-position:calc(53vw - .44 * max(106vw, 59.66vh)) 50%}
+  /* Roy 24 Dec: an empty strip along the bottom: the phone shows a little more than the page's own height, so the
+     picture now runs on past the bottom edge, drawn big enough to fill it */
+  #menu{overflow:visible}
+  #menu .mbg{bottom:calc(-3% - 160px);--pw:max(106vw, calc((106vh + 160px) * .5628));background-image:url(title-port.webp);background-size:var(--pw) auto;background-position:calc(53vw - .44 * var(--pw)) 0%}
   #mmain{--w:min(92vw, 62vh);--top:max(14px, calc(env(safe-area-inset-top) + 6px))}
   #mmain .mlogo{left:50%;transform:translateX(-50%);top:var(--top);width:var(--w)}
   #mmain .mcol{left:calc(50% - var(--w) / 2);top:calc(var(--top) + var(--w) * .424);width:var(--w);grid-template-columns:repeat(3,minmax(0,1fr));--gap:calc(var(--w) * .02)}
