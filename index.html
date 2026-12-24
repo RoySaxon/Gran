@@ -1184,13 +1184,15 @@ const SFX = (() => {
     s_coin: 0.55, s_tooth: 0.55, s_break: 0.5, bag_swing: 0.55, s_whoosh: 0.45, s_kick_swish: 0.5, bat_swing: 0.6, can_throw: 0.6,
     s_can_land: 0.4, teeth_chatter: 0.5, goon_stars: 0.45, goon_oof: 0.7, s_windup: 0.8, shield_up: 0.6, zim_strike: 0.9, s_rage: 0.6,
     s_eff1: 0.28, s_eff2: 0.28, s_eff3: 0.28, s_eff4: 0.28, her_gasp: 0.8,
-    s_ouch1: 0.36, s_ouch2: 0.36, s_ouch3: 0.36, s_ouch4: 0.36, s_warcry: 0.85,
+    s_ouch1: 0.5, s_ouch2: 0.5, s_ouch3: 0.5, s_ouch4: 0.5, s_warcry: 0.85,
     bomb_boom: 1, bomb_whistle: 0.5, sat_dial: 0.55, sat_gab: 0.9, sat_squelch: 0.45 };
   const AC = window.AudioContext || window.webkitAudioContext;
   let ctx = null, out = null, fx = null, on = true;
   try { on = localStorage.getItem('gvh-sound') !== 'off'; } catch (_){}
   const raw = {}, buf = {}, last = {}, hooks = [];
-  if (AC && window.fetch) NAMES.forEach(n => fetch('sfx/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null)
+  // bumped whenever Roy's own sounds replace old ones, so a phone fetches the new files and not what it kept
+  const SFX_V = '?v=24i';
+  if (AC && window.fetch) NAMES.forEach(n => fetch('sfx/' + n + '.mp3' + SFX_V).then(r => r.ok ? r.arrayBuffer() : null)
     .then(a => { raw[n] = a; if (ctx) decode(n); }, () => {}));
   function decode(n){
     const a = raw[n]; if (!a || n in buf) return;
