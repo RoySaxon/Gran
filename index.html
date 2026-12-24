@@ -1180,7 +1180,9 @@ const BADGE = (() => {
 const SFX = (() => {
   const NAMES = ['bomb_boom', 'bomb_whistle', 'sat_dial', 'sat_gab', 'sat_squelch', 'bag_hit', 'bag_swing', 'bat_swing', 'bru_punch1', 'bru_punch2', 'bru_punch3', 'can_throw', 'goon_knock', 'goon_land', 'goon_land2', 'goon_oof', 'goon_stars', 'her_gasp', 's_block', 's_break', 's_bump', 's_can_hit', 's_can_land', 's_can_ping', 's_clang', 's_clang2', 's_clang3', 's_coin', 's_eff1', 's_eff2', 's_eff3', 's_eff4', 's_heal', 's_hurt', 's_kick', 's_kick_swish', 's_lose', 's_munch', 's_ouch1', 's_ouch2', 's_ouch3', 's_ouch4', 's_punch', 's_punch2', 's_rage', 's_roar', 's_slam', 's_slap', 's_splat_big', 's_splat_small', 's_spin', 's_step', 's_tap', 's_teeth', 's_teeth_hit', 's_thud', 's_tooth', 's_wave', 's_whoosh', 's_whoosh_big', 's_win', 's_windup', 'shield_up', 'teeth_chatter', 'zim_strike', 's_warcry'];
   // how loud each one plays, against the rest (1 is as made)
-  const VOL = { s_thud: 1, s_teeth_hit: 1, s_spin: 0.85, s_splat_big: 0.9, s_splat_small: 0.45, s_lose: 0.45, s_win: 0.6, s_wave: 0.55, s_slam: 1, s_roar: 0.8, s_tap: 0.4, s_step: 0.6, s_munch: 0.9, s_heal: 0.5,
+  // Roy 24 Dec: the effects too loud against the music, so all of them sit 4.5 dB lower than before
+  const FX_LEVEL = 0.6;
+  const VOL = { s_thud: 0.8, s_teeth_hit: 1, s_spin: 0.85, s_splat_big: 0.9, s_splat_small: 0.45, s_lose: 0.45, s_win: 0.6, s_wave: 0.55, s_slam: 0.7, s_roar: 0.8, s_tap: 0.4, s_step: 0.6, s_munch: 0.9, s_heal: 0.5,
     s_coin: 0.55, s_tooth: 0.55, s_break: 0.5, bag_swing: 0.55, s_whoosh: 0.45, s_kick_swish: 0.5, bat_swing: 0.6, can_throw: 0.6,
     s_can_land: 0.4, teeth_chatter: 0.5, goon_stars: 0.45, goon_oof: 0.7, s_windup: 0.8, shield_up: 0.6, zim_strike: 0.9, s_rage: 0.6,
     s_eff1: 0.28, s_eff2: 0.28, s_eff3: 0.28, s_eff4: 0.28, her_gasp: 0.8,
@@ -1191,7 +1193,7 @@ const SFX = (() => {
   try { on = localStorage.getItem('gvh-sound') !== 'off'; } catch (_){}
   const raw = {}, buf = {}, last = {}, hooks = [];
   // bumped whenever Roy's own sounds replace old ones, so a phone fetches the new files and not what it kept
-  const SFX_V = '?v=24l';
+  const SFX_V = '?v=24m';
   if (AC && window.fetch) NAMES.forEach(n => fetch('sfx/' + n + '.mp3' + SFX_V).then(r => r.ok ? r.arrayBuffer() : null)
     .then(a => { raw[n] = a; if (ctx) decode(n); }, () => {}));
   function decode(n){
@@ -1206,7 +1208,7 @@ const SFX = (() => {
       try { ctx = new AC(); } catch (_){ return; }
       out = ctx.createGain(); out.gain.value = on ? 1 : 0; out.connect(ctx.destination);
       // the effects pass through their own volume (the Settings slider); the music joins at out, after it
-      fx = ctx.createGain(); fx.gain.value = SETTINGS.gain('sfx'); fx.connect(out);
+      fx = ctx.createGain(); fx.gain.value = SETTINGS.gain('sfx') * FX_LEVEL; fx.connect(out);
       // an iPhone wakes its sound with one silent sound played inside the touch
       try { const b = ctx.createBuffer(1, 1, 22050), s0 = ctx.createBufferSource(); s0.buffer = b; s0.connect(out); s0.start(0); } catch (_){}
       for (const n in raw) decode(n);
@@ -1225,10 +1227,19 @@ const SFX = (() => {
     last[n] = t;
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = buf[n];
+    // Roy 24 Dec: loudness dynamic and (cartoon) realistic. Each play is a little louder or softer than the last; a harder
+    // blow (opt.str, 0 to 1) lands louder than a light one; and a sound from something on the screen (opt.x, where it is in
+    // the world) sits to its side of the stereo, and fades as it goes off the edge
+    let k = opt.flat ? 1 : 0.86 + Math.random() * 0.24, pan = 0;
+    if (opt.str !== undefined) k *= 0.62 + 0.38 * Math.max(0, Math.min(1, opt.str));
+    if (opt.x !== undefined){ try { const half = vw / s / 2, d = (opt.x - (camX + half)) / half;
+      pan = Math.max(-0.65, Math.min(0.65, d * 0.5)); k *= 1 / (1 + Math.max(0, Math.abs(d) - 0.85) * 1.6); } catch (_){} }
     if (opt.vary) src.playbackRate.value = 1 + (Math.random() * 2 - 1) * opt.vary;
     if (opt.rate) src.playbackRate.value *= opt.rate;
-    g.gain.value = (VOL[n] ?? 0.8) * (opt.vol ?? 1);
-    src.connect(g); g.connect(fx); src.start(t);
+    g.gain.value = (VOL[n] ?? 0.8) * (opt.vol ?? 1) * Math.max(0.3, k);
+    let tail = g;
+    if (pan && ctx.createStereoPanner){ try { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); tail = p; } catch (_){} }
+    src.connect(g); tail.connect(fx); src.start(t);
     return (fade = 0.25) => { try { const n0 = ctx.currentTime; g.gain.setValueAtTime(g.gain.value, n0); g.gain.linearRampToValueAtTime(0, n0 + fade); src.stop(n0 + fade + 0.02); } catch (_){} };
   }
   function set(v){
@@ -1243,7 +1254,7 @@ const SFX = (() => {
     btn.addEventListener('click', e => { e.stopPropagation(); unlock(); set(!on); if (on) play('s_tap', { gap: 0 }); });
     btn.addEventListener('pointerdown', e => e.stopPropagation()); btn.addEventListener('pointerup', e => e.stopPropagation());
   }
-  SETTINGS.on(k => { if (k === 'sfx' && fx) fx.gain.setTargetAtTime(SETTINGS.gain('sfx'), ctx.currentTime, 0.03); });
+  SETTINGS.on(k => { if (k === 'sfx' && fx) fx.gain.setTargetAtTime(SETTINGS.gain('sfx') * FX_LEVEL, ctx.currentTime, 0.03); });
   return { play, get on(){ return on; }, get ctx(){ return ctx; }, get out(){ return out; }, onUnlock(f){ hooks.push(f); } };
 })();
 const sfx = (n, opt) => SFX.play(n, opt);
@@ -2052,8 +2063,8 @@ const idleAt = f => (f - GG.idle[0]) / GG.fps + 0.001;
 // her little effort sound on a kick or a jump, one of four so it doesn't repeat
 // her own pained 'oof' when a blow lands, softer than the hit itself and never two on top of each other
 let ouchAt = -1;
-function ouch(){ const t = performance.now() / 1000; if (t - ouchAt < 0.35) return; ouchAt = t; sfx('s_ouch' + (1 + Math.floor(Math.random() * 4)), { vary: 0.05, at: 0.04 }); }
-function grunt(at = 0.03){ sfx('s_eff' + (1 + Math.floor(Math.random() * 4)), { vary: 0.06, at }); }
+function ouch(){ const t = performance.now() / 1000; if (t - ouchAt < 0.35) return; ouchAt = t; sfx('s_ouch' + (1 + Math.floor(Math.random() * 4)), { x: granny.x, vary: 0.05, at: 0.04 }); }
+function grunt(at = 0.03){ sfx('s_eff' + (1 + Math.floor(Math.random() * 4)), { x: granny.x, vary: 0.06, at }); }
 function grannySwitch(set, keep){
   const g = granny, before = grannyFrame(), x0 = g.x, f0 = g.dir;
   set();
@@ -2074,17 +2085,17 @@ function grannyClip(kind, from, to, keep){
 // Answers 'blocked', 'air' (it went past her in a jump or the low spin), false (nothing: she's still reeling) or true
 // what she hears as a blow reaches her: guarded, on the zimmer held up as a shield, or taken
 function grannyHurt(o, opt = {}){
-  const r = grannyHurt0(o, opt), how = opt.how || 'jab', shield = granny.kind === 'shield' || granny.kind === 'jolt';
+  const r = grannyHurt0(o, opt), str = Math.min(1, 0.35 + (opt.dmg || 1) / 3), how = opt.how || 'jab', shield = granny.kind === 'shield' || granny.kind === 'jolt';
   if (r === 'blocked'){
-    if (how === 'charge') sfx('s_bump');
-    else if (how === 'can') sfx('s_can_ping', { vary: 0.08 });
-    else if (shield) sfx('s_clang', { vary: 0.05 });
-    else sfx('s_block', { vary: 0.1 });
+    if (how === 'charge') sfx('s_bump', { x: granny.x });
+    else if (how === 'can') sfx('s_can_ping', { x: granny.x, vary: 0.08 });
+    else if (shield) sfx('s_clang', { x: granny.x, vary: 0.05 });
+    else sfx('s_block', { x: granny.x, vary: 0.1 });
   } else if (r === true){
-    if (how === 'can'){ sfx('s_can_hit', { vary: 0.08 }); sfx('s_hurt', { vol: 0.5 }); }
-    else if (how === 'charge'){ sfx('s_hurt', { rate: 0.8 }); sfx('s_thud', { at: 0.35 }); }
-    else if (o && o.t === TYPES.her) sfx('s_punch2', { vary: 0.08 });
-    else sfx('s_hurt', { vary: 0.08, rate: how === 'slam' ? 0.8 : 1 });
+    if (how === 'can'){ sfx('s_can_hit', { x: granny.x, vary: 0.08 }); sfx('s_hurt', { x: granny.x, str, vol: 0.5 }); }
+    else if (how === 'charge'){ sfx('s_hurt', { x: granny.x, str, rate: 0.8 }); sfx('s_thud', { x: granny.x, at: 0.35 }); }
+    else if (o && o.t === TYPES.her) sfx('s_punch2', { x: granny.x, str, vary: 0.08 });
+    else sfx('s_hurt', { x: granny.x, str, vary: 0.08, rate: how === 'slam' ? 0.8 : 1 });
     ouch();
   }
   return r;
@@ -2261,7 +2272,7 @@ function ambient(dt){
       else if ((b.dir > 0 && b.x > camX + viewW + 200) || (b.dir < 0 && b.x < camX - 200)) birds.splice(i, 1);
     } else {
       // the splat as it flattens against the wall, a few frames into the hit
-      if (!b.splatted && b.t * BV.fps >= 5){ b.splatted = true; sfx('s_splat_big', { vary: 0.06, gap: 0 }); }
+      if (!b.splatted && b.t * BV.fps >= 5){ b.splatted = true; sfx('s_splat_big', { x: b.x, vary: 0.06, gap: 0 }); }
       if (b.t * BV.fps >= BV.hit + 2.5 * BV.fps + 0.6 * BV.fps) birds.splice(i, 1);
     }
   }
@@ -2276,7 +2287,7 @@ function ambient(dt){
     if (!done && d.y >= d.land){ splats.push({ x: d.x, y: d.land, t: 0 }); done = true; }
     if (done){
       // a smaller, quieter splat wherever it lands, if it lands where it can be seen
-      if (d.x > camX - 20 && d.x < camX + viewW + 20) sfx('s_splat_small', { vary: 0.12, gap: 0.08 });
+      if (d.x > camX - 20 && d.x < camX + viewW + 20) sfx('s_splat_small', { x: d.x, vary: 0.12, gap: 0.08 });
       drops.splice(i, 1);
     }
   }
@@ -2656,7 +2667,7 @@ let rage = 0, zim = null, teeth = [], atkDown = false, holdT0 = -1, callout = nu
 function throwTeeth(g){
   if (haul.tooth <= 0) return;
   setHaul('tooth', haul.tooth - 1);
-  sfx('teeth_chatter', { vary: 0.05 });
+  sfx('teeth_chatter', { x: g.x, vary: 0.05 });
   const tg = canTarget(g);
   teeth.push({ x: g.x + g.dir * GG3.handThrow[0] * KG, x0: g.x, d: tg ? (tg.x >= g.x ? 1 : -1) : g.dir, leg: 'out', t: 0, target: tg });
 }
@@ -2733,10 +2744,10 @@ function teethStep(dt){
       for (const o of goons){
         if (!goonStanding(o) || (p.target && o !== p.target) || Math.abs(o.x - p.x) > o.t.half + 26) continue;
         const wasUp = o.hp < o.t.die; goon = o; hitGoon(o, 'swing', 1, upK('teeth')); hits++;
-        if (o.t.ranged && wasUp && o.hp >= o.t.die) BADGE.add('cans'); shake = 0.1; sfx('s_teeth_hit', { vary: 0.08 });
+        if (o.t.ranged && wasUp && o.hp >= o.t.die) BADGE.add('cans'); shake = 0.1; sfx('s_teeth_hit', { x: p.x, vary: 0.08 });
         spark = { x: p.x, y: FEET.granny - TEETH_Y, t: 0 }; p.leg = 'back'; break;
       }
-      if (p.leg === 'out' && !p.target && boss && Math.abs(boss.x - p.x) < BOSS.half + 26 && hitBoss(1, { mult: upK('teeth') })){ hits++; shake = 0.1; sfx('s_teeth_hit', { vary: 0.08 }); spark = { x: p.x, y: FEET.granny - TEETH_Y, t: 0 }; p.leg = 'back'; }
+      if (p.leg === 'out' && !p.target && boss && Math.abs(boss.x - p.x) < BOSS.half + 26 && hitBoss(1, { mult: upK('teeth') })){ hits++; shake = 0.1; sfx('s_teeth_hit', { x: p.x, vary: 0.08 }); spark = { x: p.x, y: FEET.granny - TEETH_Y, t: 0 }; p.leg = 'back'; }
       if (p.leg === 'out' && (p.target ? (p.target.x - p.x) * p.d < -(p.target.t.half + 26) : Math.abs(p.x - p.x0) > TEETH_RANGE)) p.leg = 'back';
     } else {
       const to = g.x + g.dir * GG3.hand[0] * KG, step = TEETH_V * 1.1 * dt;
@@ -2910,7 +2921,7 @@ function zimStep(dt){
     }
     if (el >= CHARGE){
       zim.phase = 'strike'; zim.x0 = g.x; zim.hit = new Set(); if (zim.chg){ zim.chg(0.15); zim.chg = null; }
-      rage = 0; callout = { text: 'By the power|of Zimmer!', t: 0, big: true }; shake = 0.3; sfx('zim_strike'); sfx('s_warcry'); sfx('s_slam', { vol: 0.6, at: 1.3 });
+      rage = 0; callout = { text: 'By the power|of Zimmer!', t: 0, big: true }; shake = 0.3; sfx('zim_strike', { flat: 1 }); sfx('s_warcry', { x: g.x, flat: 1 }); sfx('s_slam', { vol: 0.6, at: 1.3, flat: 1 });
     }
     return;
   }
@@ -3620,7 +3631,7 @@ function canMan(g, o, dt){
 const cans = [];
 // a can lobbed in an arc at her chest: she can block it or jump over it
 function throwCan(o){
-  sfx('can_throw', { vary: 0.06 });
+  sfx('can_throw', { x: o.x, vary: 0.06 });
   const T = o.t, x0 = o.x + o.face * T.tip(), y0 = FEET.goon + o.dy - T.tipY;
   const tx = granny.x, ty = FEET.granny - 170, t = Math.max(0.25, Math.min(1.4, Math.abs(tx - x0) / CAN.vx));
   const shot = T.shot === 'stone' ? ['pebble', 'apple', 'mud'][Math.floor(Math.random() * 3)] : T.shot;   // the quad yob fires whatever he picked up
@@ -3644,16 +3655,16 @@ function canFly(dt){
       if (r === 'blocked'){ c.vx = -c.vx * 0.45; c.vy = -420; spark = { x: c.x, y: c.y, t: 0 }; }
       else if (r === true){ c.vx *= -0.2; c.vy = -120; shake = 0.08; spark = { x: c.x, y: c.y, t: 0 }; }
       // in the air, or still reeling, it flies on past her
-      if (c.shot === 'egg' && r === true){ c.splat = 1; sfx('s_splat_small', { vary: 0.1, gap: 0 }); }   // an egg breaks on her
+      if (c.shot === 'egg' && r === true){ c.splat = 1; sfx('s_splat_small', { x: c.x, vary: 0.1, gap: 0 }); }   // an egg breaks on her
     }
     // flying back: it knocks the thrower off their feet, for what it would have done to her
     if (c.back && Math.abs(c.x - c.o.x) < 45 && goonStanding(c.o)){
       const o = c.o, keep = goon; c.back = false; goon = o; hitGoon(o, 'swing', 1, c.dmg * Math.pow(LAP.stat, lap), true); goon = keep;
       shake = Math.max(shake, 0.1); spark = { x: c.x, y: c.y, t: 0 }; c.vx *= -0.2; c.vy = -150;
-      if (c.shot === 'egg'){ c.splat = 1; sfx('s_splat_small', { vary: 0.1, gap: 0 }); }
+      if (c.shot === 'egg'){ c.splat = 1; sfx('s_splat_small', { x: c.x, vary: 0.1, gap: 0 }); }
     }
-    if (c.shot === 'egg' && c.y >= LOOT_Y - 6 && c.vy > 0){ sfx('s_splat_small', { vary: 0.1, gap: 0.1 }); c.splat = 1; c.y = LOOT_Y - 6; c.live = false; continue; }
-    if (c.y >= LOOT_Y - 6 && c.vy > 0){ if (c.bounces === 0) sfx('s_can_land', { vary: 0.1, gap: 0.1 }); c.y = LOOT_Y - 6; c.vy = -c.vy * 0.35; c.vx *= 0.5; c.live = false; c.bounces++; }
+    if (c.shot === 'egg' && c.y >= LOOT_Y - 6 && c.vy > 0){ sfx('s_splat_small', { x: c.x, vary: 0.1, gap: 0.1 }); c.splat = 1; c.y = LOOT_Y - 6; c.live = false; continue; }
+    if (c.y >= LOOT_Y - 6 && c.vy > 0){ if (c.bounces === 0) sfx('s_can_land', { x: c.x, vary: 0.1, gap: 0.1 }); c.y = LOOT_Y - 6; c.vy = -c.vy * 0.35; c.vx *= 0.5; c.live = false; c.bounces++; }
     if (c.bounces >= 2 || c.x < -200 || c.x > BG_W + 200) c.fade -= dt * 1.5;
     if (c.fade <= 0) cans.splice(i, 1);
   }
@@ -3709,9 +3720,10 @@ function tryHit(kind){
     // the bag lands with a thump and a slap of leather, now and then her own cry; the kicks thud
     if (kind === 'swing' && w.hit){   // Roy 24 Dec: the turkey and the cucumber never land with the same sound twice running
       const hs = w.hitSet, hi = hs ? (w._hi = ((w._hi ?? 0) + 1 + Math.floor(Math.random() * (hs.length - 1))) % hs.length) : 0;
-      sfx(hs ? hs[hi] : w.hit[0], { rate: w.hit[1] * (0.95 + Math.random() * 0.1), vary: 0.04, gap: 0 }); sfx('s_punch', { vol: 0.5, vary: 0.08 }); }
-    else if (kind === 'swing'){ sfx(Math.random() < 0.5 ? 's_punch' : 's_punch2', { vary: 0.08 }); sfx('s_slap', { vol: 0.6, vary: 0.1 }); }
-    else sfx('s_kick', { vary: 0.08 });
+      const str = Math.min(1, w.dmg / 2.5);
+      sfx(hs ? hs[hi] : w.hit[0], { x: granny.x + granny.dir * 120, str, rate: w.hit[1] * (0.95 + Math.random() * 0.1), vary: 0.04, gap: 0 }); sfx('s_punch', { x: granny.x + granny.dir * 120, str, vol: 0.5, vary: 0.08 }); }
+    else if (kind === 'swing'){ const str = Math.min(1, w.dmg / 2.5), x = granny.x + granny.dir * 120; sfx(Math.random() < 0.5 ? 's_punch' : 's_punch2', { x, str, vary: 0.08 }); sfx('s_slap', { x, str, vol: 0.6, vary: 0.1 }); }
+    else sfx('s_kick', { x: granny.x + granny.dir * 120, str: 0.55 + 0.15 * (upK('kick') - 1), vary: 0.08 });
   }
   if (any){ hits++; shake = 0.14; spark = { x: granny.x + granny.dir * ((sg ? Math.min(sg[3], out) : out) * KG - 10), y: FEET.granny - (kind === 'jump' ? 250 : kind === 'kick' ? 70 : sg ? Math.max(30, -sg[4] * KG) : 205), t: 0 }; }
 }
@@ -3731,9 +3743,9 @@ function hitGoon(o, kind, n = 1, mult = 1, floor = false){
   if (o.hp >= T.die){ wave.down++; if (o.w) o.w.out = true; if (wave.down >= wave.list.length) endT = 0; }
   // down: a cry as he goes, the thud as he lands, and stars round his head if he's out for good
   const T2 = o.t === TYPES.third;
-  if (downNow || n > 1 || floor || o.hp >= T.die){ if (o.t === TYPES.him || T2) sfx('goon_knock', { vary: 0.06, gap: 0.15 }); if (o.t === TYPES.her) sfx('her_gasp', { vary: 0.04, gap: 0.3 }); else sfx(T2 ? 'goon_land2' : 'goon_land', { at: 0.45, vary: 0.05, gap: 0.15 }); sfx('s_thud', { at: 0.5, vol: 0.7, gap: 0.15 }); }
-  else if (o.t === TYPES.him && Math.random() < 0.3) sfx('goon_oof', { vary: 0.05, gap: 0.6 });
-  if (o.hp >= T.die) sfx('goon_stars', { at: 0.9, gap: 0.5, vol: 0.5 });
+  if (downNow || n > 1 || floor || o.hp >= T.die){ if (o.t === TYPES.him || T2) sfx('goon_knock', { x: o.x, vary: 0.06, gap: 0.15 }); if (o.t === TYPES.her) sfx('her_gasp', { x: o.x, vary: 0.04, gap: 0.3 }); else sfx(T2 ? 'goon_land2' : 'goon_land', { at: 0.45, vary: 0.05, gap: 0.15 }); sfx('s_thud', { x: o.x, at: 0.5, vol: 0.7, gap: 0.15 }); }
+  else if (o.t === TYPES.him && Math.random() < 0.3) sfx('goon_oof', { x: o.x, vary: 0.05, gap: 0.6 });
+  if (o.hp >= T.die) sfx('goon_stars', { x: o.x, at: 0.9, gap: 0.5, vol: 0.5 });
   if (o.hp >= T.die){ const c = kind === 'jump' ? 'kickedDie' : kind === 'kick' ? 'sweepDie' : 'die'; o.lieF = T.LIE[c]; playClip(c, 'dead');
     if (flipped) o.ct = T.SEQ[c].length / T.fps; }   // already lying there: out where it lies
   else if (flipped){ }   // she can lay into a sheep on its back (Roy 22 Dec): it takes the blows and stays down
@@ -3801,7 +3813,7 @@ const B_SOUND = { chargeIn: ['s_windup'], daze: ['goon_stars'], bumpZ: ['s_thud'
 function bPlay(name, keep){
   if (LEVEL === 4 && name === 'chargeIn' && jimOnFoot()) name = 'poke';   // on foot Jimmy lunges with his rake instead of charging
   const b = boss, before = bFrame(), x0 = b.x;
-  const snd = B_SOUND[name]; if (snd) sfx(snd[0], { at: snd[1] || 0, gap: 0.3 });
+  const snd = B_SOUND[name]; if (snd) sfx(snd[0], { x: b.x, at: snd[1] || 0, gap: 0.3 });
   b.anim = name; b.seq = BSEQ[name]; b.ct = 0; b.done = {};
   // Roy 24 Dec, Jimmy and Trevor's own moves in place of the Bruiser's. Riding: Trevor's tusk toss (one blow that throws her back)
   // for the punches, his rear and stamp (a mud wave she jumps) for the slam, and his charge. On foot: Jimmy's low rake sweep
@@ -3862,7 +3874,7 @@ function bossStep(g, dt){
       break;
     case 'walk': {
       b.face = face;
-      b.stepT = (b.stepT || 0) - dt * sp; if (b.stepT <= 0){ b.stepT = 0.5; if (bossOnScreen()) sfx('s_step', { vol: 0.45, vary: 0.08, gap: 0.2 }); }
+      b.stepT = (b.stepT || 0) - dt * sp; if (b.stepT <= 0){ b.stepT = 0.5; if (bossOnScreen()) sfx('s_step', { x: b.x, vol: 0.45, vary: 0.08, gap: 0.2 }); }
       const nx = edge(b.x + face * b.walkDir * BOSS.walk * sp * dt), stuck = nx === b.x;
       b.x = nx;
       // she keeps backing off: once she has stayed out of reach a while, he charges
@@ -3880,7 +3892,7 @@ function bossStep(g, dt){
       (b.punch || B_PUNCH).forEach((i, k) => {
         if (n < i || b.done[k]) return;
         b.done[k] = true;
-        if (LEVEL === 4) sfx(b.tossK ? 's_thud' : 's_whoosh', { vary: 0.06 }); else sfx('bru_punch' + (k + 1), { vary: 0.04 });
+        if (LEVEL === 4) sfx(b.tossK ? 's_thud' : 's_whoosh', { x: b.x, vary: 0.06 }); else sfx('bru_punch' + (k + 1), { x: b.x, str: 0.75 + 0.12 * k, vary: 0.04 });
         if (gap < (b.reach || BOSS.near + 70) && (g.x - b.x) * b.face > -20){
           const r = grannyHurt(b, { dmg: BOSS.punchHurt * (b.punchK || 1) * bossK(), how: b.how || 'punch', x: b.x, combo: !b.tossK, knock: b.tossK || 0 });
           if (r === true || r === 'blocked'){ shake = r === true ? 0.12 : 0.06; spark = { x: b.x + b.face * 200, y: FEET.granny - 200, t: 0 }; }
@@ -3907,7 +3919,7 @@ function bossStep(g, dt){
       break;
     case 'run': {
       // his boots pound the pavement as he comes
-      b.stepT = (b.stepT || 0) - dt * sp; if (b.stepT <= 0){ b.stepT = 0.21; sfx('s_step', { vary: 0.08, gap: 0.1 }); }
+      b.stepT = (b.stepT || 0) - dt * sp; if (b.stepT <= 0){ b.stepT = 0.21; sfx('s_step', { x: b.x, vary: 0.08, gap: 0.1 }); }
       const step = b.runSpeed * sp * dt, nx = edge(b.x + b.face * step);
       b.ran += Math.abs(nx - b.x); b.runT += dt; const stuck = nx === b.x; b.x = nx;
       if (!b.hitHer && Math.abs(g.x - b.x) < BOSS.contact && (g.x - b.x) * b.face > -30){
