@@ -1090,7 +1090,7 @@ const SHEET_SRC = k => k === 'teeth' ? 'teeth.webp' : (m => m ? { granny: 'gA2-'
 const SHEET_ASK = {};
 function fetchSheet(k){
   if (imgs[k] || SHEET_ASK[k]) return; const src = SHEET_SRC(k); if (!src) return; SHEET_ASK[k] = 1;
-  const im = new Image(); im.decoding = 'async'; im.onload = () => { if (!imgs[k]) imgs[k] = im; }; im.onerror = () => { SHEET_ASK[k] = 0; }; im.src = src;
+  const im = new Image(); im.decoding = 'async'; im.onload = () => vivid(k, im).then(v => { if (!imgs[k]) imgs[k] = v; }); im.onerror = () => { SHEET_ASK[k] = 0; }; im.src = src;
 }
 const WEAP = () => WEAPONS[UPG.owns(UPG.now('eq')) && WEAPONS[UPG.now('eq')] ? UPG.now('eq') : 'bag'];
 const WEAP_BOUGHT = () => WEAPONS[UPG.owns(UPG.get('eq')) && WEAPONS[UPG.get('eq')] ? UPG.get('eq') : 'bag'];
@@ -1204,6 +1204,16 @@ const BADGE = (() => {
 })();
 // ---- sound: every effect is a short mp3 in sfx/, decoded once into Web Audio. A phone lets a page make sound only
 // after a touch, so nothing plays until the first tap; the speaker button turns it all off, and this phone remembers that
+// Roy 24 Dec: tracks sometimes started late on a weak signal. Music and sound files are kept on the phone once fetched, so each
+// one comes over the network only once. Each kind has its own store, named with its version; a new version clears the old
+const MUSIC_V = '1';
+const SFX_VER = '24p';   // bumped whenever Roy's own sounds replace old ones, so a phone fetches the new files and not what it kept   // bump when a track is replaced under the same file name
+function keepFetch(url, store){
+  const net = () => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r; });
+  if (!window.caches) return net();
+  return caches.open(store).then(c => c.match(url).then(hit => hit || net().then(r => c.put(url, r.clone()).then(() => r, () => r))), () => net()).catch(() => net());
+}
+try { if (window.caches) caches.keys().then(ks => { for (const k of ks) if (/^gran-(music|sfx)-/.test(k) && k !== 'gran-music-' + MUSIC_V && k !== 'gran-sfx-' + SFX_VER) caches.delete(k); }); } catch (_){}
 const SFX = (() => {
   const NAMES = ['bomb_boom', 'bomb_whistle', 'sat_dial', 'sat_gab', 'sat_squelch', 'bag_hit', 'bag_swing', 'bat_swing', 'bru_punch1', 'bru_punch2', 'bru_punch3', 'can_throw', 'goon_knock', 'goon_land', 'goon_land2', 'goon_oof', 'goon_stars', 'her_gasp', 's_block', 's_break', 's_bump', 's_can_hit', 's_can_land', 's_can_ping', 's_clang', 's_clang2', 's_clang3', 's_coin', 's_eff1', 's_eff2', 's_eff3', 's_eff4', 's_heal', 's_hurt', 's_kick', 's_kick_swish', 's_lose', 's_munch', 's_ouch1', 's_ouch2', 's_ouch3', 's_ouch4', 's_punch', 's_punch2', 's_rage', 's_roar', 's_slam', 's_slap', 's_splat_big', 's_splat_small', 's_spin', 's_step', 's_tap', 's_teeth', 's_teeth_hit', 's_thud', 's_tooth', 's_wave', 's_whoosh', 's_whoosh_big', 's_win', 's_windup', 'shield_up', 'teeth_chatter', 'zim_strike', 's_warcry'];
   // how loud each one plays, against the rest (1 is as made)
@@ -1220,8 +1230,8 @@ const SFX = (() => {
   try { on = localStorage.getItem('gvh-sound') !== 'off'; } catch (_){}
   const raw = {}, buf = {}, last = {}, hooks = [];
   // bumped whenever Roy's own sounds replace old ones, so a phone fetches the new files and not what it kept
-  const SFX_V = '?v=24p';
-  if (AC && window.fetch) NAMES.forEach(n => fetch('sfx/' + n + '.mp3' + SFX_V).then(r => r.ok ? r.arrayBuffer() : null)
+  const SFX_V = '?v=' + SFX_VER;
+  if (AC && window.fetch) NAMES.forEach(n => keepFetch('sfx/' + n + '.mp3' + SFX_V, 'gran-sfx-' + SFX_VER).then(r => r.ok ? r.arrayBuffer() : null, () => null)
     .then(a => { raw[n] = a; if (ctx) decode(n); }, () => {}));
   function decode(n){
     const a = raw[n]; if (!a || n in buf) return;
@@ -1321,6 +1331,12 @@ const MUSIC = (() => {
     decks.push(d); return d;
   }
   function go(p){ try { const r = p.play(); if (r && r.catch) r.catch(() => {}); } catch (_){} }
+  // each track's file, once fetched (and stored on the phone), held as a local address the players read from
+  const kept = {}, getting = {};
+  function grab(f){
+    if (kept[f]) return Promise.resolve(kept[f]); if (getting[f]) return getting[f];
+    return getting[f] = keepFetch(f, 'gran-music-' + MUSIC_V).then(r => r.blob()).then(b => (kept[f] = URL.createObjectURL(b)), () => { delete getting[f]; return null; });
+  }
   // a deck that is free, or the one that faded out longest ago
   function free(){
     const idle = decks.filter(x => !x.live && x !== cur).sort((a, b) => (a.bad ? 1 : 0) - (b.bad ? 1 : 0) || a.stopAt - b.stopAt);
@@ -1337,7 +1353,8 @@ const MUSIC = (() => {
     if (!d) return;
     const old = cur;
     d.name = name; d.live = true; cur = d; d.at = performance.now(); d.tries = 0;
-    if (d.el.getAttribute('src') !== t.f) d.el.src = t.f;
+    const src = kept[t.f] || t.f; if (!kept[t.f]) grab(t.f);   // from the phone's own copy once it's in; the network the first time
+    if (d.el.getAttribute('src') !== src) d.el.src = src;
     try { d.el.currentTime = from || 0; } catch (_){}
     // every track starts at full volume; only the one it replaces fades out
     try { d.g.gain.cancelScheduledValues(ctx.currentTime); d.g.gain.setValueAtTime(1, ctx.currentTime); } catch (_){} d.g.gain.value = 1;
@@ -1395,7 +1412,9 @@ const MUSIC = (() => {
     // dips under the intro's own clip sounds
     duck(v){ ducked = !!v; if (duckG) ramp(duckG.gain, ducked ? DUCK : 1, 0.4); },
     // fetched early, so the next track is in hand when it is due
-    warm(...names){ if (can && window.fetch) for (const n of names) if (T[n]) fetch(T[n].f).then(r => r.blob()).catch(() => {}); },
+    warm(...names){ if (can && window.fetch) for (const n of names) if (T[n]) grab(T[n].f); },
+    // Roy 24 Dec: every track of this level fetched one after another in the background, so none waits on the signal later
+    preload(){ if (!can || !window.fetch) return; let p = Promise.resolve(); for (const n in T) p = p.then(() => grab(T[n].f)); },
     // held still while the game is paused, and carried on from the same spot; drop() forgets the hold (the menu's music takes over)
     hold(){ for (const d of decks) if (!d.el.paused || d.held || (d === cur && d.live)){ d.paused = true; d.held = false; try { d.el.pause(); } catch (_){} } },
     release(){ for (const d of decks) if (d.paused){ d.paused = false; if (d.live) go(d.el); } },
@@ -1877,14 +1896,21 @@ const INTRO = (() => {
 })();
 
 let loaded = 0, toLoad = 0;
+// Roy 23 Dec: her colours lifted in the country. Done once to each of her sheets as it comes in, one sheet at a time (it was a
+// filter on every frame, which a phone does slowly)
+const VIVID = LEVEL === 4 && (() => { try { return 'filter' in document.createElement('canvas').getContext('2d') && !!window.createImageBitmap; } catch (_){ return false; } })();
+let vividQ = Promise.resolve();
+function vivid(n, src){
+  if (!VIVID || !/^granny/.test(n)) return Promise.resolve(src);
+  return vividQ = vividQ.then(() => { try { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    const k = c.getContext('2d'); k.filter = 'saturate(1.3) contrast(1.05)'; k.drawImage(src, 0, 0);
+    return createImageBitmap(c).then(b => { c.width = c.height = 1; if (src.close) src.close(); return b; }, () => src); } catch (_){ return src; } });
+}
 function load(n, src){
   toLoad++;
   return new Promise((ok, no) => {
     const i = new Image();
-    const done = b => {
-      imgs[n] = b; loaded++;
-      ok();
-    };
+    const done = b => vivid(n, b).then(v => { imgs[n] = v; loaded++; ok(); });
     i.onload = () => INTRO.gate.then(() => {
       // decoded once into a bitmap the size of the sheet; if the phone can't spare that, the picture itself is kept instead
       if (!window.createImageBitmap) return done(i);
@@ -4280,10 +4306,7 @@ function lit(paint, topY, groundY, box, soot, tint){
   lx.globalCompositeOperation = 'source-over';
   cx.setTransform(1, 0, 0, 1, 0, 0);
   // Granny's own pictures are shared with the riverside, so in the country her colours are lifted as she is drawn, where the phone can
-  const viv = LEVEL === 4 && litVivid && 'filter' in cx;
-  if (viv) cx.filter = 'saturate(1.3) contrast(1.05)';
-  cx.drawImage(layer, 0, 0, w, h, x0, y0, w, h);
-  if (viv) cx.filter = 'none';
+  cx.drawImage(layer, 0, 0, w, h, x0, y0, w, h);   // (her colour lift in the country is now in her sheets themselves)
 }
 // where a frame lands on screen, in device pixels
 function frameBox(F, face, k, X, groundY){
@@ -5163,7 +5186,7 @@ function portraits(){
   goons.forEach((o, i) => {
     const el = cards[i];
     const on = o.mode !== 'gone' && o.x > camX - 60 && o.x < camX + viewW + 60;
-    el.hidden = !on; if (!on) return;
+    if (el.hidden !== !on) el.hidden = !on; if (!on) return;
     if (el.dataset.name !== o.name){
       el.dataset.name = o.name; el.className = 'card foe ' + o.kind;
       const f = el.firstChild, init = o.name.replace(/[^A-Za-z]/g, '').slice(0, 2);
@@ -5171,10 +5194,10 @@ function portraits(){
       el.querySelector('.nm').textContent = o.name;
     }
     const left = Math.max(0, 1 - o.hp / o.t.die);
-    const b = el.querySelector('.bar b'); b.style.width = (left * 100) + '%';
+    const wd = (left * 100).toFixed(1) + '%'; if (el._wd !== wd){ el._wd = wd; (el._b || (el._b = el.querySelector('.bar b'))).style.width = wd; }
     if (el.dataset.hp !== String(o.hp)){ el.dataset.hp = o.hp; if (o.hp){ el.classList.remove('ow'); void el.offsetWidth; el.classList.add('ow'); } }
-    el.classList.toggle('down', o.mode === 'dead' || left === 0);
-    el.style.order = Math.round(o.x);
+    const dn = o.mode === 'dead' || left === 0; if (el._dn !== dn){ el._dn = dn; el.classList.toggle('down', dn); }
+    const od = Math.round(o.x / 40); if (el._od !== od){ el._od = od; el.style.order = od; }   // re-sorted only when one passes another, near enough
   });
   QUEUE.step();
 }
@@ -5672,7 +5695,7 @@ const gameReady = INTRO.go.then(() => Promise.all(['sky', 'river', 'pave', 'shop
     .concat(LEVEL === 4 ? [] : Array.from({ length: GV3.sheets }, (_, i) => load('goonw' + i, 'vB2-' + i + '.webp')))
     .concat(LEVEL === 4 ? [] : Array.from({ length: FV.sheets }, (_, i) => load('fgoon' + i, 'fA2-' + i + '.webp')))
     .concat(LEVEL === 4 ? [] : Array.from({ length: CV.sheets }, (_, i) => load('cgoon' + i, 'cA-' + i + '.webp')))))
-  .then(() => { MUSIC.warm('waves'); warmUp(); });
+  .then(() => { MUSIC.warm('waves'); warmUp(); MUSIC.preload(); });
 INTRO.wait(gameReady);
 Promise.all([gameReady, INTRO.done])
   .then(() => { document.getElementById('load').remove(); gameOn = true; freshUpg(true); pickUp(); requestAnimationFrame(tick); })
