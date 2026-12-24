@@ -14,8 +14,12 @@
 <meta name="claude:search" content="A phone test page for a painted 2D street brawler. A white-haired granny with a shopping bag and a zimmer frame walks and swings her bag along a London riverside high street at dusk, steered with an on-screen joystick, flicked up for a jump kick and down for a low spinning kick, with buttons to swing and block, while two hoodie thugs in red caps close in from either side, reels when hit and is knocked flat on every third hit. Both characters play from hand-drawn animation frames, like an early side-scrolling beat 'em up build. It plays held sideways or upright.">
 <link rel="preload" as="image" href="menu-logo.webp">
 <link rel="preload" as="image" href="menu-btn.webp">
-<link rel="preload" as="image" href="title-port.webp" media="(orientation:portrait)">
-<link rel="preload" as="image" href="title-land.webp" media="(orientation:landscape)">
+<script>
+// Roy 24 Dec: the main menu's picture follows the level the game will start on; fetched early, this way round's first
+try { var L4 = localStorage.getItem('gvh-level') === '4'; if (L4) document.documentElement.classList.add('lv4');
+  var pl = document.createElement('link'); pl.rel = 'preload'; pl.as = 'image';
+  pl.href = (L4 ? 'title4-' : 'title-') + (matchMedia('(orientation:portrait)').matches ? 'port' : 'land') + '.webp'; document.head.appendChild(pl); } catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -116,6 +120,15 @@ body.boss #hearts{display:flex}
 /* Roy 24 Dec: the end card's choices in the menu's brass */
 #end .erow .mb{width:min(27vw, 200px, 30vh * 760 / 178);--fs:min(3.4vw, 22px, 4.5vh)}
 #menu .mlap1{width:min(80%, 320px);margin:6px auto 2px;--fs:min(5vw, 20px)}
+/* Roy 24 Dec: the countryside's own menu picture. Sideways the title sits on the empty road between the goose and
+   Granny's shoes; upright the picture leans right a little so Jimmy stays in */
+@media (orientation:landscape){
+  html.lv4 #menu .mbg{background-image:url(title4-land.webp);background-size:cover;background-position:50% 75%}
+  html.lv4 #mmain .mlogo{left:50.5vw;width:min(28vw, 62vh);bottom:max(6px, env(safe-area-inset-bottom))}
+}
+@media (orientation:portrait){
+  html.lv4 #menu .mbg{background-image:url(title4-port.webp);background-position:calc(53vw - .56 * var(--pw)) 0%}
+}
 #end .erow .mb:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
 #end .erow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #end .erow [hidden],#end .erow:has(#again[hidden]) #tomenu{display:none}
@@ -1441,9 +1454,9 @@ const MENU = (() => {
   // the other way round's picture follows, ready for a turn of the phone
   (function waitPictures(){
     const up = !!(window.matchMedia && matchMedia('(orientation:portrait)').matches);
-    const want = ['menu-logo.webp', 'menu-btn.webp', up ? 'title-port.webp' : 'title-land.webp'];
+    const want = ['menu-logo.webp', 'menu-btn.webp', (LEVEL === 4 ? 'title4-' : 'title-') + (up ? 'port' : 'land') + '.webp'];
     const one = src => new Promise(res => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(res); i.onerror = res; i.src = src; });
-    const show = () => { el.classList.remove('wait'); new Image().src = up ? 'title-land.webp' : 'title-port.webp'; };
+    const show = () => { el.classList.remove('wait'); new Image().src = (LEVEL === 4 ? 'title4-' : 'title-') + (up ? 'land' : 'port') + '.webp'; };
     if (typeof Image === 'undefined') return show();
     Promise.all(want.map(one)).then(show);
     setTimeout(show, 15000);   // never stuck on the dark screen
@@ -1647,7 +1660,7 @@ const INTRO = (() => {
       const ready = () => { if (fin) return; fin = true; ok(o); };
       if (p.v){
         media = document.createElement('video');
-        media.muted = true; media.defaultMuted = true; media.playsInline = true; media.loop = false;
+        media.muted = true; media.defaultMuted = true; media.playsInline = true; media.loop = true;   // Roy 24 Dec: the cutscenes' animations loop
         media.setAttribute('muted', ''); media.setAttribute('playsinline', ''); media.setAttribute('webkit-playsinline', '');
         media.preload = 'auto';
         // it is set playing at once (phones load a muted clip only once it plays), then stopped at its first frame
