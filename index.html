@@ -1248,12 +1248,12 @@ const MUSIC = (() => {
   const T = {
     // the start of each file is trimmed so the music is there from the first moment (panel 0.43 s, waves 0.02 s, bintro 0.14 s)
     panel: { f: 'music/panel2.mp3', end: 115.77, xf: 1.5 },
-    story: LEVEL === 4 ? { f: 'music/story4.mp3', end: 137, xf: 1.5 }   // the countryside's own story pictures (Roy 22 Dec): The Stomp of the Unruly
+    story: LEVEL === 4 ? { f: 'music/intro4.mp3', end: 105.3, xf: 1.5 }   // the countryside's own story pictures: Roy's track made for that comic (24 Dec), in place of The Stomp of the Unruly
       : { f: 'music/story.mp3', end: 154.8, xf: 1.5 },   // Roy's intro track (Dec 15): under the story pictures after Unleash; the menu keeps panel
     waves: LEVEL === 4 ? { f: 'music/country.mp3', end: 89.9, xf: 1.5 } : { f: 'music/waves2.mp3', end: 158.48, xf: 2 },   // Roy 21 Dec: his village jig in the countryside
-    bintro: { f: 'music/bintro3.mp3' },   // Roy 19 Dec: the slow, quiet first 5.8 s cut off, so it opens on the big hit
+    bintro: LEVEL === 4 ? { f: 'music/jintro.mp3' } : { f: 'music/bintro3.mp3' },   // Roy 24 Dec: Jimmy's page has its own track, played whole until the fight's music cuts in   // Roy 19 Dec: the slow, quiet first 5.8 s cut off, so it opens on the big hit
     fight: { f: 'music/fight.mp3', end: 163.3, xf: 1 },
-    win: { f: 'music/win.mp3' }
+    win: LEVEL === 4 ? { f: 'music/jdown.mp3' } : { f: 'music/win.mp3' }   // Roy 24 Dec: Jimmy's outro comic has its own track
   };
   const MUSIC_LEVEL = 0.56, DUCK = 0.45;   // the music's level under the effects (0.4 until 14 Dec; Roy wanted it a bit louder)
   const can = typeof Audio !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext);
