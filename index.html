@@ -1028,7 +1028,7 @@ const TEETH_LOOK = [null, null, { tint: '#b8c4d4' }, { tint: '#ffbf1f' }, { tint
 const WEAPONS = {
   bag:      { name: 'Shopping bag',              short: 'Swing', price: 0,   dmg: 1,   rate: 1,    what: 'The old faithful.' },
   cucumber: { name: 'Steel-reinforced cucumber', short: 'Jab',   price: 40,  dmg: 1.6, rate: 1.15, hit: ['s_clang', 1.1], what: 'A jab and a backhand that land with a clang. 60% harder than the bag and 15% quicker.' },
-  turkey:   { name: 'Frozen turkey on a chain',  short: 'Flail', price: 120, dmg: 2.5, rate: 0.65, hit: ['s_thud', 0.9], floor: true, what: 'The slowest and the hardest: two and a half times the bag, and every hit knocks a goon off his feet.' },
+  turkey:   { name: 'Frozen turkey on a chain',  short: 'Flail', price: 120, dmg: 2.5, rate: 0.65, hit: ['bru_punch2', 1], floor: true, what: 'The slowest and the hardest: two and a half times the bag, and every hit knocks a goon off his feet.' },
   rapier:   { name: 'Knitting needle rapier',    short: 'Stab',  price: 300, dmg: 1,   rate: 2,    hit: ['s_can_ping', 1.4], what: 'Lunging stabs twice as fast as the bag, as hard, and from furthest off.' }};
 // each weapon's swings in Roy's clips: first frame, last frame, the frame it lands on, and where its far end is then
 // (units from her feet: forward, up). A press plays the first; a press during it runs on into the second, as the bag's do.
@@ -1180,7 +1180,7 @@ const BADGE = (() => {
 const SFX = (() => {
   const NAMES = ['bomb_boom', 'bomb_whistle', 'sat_dial', 'sat_gab', 'sat_squelch', 'bag_hit', 'bag_swing', 'bat_swing', 'bru_punch1', 'bru_punch2', 'bru_punch3', 'can_throw', 'goon_knock', 'goon_land', 'goon_land2', 'goon_oof', 'goon_stars', 'her_gasp', 's_block', 's_break', 's_bump', 's_can_hit', 's_can_land', 's_can_ping', 's_clang', 's_coin', 's_eff1', 's_eff2', 's_eff3', 's_eff4', 's_heal', 's_hurt', 's_kick', 's_kick_swish', 's_lose', 's_munch', 's_ouch1', 's_ouch2', 's_ouch3', 's_ouch4', 's_punch', 's_punch2', 's_rage', 's_roar', 's_slam', 's_slap', 's_splat_big', 's_splat_small', 's_spin', 's_step', 's_tap', 's_teeth', 's_teeth_hit', 's_thud', 's_tooth', 's_wave', 's_whoosh', 's_whoosh_big', 's_win', 's_windup', 'shield_up', 'teeth_chatter', 'zim_strike', 's_warcry'];
   // how loud each one plays, against the rest (1 is as made)
-  const VOL = { s_spin: 0.85, s_splat_big: 0.9, s_splat_small: 0.45, s_lose: 0.45, s_win: 0.6, s_wave: 0.55, s_slam: 0.9, s_roar: 0.8, s_tap: 0.4, s_step: 0.6, s_munch: 0.9, s_heal: 0.5,
+  const VOL = { s_thud: 1, s_spin: 0.85, s_splat_big: 0.9, s_splat_small: 0.45, s_lose: 0.45, s_win: 0.6, s_wave: 0.55, s_slam: 1, s_roar: 0.8, s_tap: 0.4, s_step: 0.6, s_munch: 0.9, s_heal: 0.5,
     s_coin: 0.55, s_tooth: 0.55, s_break: 0.5, bag_swing: 0.55, s_whoosh: 0.45, s_kick_swish: 0.5, bat_swing: 0.6, can_throw: 0.6,
     s_can_land: 0.4, teeth_chatter: 0.5, goon_stars: 0.45, goon_oof: 0.7, s_windup: 0.8, shield_up: 0.6, zim_strike: 0.9, s_rage: 0.6,
     s_eff1: 0.28, s_eff2: 0.28, s_eff3: 0.28, s_eff4: 0.28, her_gasp: 0.8,
@@ -1191,7 +1191,7 @@ const SFX = (() => {
   try { on = localStorage.getItem('gvh-sound') !== 'off'; } catch (_){}
   const raw = {}, buf = {}, last = {}, hooks = [];
   // bumped whenever Roy's own sounds replace old ones, so a phone fetches the new files and not what it kept
-  const SFX_V = '?v=24i';
+  const SFX_V = '?v=24j';
   if (AC && window.fetch) NAMES.forEach(n => fetch('sfx/' + n + '.mp3' + SFX_V).then(r => r.ok ? r.arrayBuffer() : null)
     .then(a => { raw[n] = a; if (ctx) decode(n); }, () => {}));
   function decode(n){
