@@ -1097,7 +1097,9 @@ const BADGES = [
   // Roy 19 Dec: one more, counted over every run
   { k: 'pooped',   name: 'Lucky Old Bird',      what: 'Get pooped on by the pigeons 15 times.',                   coins: 25, mark: '15', need: 15 },
   // Roy 20 Dec: one for unlocking the Tzar Bomba. Its icon is the 23rd on the sheet (the 22nd is the padlock)
-  { k: 'tsar',     name: 'Tzar Bomba',          what: 'Unlock the Tzar Bomba.',                                    coins: 150, mark: 'TB', ico: 22 }];
+  { k: 'tsar',     name: 'Tzar Bomba',          what: 'Unlock the Tzar Bomba.',                                    coins: 150, mark: 'TB', ico: 22 },
+  // Roy 24 Dec: once he has thrown Jimmy, Trevor chews his corn somewhere along the fence; catch sight of him during the fight
+  { k: 'trevor',   name: 'Find Trevor',         what: 'Spot Trevor chewing his corn during Jimmy’s fight.',       coins: 25, mark: 'T', ico: 24 }];
 // Roy 20 Dec: 15 badges and a fully upgraded zimmer strike unlock the ultimate weapon, the Tzar Bomba (it replaced the golden
 // desert eagle). It shows on the wall as a locked reward until then
 // the icons, cut from Roy's sheet (16 Dec): badges2.webp holds 7 across, the 22 in colour on rows 1 to 4 (the 22nd is the
@@ -1126,6 +1128,7 @@ const BADGE_STORY = {
   max_hp: 'These boots have marched through three winters, two borders and one very cross goose. She has had them resoled eleven times. The goose never recovered.',
   bagels: 'Irina takes her tea at eleven sharp, war or no war. In 1983 a whole patrol learned the hard way that nobody gets between her and a toasted bagel.',
   pooped: 'Her mother swore a pigeon on the head brings luck. Fifteen pigeons later, Irina is still waiting on the luck, and the headscarf has been through the wash more times than she has.',
+  trevor: 'Trevor was born in the hedge behind the Drunken Sheep and has never once been on time for anything. Jimmy calls him the finest boar in Scuffolk. Trevor has no opinion. He has corn to get through.',
   tsar: 'Irina never raises her voice. She raises a phone. The number lives on the back of a 1961 bus ticket, and the man who answers still calls her Comrade and has never once asked what it\u2019s for. She asked for something modest. Moscow doesn\u2019t do modest.'
 };
 let badgeOpen = null;   // the badge whose story is showing
@@ -2362,13 +2365,15 @@ function drawCountry(){
     if (x + w / 2 < camX - 50 || x - w / 2 > camX + viewW + 50) continue;
     cx.drawImage(pr, r[0], r[1], r[2], r[3], sx(x - w / 2), sy(base - h), w * s, h * s);
   }
-  // Trevor, off in the corn once he's thrown Jimmy, chewing
+  // Trevor, once he has thrown Jimmy and bolted (Roy 24 Dec): chewing his corn cob by the fence, on the road's own layer, at a
+  // random spot along the track. Catching sight of him during the fight earns the Find Trevor badge
   const bi = imgs['c4-boss'];
-  if (bi && C4.trevorX && boss && !(boss.trev && !boss.trev.gone)){ const r = C4.boss.chew, k = 0.42, w = r[2] * k, h = r[3] * k, X = lx(C4.fields.par, C4.trevorX);
-    // Roy 23 Dec: Trevor chewing his corn cob, looped
-    const CH = C4M.types.chew && C4M.types.chew.walk, q = CH && C4M.frames[CH[Math.floor(performance.now() / 100) % CH.length]], ci = q && imgs['c4m-' + q[0]];
-    if (ci){ const kc = k / (q[7] || C4M.SC) * s; cx.drawImage(ci, q[1], q[2], q[3], q[4], X + q[5] * kc, sy(425) + q[6] * kc, q[3] * kc, q[4] * kc); }
-    else cx.drawImage(bi, r[0], r[1], r[2], r[3], X - w * s / 2, sy(425 - h) + Math.sin(performance.now() / 300) * 2 * s, w * s, h * s); }
+  if (bi && C4.trevorX && boss && !(boss.trev && !boss.trev.gone)){ const r = C4.boss.chew, k = C4.boss.K, w = r[2] * k, h = r[3] * k, X = sx(C4.trevorX);
+    if (C4.trevorX + w > camX - 50 && C4.trevorX - w < camX + viewW + 50){
+      const CH = C4M.types.chew && C4M.types.chew.walk, q = CH && C4M.frames[CH[Math.floor(performance.now() / 100) % CH.length]], ci = q && imgs['c4m-' + q[0]];
+      if (ci){ const kc = k / (q[7] || C4M.SC) * s; cx.drawImage(ci, q[1], q[2], q[3], q[4], X + q[5] * kc, sy(614) + q[6] * kc, q[3] * kc, q[4] * kc); }
+      else cx.drawImage(bi, r[0], r[1], r[2], r[3], X - w * s / 2, sy(614 - h), w * s, h * s);
+      if (!boss.dead && C4.trevorX > camX + 40 && C4.trevorX < camX + viewW - 40) BADGE.earn('trevor'); } }
 }
 function drawInnCode(x, base){
   const viewW = vw / s; if (x + 400 < camX || x - 400 > camX + viewW) return;
@@ -3863,7 +3868,7 @@ function bossStep(g, dt){
       (b.punch || B_PUNCH).forEach((i, k) => {
         if (n < i || b.done[k]) return;
         b.done[k] = true;
-        sfx('bru_punch' + (k + 1), { vary: 0.04 });
+        if (LEVEL === 4) sfx(b.tossK ? 's_thud' : 's_whoosh', { vary: 0.06 }); else sfx('bru_punch' + (k + 1), { vary: 0.04 });
         if (gap < (b.reach || BOSS.near + 70) && (g.x - b.x) * b.face > -20){
           const r = grannyHurt(b, { dmg: BOSS.punchHurt * (b.punchK || 1) * bossK(), how: b.how || 'punch', x: b.x, combo: !b.tossK, knock: b.tossK || 0 });
           if (r === true || r === 'blocked'){ shake = r === true ? 0.12 : 0.06; spark = { x: b.x + b.face * 200, y: FEET.granny - 200, t: 0 }; }
@@ -3918,6 +3923,7 @@ function bossStep(g, dt){
       if (b.dazeT <= 0 || b.dazeLeft <= 0) bPlay('getUp');
       break;
     case 'knock':
+      if (LEVEL === 4 && end){ b.raged = true; b.inv = false; bGuard(); break; }   // Roy 24 Dec: no roar (that's Sergei's); he gets up and gets on with it
       // in the country: Trevor bucks Jimmy off and bolts; Jimmy lands behind him, a few steps back
       if (LEVEL === 4 && !b.landed && b.ct >= jimThrowT()){ b.landed = true;
         b.trev = { x: b.x + b.face * 20, face: b.face, t0: performance.now() }; b.x = Math.max(150, Math.min(BG_W - 150, b.x - b.face * 175)); }
@@ -3965,7 +3971,7 @@ function hitBoss(n, opt = {}){
   if (Math.abs(granny.x - b.x) <= BOSS.punishNear && !['run', 'chargeIn', 'getUp'].includes(b.anim)){
     const now = b.clock || 0;
     b.closeHits = (b.closeHits || []).filter(t => now - t < BOSS.punishWithin); b.closeHits.push(now);
-    if (b.closeHits.length >= BOSS.punishHits){ b.closeHits = []; b.count = 0; b.face = granny.x > b.x ? 1 : -1; bPlay('slam'); return true; }
+    if (b.closeHits.length >= BOSS.punishHits){ b.closeHits = []; b.count = 0; b.face = granny.x > b.x ? 1 : -1; bPlay(LEVEL === 4 ? 'combo' : 'slam'); return true; }   // in the country: a sweep or a tusk toss back
   }
   b.count++;
   // nothing but the zimmer stops a charge
@@ -3992,12 +3998,12 @@ const JIM_FOOT_K = 0.8;
 const jimThrowT = () => (C4M.types.trevor && C4M.types.trevor.throw ? C4M.types.trevor.throw.length / 16 : 0);
 function drawJimmy(){
   const b = boss, im = imgs['c4-boss'], B = C4.boss, onFoot = b.hp >= BOSS.hp / 2 || b.dead;
-  if (onFoot && !b.c4off){ b.c4off = true; C4.trevorX = camX * C4.fields.par + vw / s * 0.7; shake = Math.max(shake, 0.25); sfx('s_whoosh_big', { gap: 0 }); }
+  if (onFoot && !b.c4off){ b.c4off = true; C4.trevorX = 0; shake = Math.max(shake, 0.25); sfx('s_whoosh_big', { gap: 0 }); }
   const k = B.K * s * dpr, face = b.face, a = b.anim, t = performance.now() / 1000;
   const X = ((b.x - camX) * s + jigX) * dpr, groundY = (oy + FEET_BOSS * s) * dpr;
   // Roy 24 Dec: on foot he was too big next to Granny; a fifth smaller (Trevor, and Jimmy riding him, keep their size)
   const JF = JIM_FOOT_K;
-  const tint = b.flash > 0 ? 'rgba(255,255,255,' + (0.6 * b.flash / BOSS.flash).toFixed(2) + ')' : b.raged ? 'rgba(200,20,10,.32)' : '';
+  const tint = b.flash > 0 ? 'rgba(255,255,255,' + (0.6 * b.flash / BOSS.flash).toFixed(2) + ')' : '';   // no red glow: that's Sergei's (Roy 24 Dec)
   // one clip frame stood on the ground at x, turned to face f, with an optional lean
   const clip = (i, x, f, rot, dx, dy, sc) => { const q = C4M.frames[i], ci = imgs['c4m-' + q[0]]; if (!ci) return false;
     const kk = k * (sc || 1) / (q[7] || C4M.SC), RR = Math.max(q[3], q[4]) * kk * 1.2;
@@ -4007,7 +4013,7 @@ function drawJimmy(){
   const once = (L, fps, ct) => L[Math.min(L.length - 1, Math.max(0, Math.floor((ct == null ? b.ct : ct) * fps)))];
   // Roy 23 Dec: Trevor running off on his own once he has thrown Jimmy, until he is off the screen
   if (b.trev && !b.trev.gone && C4M.types.trevorx){ const T = b.trev, run = C4M.types.trevorx.walk, el = (performance.now() - T.t0) / 1000;
-    const tx = T.x + T.face * 750 * el; if (T.face > 0 ? tx > camX + vw / s + 400 : tx < camX - 400) T.gone = true;
+    const tx = T.x + T.face * 750 * el; if (T.face > 0 ? tx > camX + vw / s + 400 : tx < camX - 400){ T.gone = true; C4.trevorX = 700 + Math.random() * (BG_W - 1400); }
     else { clip(run[Math.floor(el * 18) % run.length], ((tx - camX) * s + jigX) * dpr, T.face); } }
   const JT = C4M.types.jimmy, TV = C4M.types.trevor, cm = imgs['c4m-' + ((C4M.boss || [0])[0])];
   // the throw: Trevor bucks until Jimmy leaves the saddle; then Jimmy lands on his back, lies there a moment and gets up
@@ -5317,30 +5323,30 @@ function COMIC(P, closing, opt = {}){
   return { run, get live(){ return live; } };
 }
 const BRU = COMIC([
-    { m: 'bru-1', t: 'Then the street went quiet.', box: 1, x: .03, y: .04, w: .36 },
-    { m: 'bru-3', who: 'Irina', t: 'Sergei. You have grown.', x: .63, y: .04, w: .33, to: [.55, .38] },
-    { m: 'bru-2', who: 'Sergei', t: 'Long time no see, Irina.|Ready to meet your late husband?', x: .66, y: .04, w: .32, to: [.6, .55] },
-    { m: 'bru-4', who: 'Sergei', t: 'HA HA HA! Want your locket? Come and get it!', shout: 1, x: .48, y: .04, w: .46, to: [.21, .1] }
-  ], null, { hold: t => 1200 + 25 * t.length, delay: [400, 380], slide: 0.35, bar: 1, cut: { music: 'fight', xf: 0 }, tap: 'Tap to teach them a lesson' });
+    { m: 'bru-1', t: 'Then the street went quiet.', box: 1, x: 0.03, y: 0.03, w: 0.34 },
+    { m: 'bru-3', t: 'Sergei. You have grown.', x: 0.64, y: 0.03, w: 0.33 },
+    { m: 'bru-2', t: 'Long time no see, Irina.|Ready to meet your late husband?', x: 0.02, y: 0.03, w: 0.42 },
+    { m: 'bru-4', t: 'HA HA HA! Want your locket? Come and get it!', shout: 1, x: 0.42, y: 0.03, w: 0.54 }
+  ], null, { hold: t => 1200 + 25 * t.length, delay: [400, 380], slide: 0.35, cut: { music: 'fight', xf: 0 }, tap: 'Tap to teach them a lesson' });
 // Jimmy's outro (Roy 21 Dec, his five panels and the lines he approved)
 const OUT4 = COMIC([
-  { m: 'jout-1', who: 'Irina', t: 'Who paid you, Jimmy?', x: .6, y: .04, w: .36, to: [.5, .2] },
-  { m: 'jout-2', who: 'Jimmy', t: 'Some foreign papers. Rubbles or whatever. Told him he could wipe himself with that rubbish.|He said I\u2019d better take it or he\u2019d take Daisy. I didn\u2019t have a choice, please spare me!', x: .4, y: .02, w: .56, fz: .92, to: [.65, .33] },
-  { m: 'jout-3', who: 'Irina', t: 'Where does it go?', x: .72, y: .74, w: .25, to: [.67, .55] },
-  { m: 'jout-4', who: 'Jimmy', t: 'The thing with the big stones in a circle. Tomorrow, 18:49.|Please don\u2019t take Daisy. Our wedding is on Friday!', x: .36, y: .02, w: .34, fz: .92, to: [.6, .3] },
-  { m: 'jout-5', who: 'Irina', t: 'Stonehenge it is, then.', x: .56, y: .04, w: .36, to: [.48, .16] }
-], 'To be continued...', { page: true, bar: 1, delay: [900, 1000] });
+  { m: 'jout-1', t: 'Who paid you, Jimmy?', x: 0.55, y: 0.03, w: 0.36 },
+  { m: 'jout-2', t: 'Some foreign papers. Rubbles or whatever. Told him he could wipe himself with that rubbish.|He said I\u2019d better take it or he\u2019d take Daisy. I didn\u2019t have a choice, please spare me!', x: 0.32, y: 0.02, w: 0.66, fz: .92 },
+  { m: 'jout-3', t: 'Where does it go?', x: 0.72, y: 0.78, w: 0.26 },
+  { m: 'jout-4', t: 'The thing with the big stones in a circle. Tomorrow, 18:49.|Please don\u2019t take Daisy. Our wedding is on Friday!', x: 0.3, y: 0.02, w: 0.38, fz: .92 },
+  { m: 'jout-5', t: 'Stonehenge it is, then.', x: 0.58, y: 0.03, w: 0.38 }
+], 'To be continued...', { page: true, delay: [900, 1000] });
 // Jimmy's page before his fight (Roy 21 Dec, his three panels)
 const JIM = COMIC([
-    { m: 'jim-1', who: 'Jimmy', t: 'Oi! Private property, nan!', shout: 1, x: .03, y: .04, w: .38, to: [.54, .15] },
-    { m: 'jim-2', who: 'Irina', t: 'Jimmy Du\u2019Halfwit? Skinny sends his regards.', x: .71, y: .03, w: .27, to: [.61, .45] },
-    { m: 'jim-3', who: 'Jimmy', t: 'Cow\u2019s long gone! Get \u2019er, Trevor!', shout: 1, x: .02, y: .2, w: .28, to: [.39, .13] }
-  ], null, { hold: t => 1200 + 25 * t.length, delay: [400, 380], slide: 0.35, bar: 1, cut: { music: 'fight', xf: 0 }, tap: 'Tap to teach him a lesson' });
+    { m: 'jim-1', t: 'Oi! Private property, nan!', shout: 1, x: 0.62, y: 0.03, w: 0.36 },
+    { m: 'jim-2', t: 'Jimmy Du\u2019Halfwit? Skinny sends his regards.', x: 0.71, y: 0.02, w: 0.28 },
+    { m: 'jim-3', t: 'Cow\u2019s long gone! Get \u2019er, Trevor!', shout: 1, x: 0.6, y: 0.03, w: 0.38 }
+  ], null, { hold: t => 1200 + 25 * t.length, delay: [400, 380], slide: 0.35, cut: { music: 'fight', xf: 0 }, tap: 'Tap to teach him a lesson' });
 const OUTRO = COMIC([
-  { m: 'out-1', t: 'Down goes Sergei.', box: 1, x: .03, y: .04, w: .32 },
-  { m: 'out-2', who: 'Irina', t: 'Bus ticket... kebab... fluff.|WHERE is my locket?!', x: .2, y: .04, w: .44, to: [.72, .4] },
-  { m: 'out-3', who: 'Sergei', t: 'Ha! Long gone, Irina. I handed it up the line.', x: .04, y: .04, w: .46, to: [.2, .4] }
-], 'To be continued...', { page: true, bar: 1, delay: [900, 1000] });
+  { m: 'out-1', t: 'Down goes Sergei.', box: 1, x: 0.03, y: 0.04, w: 0.32 },
+  { m: 'out-2', t: 'Bus ticket... kebab... fluff.|WHERE is my locket?!', x: 0.03, y: 0.04, w: 0.5 },
+  { m: 'out-3', t: 'Ha! Long gone, Irina. I handed it up the line.', x: 0.33, y: 0.03, w: 0.5 }
+], 'To be continued...', { page: true, delay: [900, 1000] });
 // the street is cleared: the Bruiser's page, then his fight. The goons' sheets are let go to make room for his,
 // which load while the page plays
 function bruiser(){
