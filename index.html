@@ -444,10 +444,10 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 @keyframes mpop{0%{transform:scale(.4);filter:grayscale(1) brightness(.6)}60%{transform:scale(1.25);filter:none}100%{transform:scale(1)}}
 @keyframes brays{0%{opacity:0;transform:scale(.3) rotate(0)}25%{opacity:1}100%{opacity:0;transform:scale(1.15) rotate(70deg)}}
 @media (prefers-reduced-motion:reduce){.badge.fresh .medal::before{animation-duration:1.2s}}
-.bico{display:block;background-image:url(badges2.webp);background-size:700% 800%;background-repeat:no-repeat}
+.bico{display:block;background-image:url(badges2.webp?v=25b);background-size:700% 800%;background-repeat:no-repeat}
 /* the medal's own round gradient (.badge .medal) outranks .bico, so the icon sheet is set again here at the same strength */
-.badge .medal.bico{width:54px;height:54px;border:0;border-radius:0;background-color:transparent;background-image:url(badges2.webp);background-size:700% 800%;background-repeat:no-repeat;box-shadow:none;color:transparent;font-size:0}
-.badge.got .medal.bico{background-color:transparent;background-image:url(badges2.webp);box-shadow:none;filter:drop-shadow(0 0 6px rgba(255,207,74,.45))}
+.badge .medal.bico{width:54px;height:54px;border:0;border-radius:0;background-color:transparent;background-image:url(badges2.webp?v=25b);background-size:700% 800%;background-repeat:no-repeat;box-shadow:none;color:transparent;font-size:0}
+.badge.got .medal.bico{background-color:transparent;background-image:url(badges2.webp?v=25b);box-shadow:none;filter:drop-shadow(0 0 6px rgba(255,207,74,.45))}
 .badge.fresh .medal .was{position:absolute;inset:0;animation:bwas .7s ease-out var(--d,0s) both}
 @keyframes bwas{0%{opacity:1}100%{opacity:0}}
 #upt .upi{display:flex;gap:6px;justify-content:center}#upt .upi[hidden]{display:none}
@@ -527,7 +527,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 #atk[data-w=cucumber]:not(.full){background-image:url(ctl-cucumber.webp)}
 #atk[data-w=turkey]:not(.full){background-image:url(ctl-turkey.webp)}
 #atk[data-w=rapier]:not(.full){background-image:url(ctl-rapier.webp)}
-#atk.full.bomb{background-image:url(ctl-bomb.webp)}
+#atk.full.bomb{background-image:url(ctl-bomb.webp?v=25b)}
 #pbtn.art{background-image:url(ctl-pause.webp)}#pbtn.art svg{display:none}
 #block{background-image:url(ctl-block.webp)}
 #toss{background-image:url(ctl-teeth.webp);position:fixed}
