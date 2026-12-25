@@ -936,7 +936,7 @@ function puppet(key){
   const part = { 1: 'walk', 2: 'raise', 3: 'jab', 4: 'guard', 5: 'backfire', 6: 'fall', 7: 'probe', 8: 'hit', 9: 'cap' };
   // the still poses stand on his stance frame where he has one (Roy 22 Dec: the Morris dancer stopped with a leg in the air), else on a walk frame
   const base = CL && CL.guard ? CF(CL.guard[0]) : CL && CL.walk ? CF(CL.walk[0]) : F0;   // the stand-in poses use a frame of the clips themselves, so sizes match
-  const F = f => { if (f >= 1000){ const L = CL[part[Math.floor(f / 1000)]]; return CF(L[Math.min(L.length - 1, f % 1000)]); } return base; };
+  const F = f => { if (f >= 1000){ const L = CL && CL[part[Math.floor(f / 1000)]]; if (!L || !L.length) return base; return CF(L[Math.min(L.length - 1, f % 1000)]); } return base; };   // a foe with no clip for that move (the alien has no stagger) stands on his base frame
   const twice = (n, L) => L ? [].concat(...L.map((_, i) => [n + i, n + i])) : null;   // each clip frame held for two, so the clips run at 12 a second
   const walk = twice(1000, CL && CL.walk) || range(0, 23), guard = twice(4000, CL && CL.guard) || range(100, 123);
   const raise = twice(2000, CL && CL.raise) || range(200, 211), jab = (CL && CL.jab ? (ranged ? twice(3000, CL.jab) : range(3000, 3000 + CL.jab.length - 1)) : null) || range(300, ranged ? 327 : 318);
@@ -970,7 +970,9 @@ function puppet(key){
   // a sheep that has rammed her lies on its back for a good second and a half before it gets up (Roy 22 Dec)
   { const L = T.SEQ.fall, n = dieL.length; T.SEQ.flip = L.slice(0, n).concat(Array(36).fill(L[n - 1]), L.slice(n)); }
   // Roy 22 Dec: an ordinary hit plays the stagger from the start of his fall clip, there and back, so he reels and comes back to his stance
-  if (CL && CL.hit){ const [a, b, hold] = CL.hit, fw = range(6000 + a, 6000 + b - 1), L = fw.concat(fw.slice(0, -1).reverse());
+  // the alien's hit is a list of his own frames: an ordinary blow plays its first few there and back (Roy 25 Dec: the game froze here)
+  if (D.alien && CL && CL.hit){ const fw = range(8000, 8000 + Math.min(7, CL.hit.length) - 1), L = fw.concat(fw.slice(0, -1).reverse()); T.SEQ.startle = [].concat(...L.map(f => [f, f])); }
+  else if (CL && CL.hit){ const [a, b, hold] = CL.hit, fw = range(6000 + a, 6000 + b - 1), L = fw.concat(fw.slice(0, -1).reverse());
     T.SEQ.startle = hold > 1 ? [].concat(...L.map(f => Array(hold).fill(f))) : L; }
   // the quad yob isn't knocked off his bike (Roy 22 Dec): he leans back limp, as when his own catapult gets him, and comes back up;
   // a short lean for an ordinary hit, a long one for a knockdown, and when he's out for good he stays slumped
