@@ -1000,12 +1000,19 @@ function puppet(key){
 const NOPOSE = { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, pv: 0 };
 // the countryside's cast: the farmhands take six hits, the animals four and are quicker, the two who throw take three
 const ROSTER4 = {
-  him: [['Nobby', 'poacher'], ['Ferret Fred', 'poacher'], ['Stag Gaz', 'stag'], ['Cider Craig', 'stag'], ['Jingle Jim', 'morris'], ['Morris Morris', 'morris']],
+  // Roy 25 Dec: each foe now has his own painted face from Roy's six portrait sheets (the third item: face-c4p-<id>.webp)
+  him: [['Nobby', 'poacher', 'nobby'], ['Toothless Ted', 'poacher', 'ted'], ['Ferret Fred', 'poacher', 'fred'], ['Two-Barrel Barry', 'poacher', 'barry'], ['Red Rufus', 'poacher', 'rufus'], ['Netty Nev', 'poacher', 'nev'],
+    ['Stag Gaz', 'stag', 'gaz'], ['King Keith', 'stag', 'keith'], ['Cluck Dave', 'stag', 'cluck'], ['Learner Lee', 'stag', 'lee'], ['Cider Craig', 'stag', 'craig'], ['Captain Dazza', 'stag', 'dazza'], ['Scrum Steve', 'stag', 'steve'],
+    ['Jingle Jim', 'morris', 'jim'], ['Morris Morris', 'morris', 'morris'], ['Bells Bernard', 'morris', 'bernard'], ['Feathers Fergus', 'morris', 'fergus'], ['Hankie Harry', 'morris', 'harry']],
   // Roy 22 Dec: two sheep are enough, the ram and the one with the bell
   // and one goose is enough: the one in the flat cap (Roy 22 Dec)
-  her: [['Rabid Rita', 'sheep1'], ['Lamb Chop', 'sheep3'], ['Goosey Lucy', 'goose3']],
-  third: [['Quad Kyle', 'quad'], ['Mud Wayne', 'quad'], ['Eggy Peg', 'eggwife'], ['Mrs Bramble', 'eggwife']]
+  her: [['Rabid Rita', 'sheep1', 'rita'], ['Old Gnarly', 'sheep1', 'gnarly'], ['Lamb Chop', 'sheep3', 'chop'], ['Ding Dong Deirdre', 'sheep3', 'deirdre'], ['Burr Bertha', 'sheep3', 'bertha'],
+    ['Goosey Lucy', 'goose3', 'lucy'], ['Honk Henderson', 'goose3', 'honk'], ['Gander Gordon', 'goose3', 'gordon']],
+  third: [['Quad Kyle', 'quad', 'kyle'], ['Mud Wayne', 'quad', 'wayne'], ['Mullet Mick', 'quad', 'mick'], ['Kayden', 'quad', 'kayden'],
+    ['Eggy Peg', 'eggwife', 'peg'], ['Big Brenda', 'eggwife', 'brenda'], ['Mrs Bramble', 'eggwife', 'bramble'], ['Floury Flo', 'eggwife', 'flo'], ['Nana Nettle', 'eggwife', 'nettle'], ['Dolly Dumpling', 'eggwife', 'dolly']]
 };
+const FACE4 = {}; for (const k in ROSTER4) for (const e of ROSTER4[k]) if (e[2]) FACE4[e[0]] = e[2];
+const face4 = (name, t) => FACE4[name] ? 'face-c4p-' + FACE4[name] + '.webp' : 'face-c4-' + t + '.webp';   // his own face, or his kind's
 // the alien has no still on the foes' sheet: his size is taken from his first walk frame
 if (LEVEL === 4 && !C4.foes.alien && C4M.types.alien){ const q = C4M.frames[C4M.types.alien.walk[0]], sc = q[7] || C4M.SC; C4.foes.alien = [0, 0, q[3] / sc, q[4] / sc, -q[5] / sc]; }
 if (LEVEL === 4) for (const k in PUP) if (C4.foes[k]) TYPES['c4' + k] = puppet(k);
@@ -2169,7 +2176,7 @@ function newWave(i){
   const pool = { him: shuffle(RO.him.slice()), her: shuffle(RO.her.slice()), third: shuffle((RO.third || RO.him).slice()) };
   const take = k => { if (!pool[k].length) pool[k] = shuffle(RO[k].slice()); return pool[k].pop(); };   // a short list starts over
   wave = { list: kinds.map(k => { const e = take(k);
-    return LEVEL === 4 ? { k, name: e[0], pic: 'face-c4-' + e[1] + '.webp', ty: 'c4' + e[1] } : { k, name: e[0], pic: e[1] }; }), next: 0, down: 0 };
+    return LEVEL === 4 ? { k, name: e[0], pic: face4(e[0], e[1]), ty: 'c4' + e[1] } : { k, name: e[0], pic: e[1] }; }), next: 0, down: 0 };
 }
 // Roy 25 Dec, the alien: now and then one turns up in a wave from wave 2 on, in the countryside and in Endless Hordes
 const ALIENS = ['Little Grey Gary', 'Zorp the Lost', 'Kev from Kepler'], ALIEN_CHANCE = 0.25;
@@ -2184,7 +2191,7 @@ function waveListE(i){
   const W0 = WAVES[i], out = [], pool = [];
   for (const k of ['him', 'her']) for (const [n, p] of ROSTER[k]) pool.push({ k, name: n, pic: p });
   for (const [n, p] of (ROSTER.third || [])) pool.push({ k: 'third', name: n, pic: p });
-  for (const k in ROSTER4) for (const [n, t] of ROSTER4[k]) pool.push({ k, name: n, pic: 'face-c4-' + t + '.webp', ty: 'c4' + t });
+  for (const k in ROSTER4) for (const [n, t] of ROSTER4[k]) pool.push({ k, name: n, pic: face4(n, t), ty: 'c4' + t });
   let r = 0, tries = 0;
   while (out.length < W0.n && tries++ < 5000){ const e = pool[Math.floor(Math.random() * pool.length)];
     if (e.k === 'third'){ if (r >= W0.ranged) continue; r++; }
@@ -2216,7 +2223,7 @@ function wave4(i){
   const names = {}; for (const k in ROSTER4) for (const [n, t] of ROSTER4[k]) (names[t] = names[t] || []).push(n);
   const used = {};
   return alienMaybe(shuffle(types).map(t => { const ns = names[t], j = used[t] = ((used[t] ?? Math.floor(Math.random() * ns.length)) + 1) % ns.length;
-    return { k: KIND[t], name: ns[j], pic: 'face-c4-' + t + '.webp', ty: 'c4' + t }; }), i);
+    return { k: KIND[t], name: ns[j], pic: face4(ns[j], t), ty: 'c4' + t }; }), i);
 }
 // 'WAVE 1', 'WAVE 2'... slams in mid-screen with a shake
 function callWave(){ BLACK.whenClear(() => { sfx('s_wave'); callout = lap && !waveNo ? { text: 'PLAYTHROUGH ' + (lap + 1), t: 0, life: 1.5, size: 140 } : { text: 'WAVE ' + (waveNo + 1), t: 0, life: 1.5, size: 190 }; shake = Math.max(shake, 0.2); }); }
