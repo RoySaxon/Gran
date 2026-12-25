@@ -134,7 +134,7 @@ body.boss #hearts,body.endless #hearts{display:flex}   /* Roy 25 Dec: three hear
    narrower picture, centred, Granny at the bottom */
 @media (orientation:landscape){
   html.lve #menu .mbg{background-image:url(titleE-land.webp);background-size:cover;background-position:50% 0%}
-  html.lve #mmain .mlogo{left:46vw;width:min(24vw, 52vh)}
+  html.lve #mmain .mlogo{left:44vw;width:min(36vw, 78vh)}   /* Roy 25 Dec: half as big again */
 }
 @media (orientation:portrait){
   html.lve #menu .mbg{--pw:max(106vw, calc((106vh + 48px) * .4615));background-image:url(titleE-port.webp);background-position:calc(53vw - .5 * var(--pw)) 0%}
@@ -547,10 +547,10 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 #toss.art.empty{background-image:url(ctl-teeth-empty.webp)}
 #toss.art span,#toss span#toss-n{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);display:block;z-index:2;min-width:22px;text-align:center;font:800 14px/1 'Baloo 2',system-ui,sans-serif!important;color:#fff!important;-webkit-text-fill-color:#fff;background:rgba(62,22,6,.92)!important;border:2px solid #f2dfae;border-radius:999px;padding:2px 7px;visibility:visible;opacity:1}
 #toss{overflow:visible}
-#ray{display:none;position:fixed;z-index:6;width:56px;pointer-events:none}
-#ray i{display:block;width:56px;height:40px;background:url(ctl-ray-grey.webp?v=25f) center/contain no-repeat;opacity:.8}
+#ray{display:none;position:fixed;z-index:6;width:104px;pointer-events:none}
+#ray i{display:block;width:104px;height:72px;background:url(ctl-ray-grey.webp?v=25f) center/contain no-repeat;opacity:.8}
 #ray.ready i{background-image:url(ctl-ray.webp?v=25f);opacity:1;filter:drop-shadow(0 0 6px rgba(120,255,140,.8))}
-#ray b{display:block;height:5px;margin:1px 6px 0;border-radius:3px;background:rgba(10,4,20,.7);overflow:hidden}
+#ray b{display:block;height:9px;margin:2px 8px 0;border-radius:3px;background:rgba(10,4,20,.7);overflow:hidden}
 .rico{background:url(ctl-ray.webp?v=25f) center/contain no-repeat}.rico.off{background-image:url(ctl-ray-grey.webp?v=25f)}
 #ray u{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fae2c,#9dff6a)}
 #ray.ready b{display:none}
@@ -2005,16 +2005,9 @@ let loaded = 0, toLoad = 0;
 // filter on every frame, which a phone does slowly)
 const VIVID = LEVEL === 4 && (() => { try { return 'filter' in document.createElement('canvas').getContext('2d') && !!window.createImageBitmap; } catch (_){ return false; } })();
 let vividQ = Promise.resolve();
-// Roy 25 Dec: on the scrapyard every foe is lit for its dusk and neon: a soft purple wash over the opaque parts of each sheet
+// Roy 25 Dec: on the scrapyard every foe is lit for its dusk and neon: a soft purple wash, laid on as each foe is drawn (in lit)
 const DUSK = 'rgba(70,28,108,.26)';
-function dusk(src){
-  try { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const k = c.getContext('2d');
-    k.drawImage(src, 0, 0); k.globalCompositeOperation = 'source-atop'; k.fillStyle = DUSK; k.fillRect(0, 0, c.width, c.height);
-    if (!window.createImageBitmap) return Promise.resolve(c);
-    return createImageBitmap(c).then(b => { c.width = c.height = 1; if (src.close) src.close(); return b; }, () => c); } catch (_){ return Promise.resolve(src); }
-}
 function vivid(n, src){
-  if (ENDLESS && /^(c4m-|c4-foes|c4-boss|goonv|goonw|fgoon|cgoon)/.test(n)) return vividQ = vividQ.then(() => dusk(src));
   if (!VIVID || !/^granny/.test(n)) return Promise.resolve(src);
   return vividQ = vividQ.then(() => { try { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
     const k = c.getContext('2d'); k.filter = 'saturate(1.3) contrast(1.05)'; k.drawImage(src, 0, 0);
@@ -2032,7 +2025,8 @@ function load(n, src){
         if (b.width) { done(b); i.onerror = null; i.src = ''; } else done(i);   // the image's own copy is let go so it isn't held twice
       }, () => done(i));
     });
-    i.onerror = () => no(new Error('could not load ' + src));
+    let tries = 0;
+    i.onerror = () => { if (++tries <= 2) setTimeout(() => { i.src = src + (src.includes('?') ? '&' : '?') + 'r=' + tries; }, 800 * tries); else no(new Error('could not load ' + src)); };   // a weak signal: asked for again twice
     i.src = src;
   });
 }
@@ -2596,6 +2590,7 @@ function hillY(x, base, amp, seed){ return base - amp * (0.55 + 0.25 * Math.sin(
 function drawCountry(){
   const sk = imgs['c4-sky'], fi = imgs['c4-fields'], ro = imgs['c4-road'], pr = imgs['c4-props'];
   if (!sk || !fi || !ro || !pr) return drawCountryCode();   // until the pictures are in
+  if (!sk.width || !fi.width || !ro.width || !pr.width){ backAgain(); return drawCountryCode(); }   // one let go of by the phone: fetched again, the drawn scene meanwhile
   const viewW = vw / s, lx = (par, x) => (x - camX * par) * s + jigX;
   cx.fillStyle = C4.skyFill || '#8aa6d8'; cx.fillRect(0, 0, vw, vh);   // above the picture, in a tall screen: more of its blue
   // the sky and far hills: one copy, with a mirrored one after it if a wide screen runs past its end
@@ -2672,6 +2667,12 @@ function drawInnCode(x, base){
   cx.fillStyle = '#2d4a2a'; cx.fillRect(L + W * 0.3, T + (B - T) * 0.52, W * 0.42, 22 * s);
   cx.fillStyle = '#f2dfae'; cx.font = '800 ' + (15 * s).toFixed(1) + "px 'Baloo 2',system-ui,sans-serif"; cx.textAlign = 'center'; cx.textBaseline = 'middle';
   cx.fillText('THE DRUNKEN SHEEP', L + W * 0.51, T + (B - T) * 0.52 + 11 * s); cx.textAlign = 'start'; cx.textBaseline = 'alphabetic';
+}
+let backAsk = 0;
+function backAgain(){
+  if (performance.now() - backAsk < 4000) return; backAsk = performance.now();
+  for (const n of ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-fence']){ const im = imgs[n]; if (im && im.width) continue;
+    if (!ENDLESS && n === 'c4-fence') continue; delete imgs[n]; load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (ENDLESS && ESRC[n] ? '?v=e2&r=' + Date.now() : '?r=' + Date.now())).catch(() => {}); }
 }
 function drawCountryCode(){
   const viewW = vw / s, W = vw, X0 = -40, X1 = viewW + 40;
@@ -4005,8 +4006,8 @@ function rayHud(){
   const on = rayOpen() && gameOn && !over;
   if (on && !imgs.grannyE11) fetchSheet('grannyE11');
   if (!on){ if (rayWas !== 'off'){ rayEl.style.display = 'none'; rayWas = 'off'; } return; }
-  const r = tossBtn.getBoundingClientRect(), p = Math.max(0, Math.min(1, (performance.now() / 1000 - rayAt) / rayCd())), ready = p >= 1;
-  rayEl.style.display = 'block'; rayEl.style.left = (r.left + r.width / 2 - 28) + 'px'; rayEl.style.top = (r.top - 46) + 'px';
+  const r = gCard.getBoundingClientRect(), p = Math.max(0, Math.min(1, (performance.now() / 1000 - rayAt) / rayCd())), ready = p >= 1;
+  rayEl.style.display = 'block'; rayEl.style.left = (r.left + 4) + 'px'; rayEl.style.top = (r.bottom + 6) + 'px';   // Roy 25 Dec: under her health and zimmer bars, top left
   const st = ready ? 'ready' : 'cd';
   if (rayWas !== st){ rayWas = st; rayEl.classList.toggle('ready', ready); }
   rayEl.querySelector('u').style.width = (p * 100).toFixed(1) + '%';
@@ -4662,6 +4663,9 @@ function lit(paint, topY, groundY, box, soot, tint, over){
   lx.globalCompositeOperation = 'destination-over'; paint(lx, x0, y0);
   lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-atop';
   if (soot > 0){ lx.fillStyle = 'rgba(30,24,26,' + soot + ')'; lx.fillRect(0, 0, w, h); }   // blackened by the bolt
+  // Roy 25 Dec: on the scrapyard every foe is washed in its dusk light, here as it's drawn (copies of the whole sheets, made
+  // when they loaded, used too much of the phone's picture memory and left the scene blank)
+  if (ENDLESS && !litVivid){ lx.fillStyle = DUSK; lx.fillRect(0, 0, w, h); }
   if (over){ over(lx, x0, y0); lx.setTransform(1, 0, 0, 1, 0, 0); }   // anything painted on her only (Jimmy's dung)
   if (tint){ lx.fillStyle = tint; lx.fillRect(0, 0, w, h); }   // the Bruiser's flash when hit, or red with rage
   // the riverside's dusk over each figure; in the country's daylight (Roy 23 Dec: they looked dull against it) only a touch of shade at the feet
@@ -5767,7 +5771,7 @@ function COMIC(P, closing, opt = {}){
       if (pg()){
         // the whole page on screen at once: upright the panels stack top to bottom, sideways they run left to right
         const n = panels.length, g = 10, top = 58 + (safe.offsetTop || 0), bot = 24 + barH;
-        if (port){ ph = Math.min((vh - top - bot - g * (n - 1)) / n, (vw - 24) / AR); pw = ph * AR; }
+        if (port){ const m = Math.min(2, n); ph = Math.min((vh - top - bot - g * (m - 1)) / m, (vw - 24) / AR); pw = ph * AR; }   // Roy 25 Dec: two big panels at a time upright
         else { pw = Math.min((vw - sl - sr - g * (n - 1)) / n, (vh - top - bot) * AR); ph = pw / AR; }
       }
       else if (port){ pw = vw - 24; ph = pw / AR; }
@@ -5781,7 +5785,7 @@ function COMIC(P, closing, opt = {}){
         if (pg()){
           const n = panels.length, g = 10;
           const st = 58 + (safe.offsetTop || 0);
-          if (port){ x = (vw - pw) / 2; y = st + Math.max(0, (vh - st - 24 - n * ph - (n - 1) * g) / 2) + i * (ph + g); }
+          if (port){ const m = Math.min(2, n); x = (vw - pw) / 2; y = st + Math.max(0, (vh - st - 24 - m * ph - (m - 1) * g) / 2) + (i % m) * (ph + g); }
           else { const w = n * pw + (n - 1) * g; x = sl + Math.max(0, (vw - sl - sr - w) / 2) + i * (pw + g); y = Math.max(58, (vh - (layout.barH || 0) - ph) / 2); }
         }
         Object.assign(o.el.style, { left: x + 'px', top: y + 'px', width: pw + 'px', height: ph + 'px', fontSize: fs + 'px' });
@@ -5838,7 +5842,9 @@ function COMIC(P, closing, opt = {}){
       const o = panels[n]; o.shown = true;
       if (opt.bar) panels.forEach(q => { q.bub.style.display = q === o ? 'block' : 'none'; });
       slide();
-      if (pg()) o.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 750, easing: 'ease-in-out', fill: 'forwards' });   // each panel fades in and stays
+      if (pg()){ o.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 750, easing: 'ease-in-out', fill: 'forwards' });   // each panel fades in and stays
+        // upright, two to a page: the first of a new pair clears the last pair away
+        if (port && n > 0 && n % 2 === 0) panels.forEach((q, i) => { if (Math.floor(i / 2) === n / 2 - 1){ q.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }); q.bub.style.opacity = 0; } }); }
       else if (opt.fade){
         // the new page fades in over the last one; the last one's words fade away under it
         o.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 750, easing: 'ease-in-out', fill: 'forwards' });
