@@ -119,6 +119,7 @@ body.boss #hearts,body.endless #hearts{display:flex}   /* Roy 25 Dec: three hear
 #end>div{text-align:center;background:rgba(20,10,40,.88);border:2px solid rgba(255,255,255,.4);border-radius:18px;padding:18px 26px}
 #end h2{font:800 30px/1.1 'Baloo 2',system-ui,sans-serif;color:#ffcf4a}
 #end p{margin:6px 0 14px}
+#end .ecof{margin:-6px 0 14px;color:#ffe9a8}#end .ecof a{color:#ffdd00;font-weight:700}
 /* Roy 24 Dec: the end card's choices in the menu's brass */
 #end .erow .mb{width:min(27vw, 200px, 30vh * 760 / 178);--fs:min(3.4vw, 22px, 4.5vh)}
 #menu .mlap1{width:min(80%, 320px);margin:6px auto 2px;--fs:min(5vw, 20px)}
@@ -625,7 +626,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 <div id="bossbar"><span id="bossname">SERGEI THE BRUISER</span><div class="bar"><b></b></div></div>
 <div id="brk" hidden><div><h2></h2><div class="ask"><p>Eat a bagel?</p><div class="hp"><div class="bar"><b></b></div></div><div class="row"><button id="brk-eat" type="button"><i></i>+2 <span class="n">0</span> left</button><button id="brk-go" type="button">Carry on</button></div></div></div></div>
 <div id="combo" class="out" aria-hidden="true"><b>0</b>hit combo<i></i></div>
-<div id="end" hidden><div><h2></h2><p></p><div class="erow"><button class="mb" id="tomenu" type="button">Main menu</button><button class="mb" id="again" type="button">Go again</button><button class="mb" id="nextlv" type="button" hidden>Next level</button></div></div></div>
+<div id="end" hidden><div><h2></h2><p></p><p class="ecof" id="end-coffee" hidden>Enjoyed the demo? <a id="end-coffee-a" href="#" target="_blank" rel="noopener">You can buy me a coffee.</a> It unlocks nothing except my everlasting gratitude.</p><div class="erow"><button class="mb" id="tomenu" type="button">Main menu</button><button class="mb" id="again" type="button">Go again</button><button class="mb" id="nextlv" type="button" hidden>Next level</button></div></div></div>
 <button id="atk" class="coat" data-w="bag" aria-label="Swing the bag">Swing</button>
 <button id="block" class="mv art" aria-label="Block, hold down">Block</button>
 <button id="toss" class="mv art empty" aria-label="Throw her teeth">Teeth<span id="toss-n">0</span></button><button id="pbtn" class="art" type="button" aria-label="Pause" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
@@ -688,18 +689,17 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 <p>Produced by The Goonies Inc.<br>Ideation, test and story - Roy Saxon<br>Code: Claude<br>Image generation: ChatGPT<br>Animations: Grok and Gemini</p>
 <p class="mend">The story has just begun</p>
 <h3>Support the granny</h3>
-<p>This demo is free to play. If you enjoyed it and want to see more levels, you can buy me a coffee.</p>
+<p>This demo is free to play. Enjoyed it? You can buy me a coffee. It unlocks nothing except my everlasting gratitude.</p>
 <a class="mcoffee" id="coffee" href="#" target="_blank" rel="noopener">&#9749; Buy me a coffee</a>
 </div></section>
 <section class="mscr sub" id="m-levels"><button class="mb back" type="button" data-go="back">Back</button><h2>Levels</h2><div class="mcard">
 <div class="lgrid" id="lv-grid"></div>
-<div class="lstory" id="lv-story" hidden><h3 id="lv-story-h"></h3><p id="lv-story-t"></p><p id="lv-story-lock" hidden>Beat the game twice to unlock Endless Hordes.</p><p id="lv-story-best" hidden></p><p id="lv-story-demo" hidden>This level is in the full version. The demo has Riverside and the Countryside to play. If you’d like to see the rest of Granny’s story, you can <a id="lv-story-coffee" href="#" target="_blank" rel="noopener">buy me a coffee</a>.</p><p class="lgo" id="lv-story-go">Tap the picture again to play</p></div>
+<div class="lstory" id="lv-story" hidden><h3 id="lv-story-h"></h3><p id="lv-story-t"></p><p id="lv-story-lock" hidden>Beat the game twice to unlock Endless Hordes.</p><p id="lv-story-best" hidden></p><p id="lv-story-demo" hidden>This level is in the full version, coming soon. One payment, everything unlocked, no ads, no nonsense.</p><p class="lgo" id="lv-story-go">Tap the picture again to play</p></div>
 <p class="mnote">Tap a level for the story so far, and tap it again to play.</p>
 </div>
 <div class="lpop" id="lv-pop" hidden><div class="lbox" role="dialog" aria-modal="true" aria-labelledby="lv-pop-h">
 <h3 id="lv-pop-h">Thanks for playing the demo</h3>
-<p>More levels will be available in the full version.</p>
-<p>If you liked Granny’s adventure, please <a id="lv-coffee" href="#" target="_blank" rel="noopener">buy me a coffee</a>.</p>
+<p>This level is in the full version, coming soon. One payment, everything unlocked, no ads, no nonsense.</p>
 <button class="sbuy" id="lv-ok" type="button">OK</button>
 </div></div>
 </section>
@@ -5847,7 +5847,7 @@ function loseCard(){
         : 'That was her last heart, so it\u2019s back to playthrough 1. Go again takes her back to wave 1.')
     : 'Wave ' + (waveNo + 1) + ': ' + wave.down + ' of the ' + wave.list.length + ' down before they got her. You keep your coins, but bagels and teeth are gone.';
   againBtn.hidden = false; nextBtn.hidden = true;
-  endEl.hidden = false;
+  { const ec = document.getElementById('end-coffee'); if (ec) ec.hidden = true; } endEl.hidden = false;
   sfx('s_lose', { gap: 0 });
   if (!ENDLESS) MUSIC.stop(2);   // in Endless Hordes the closing comic's track plays on
 }
@@ -5857,6 +5857,7 @@ function winCard(){
   showLap();
   endEl.querySelector('h2').textContent = LEVEL === 4 ? 'Countryside cleared' : 'Streets cleared';
   endEl.querySelector('p').textContent = (LEVEL === 4 ? 'Jimmy\u2019s down.' : 'The Bruiser\u2019s down.') + ' Coins ' + haul.penny + ', bagels ' + haul.bagel + ', teeth ' + haul.tooth + '. Go again for playthrough ' + (lap + 1) + ': more foes a wave, quicker and harder, a tougher boss, and bigger drops.' + (LEVEL === 4 ? '' : ' Or carry on to the countryside.');
+  const ec = document.getElementById('end-coffee'); if (ec){ ec.hidden = LEVEL !== 4 || ENDLESS; const ea = document.getElementById('end-coffee-a'); if (ea) ea.href = COFFEE_URL; }   // Roy 26 Dec: after Jimmy, when she's happiest
   againBtn.hidden = false; nextBtn.hidden = false; nextBtn.disabled = LEVEL === 4; nextBtn.textContent = LEVEL === 4 ? 'Level 5 soon' : 'Next level';
   endEl.hidden = false;
 }
@@ -6096,7 +6097,7 @@ function bruiser(){
     (LEVEL === 4 ? JIM.run : BRU.run)(() => ready.then(() => { warmUp(); startBoss(); }, e => {   // Jimmy's own page in the country
       endEl.querySelector('h2').textContent = 'The Bruiser didn\u2019t load';
       endEl.querySelector('p').textContent = 'His pictures did not load (' + ((e && e.message) || e) + '). Try reopening the page.';
-      againBtn.hidden = true; endEl.hidden = false;
+      againBtn.hidden = true; { const ec = document.getElementById('end-coffee'); if (ec) ec.hidden = true; } endEl.hidden = false;
     }));
   }, { music: 'bintro' });
 }
