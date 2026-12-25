@@ -1298,7 +1298,7 @@ const BADGE = (() => {
 // Roy 24 Dec: tracks sometimes started late on a weak signal. Music and sound files are kept on the phone once fetched, so each
 // one comes over the network only once. Each kind has its own store, named with its version; a new version clears the old
 const MUSIC_V = '1';
-const SFX_VER = '24p';   // bumped whenever Roy's own sounds replace old ones, so a phone fetches the new files and not what it kept   // bump when a track is replaced under the same file name
+const SFX_VER = '25o';   // bumped whenever Roy's own sounds replace old ones, so a phone fetches the new files and not what it kept   // bump when a track is replaced under the same file name
 function keepFetch(url, store){
   const net = () => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r; });
   if (!window.caches) return net();
@@ -1306,7 +1306,7 @@ function keepFetch(url, store){
 }
 try { if (window.caches) caches.keys().then(ks => { for (const k of ks) if (/^gran-(music|sfx)-/.test(k) && k !== 'gran-music-' + MUSIC_V && k !== 'gran-sfx-' + SFX_VER) caches.delete(k); }); } catch (_){}
 const SFX = (() => {
-  const NAMES = ['bomb_boom', 'bomb_whistle', 'sat_dial', 'sat_gab', 'sat_squelch', 'bag_hit', 'bag_swing', 'bat_swing', 'bru_punch1', 'bru_punch2', 'bru_punch3', 'can_throw', 'goon_knock', 'goon_land', 'goon_land2', 'goon_oof', 'goon_stars', 'her_gasp', 's_block', 's_break', 's_bump', 's_can_hit', 's_can_land', 's_can_ping', 's_clang', 's_clang2', 's_clang3', 's_coin', 's_eff1', 's_eff2', 's_eff3', 's_eff4', 's_heal', 's_hurt', 's_kick', 's_kick_swish', 's_lose', 's_munch', 's_ouch1', 's_ouch2', 's_ouch3', 's_ouch4', 's_punch', 's_punch2', 's_rage', 's_roar', 's_slam', 's_slap', 's_splat_big', 's_splat_small', 's_spin', 's_step', 's_tap', 's_teeth', 's_teeth_hit', 's_thud', 's_tooth', 's_wave', 's_whoosh', 's_whoosh_big', 's_win', 's_windup', 'shield_up', 'teeth_chatter', 'zim_strike', 's_warcry'];
+  const NAMES = ['ray_charge', 'ray_zap', 'bomb_boom', 'bomb_whistle', 'sat_dial', 'sat_gab', 'sat_squelch', 'bag_hit', 'bag_swing', 'bat_swing', 'bru_punch1', 'bru_punch2', 'bru_punch3', 'can_throw', 'goon_knock', 'goon_land', 'goon_land2', 'goon_oof', 'goon_stars', 'her_gasp', 's_block', 's_break', 's_bump', 's_can_hit', 's_can_land', 's_can_ping', 's_clang', 's_clang2', 's_clang3', 's_coin', 's_eff1', 's_eff2', 's_eff3', 's_eff4', 's_heal', 's_hurt', 's_kick', 's_kick_swish', 's_lose', 's_munch', 's_ouch1', 's_ouch2', 's_ouch3', 's_ouch4', 's_punch', 's_punch2', 's_rage', 's_roar', 's_slam', 's_slap', 's_splat_big', 's_splat_small', 's_spin', 's_step', 's_tap', 's_teeth', 's_teeth_hit', 's_thud', 's_tooth', 's_wave', 's_whoosh', 's_whoosh_big', 's_win', 's_windup', 'shield_up', 'teeth_chatter', 'zim_strike', 's_warcry'];
   // how loud each one plays, against the rest (1 is as made)
   // Roy 24 Dec: the effects too loud against the music, so all of them sit 4.5 dB lower than before
   const FX_LEVEL = 0.6;
@@ -3963,12 +3963,13 @@ const rayFrame = () => RAYC.base + Math.max(0, Math.min(RAYC.n - 1, Math.floor(g
 function rayStart(){
   const g = granny; if (over || !gameOn || !(g.mode === 'idle' || g.mode === 'walk') || g.knock > 0) return false;
   if (!imgs.grannyE11){ fetchSheet('grannyE11'); return false; }
-  g.mode = 'ray'; g.rt = 0; rayPend = true; rayAt = performance.now() / 1000 + 9; return true;   // the recharge starts once it fires
+  g.mode = 'ray'; g.rt = 0; g.rcharged = false; rayPend = true; rayAt = performance.now() / 1000 + 9; return true;   // the recharge starts once it fires
 }
 // let go before the shot: she puts it away, nothing spent
 function rayLetGo(){ const g = granny; if (g.mode === 'ray' && rayPend){ rayPend = false; rayAt = -99; g.rt = Math.max(g.rt, RAYC.back / RAYC.fps); } }
 function rayStep(dt){
   const g = granny; g.rt += dt; const i = Math.floor(g.rt * RAYC.fps);
+  if (rayPend && !g.rcharged && i >= RAYC.fire - 9){ g.rcharged = true; sfx('ray_charge', { x: g.x, gap: 0 }); }   // Roy 25 Dec: a quick charge-up, then the zap
   if (rayPend && i >= RAYC.fire){ rayPend = false; rayFire(); }
   if (i >= RAYC.n){ g.mode = 'idle'; g.it = 0; }
 }
@@ -3986,7 +3987,7 @@ function rayFire(){
   const g = granny, dir = g.dir || 1, viewW = vw / s, lo = camX - 20, hi = camX + viewW + 20, y = FEET.granny + RAYC.muzzle[1] * KG;
   const mult = 2 * upK('teeth') * (1 + RAY_PER * Math.min(UP_MAX, UPG.now('ray') || 0));
   rayAt = performance.now() / 1000; rayShot = { x0: g.x + dir * RAYC.muzzle[0] * KG, dir, t: 0, x1: dir > 0 ? hi : lo, y };
-  shake = Math.max(shake, 0.22); g.jig = 0.2; sfx('s_whoosh_big', { x: g.x, rate: 1.7, gap: 0 }); sfx('zim_strike', { x: g.x, rate: 1.8, vol: 0.4, gap: 0 }); HAPTIC.go('heavy');
+  shake = Math.max(shake, 0.22); g.jig = 0.2; sfx('ray_zap', { x: g.x, gap: 0 }); HAPTIC.go('heavy');
   for (const q of goons){
     if (['gone', 'dead', 'beam', 'goo'].includes(q.mode) || (q.x - g.x) * dir <= 0 || q.x < lo || q.x > hi) continue;
     const keep = goon; goon = q; hitGoon(q, 'swing', 1, mult, true); goon = keep;
@@ -4755,7 +4756,10 @@ function drawBeam(o){
     lit((c, ox, oy2) => goonPaint(c, f, o.face, o.x, ox, oy2, dy), g2 - T.height * k, g2, frameBox(F, o.face, k, X, g2), 0, 'rgba(170,255,185,.3)'); cx.globalAlpha = 1; }
 }
 // a foe the alien's ray finished off: a bubbling heap of bright green goo, steaming, that settles and fades
-function drawGoo(o){
+// Roy 25 Dec: the foes are drawn in device pixels, the goo in screen units: without the screen's scale it floated up onto the
+// fence on phones. The scale is set for the goo alone and put back after, for the foes drawn next
+function drawGoo(o){ cx.save(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); try { gooPaint(o); } finally { cx.restore(); } }
+function gooPaint(o){
   if (imgs['c4-zap']){ const t = o.bt, G = C4.zap.goo, i = t < 0.3 ? Math.floor(t / 0.15) : Math.min(5, 2 + Math.floor((t - 0.3) / 0.45)), fr = G[Math.min(5, i)], k = 0.6 * s;
     const X = (o.x - camX) * s + jigX, Y = oy + (FEET.goon + o.dy) * s;
     cx.save(); cx.globalAlpha = Math.max(0, Math.min(1, (GOO_T - o.bt) / 0.8)); cx.drawImage(imgs['c4-zap'], fr[0], fr[1], fr[2], fr[3], X - fr[2] * k / 2, Y - fr[3] * k + 8 * s, fr[2] * k, fr[3] * k); cx.restore(); return; }
