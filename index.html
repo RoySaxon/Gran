@@ -138,6 +138,8 @@ body.boss #hearts,body.endless #hearts{display:flex}   /* Roy 25 Dec: three hear
 }
 @media (orientation:portrait){
   html.lve #menu .mbg{--pw:max(106vw, calc((106vh + 48px) * .4615));background-image:url(titleE-port.webp);background-position:calc(53vw - .5 * var(--pw)) 0%}
+  /* Roy 25 Dec: on this picture the Menu button and its list sit on the right, under the title's right edge */
+  html.lve #mmain .mmenu,html.lve #mmain .mlist{left:auto;right:calc(50% - var(--w) / 2)}
 }
 #end .erow .mb:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
 #end .erow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
