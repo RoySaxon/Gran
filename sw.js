@@ -1,0 +1,75 @@
+// Granny v Hooligans: keeps the game's files on the phone, so nothing waits on the signal and it plays offline (Roy 25 Dec).
+// files.json lists every file with its git id. A file is kept under that id and only once its bytes are checked against it,
+// so a changed file is always fetched afresh and an old copy is never served. The page itself always comes from the network
+// first, with the kept copy only when there is no signal. Kept files sit in the phone's storage, not its memory.
+const LIST = 'files.json', BASE = new URL('./', self.location).pathname;
+let list = null, warming = null;
+const rel = u => u.pathname.startsWith(BASE) ? decodeURIComponent(u.pathname.slice(BASE.length)) : null;
+const keyOf = (p, h) => BASE + p + '?h=' + h;
+async function getList(fresh){
+  if (list && !fresh) return list;
+  try {
+    const r = await fetch(LIST + '?t=' + Date.now(), { cache: 'no-store' });
+    if (r.ok){ list = await r.json(); (await caches.open('gvh-meta')).put(LIST, new Response(JSON.stringify(list))); return list; }
+  } catch (_){}
+  if (!list){ try { const r = await (await caches.open('gvh-meta')).match(LIST); if (r) list = await r.json(); } catch (_){} }
+  return list || {};
+}
+// git's id for a file: SHA-1 of "blob <length>\0" and the bytes
+async function gitId(buf){
+  const head = new TextEncoder().encode('blob ' + buf.byteLength + '\0'), all = new Uint8Array(head.length + buf.byteLength);
+  all.set(head); all.set(new Uint8Array(buf), head.length);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function fetchKeep(url, p, h, c){
+  const r = await fetch(url, { cache: 'reload' });
+  if (!r.ok || r.status !== 200) return r;
+  const buf = await r.arrayBuffer(), out = new Response(buf, { status: 200, headers: { 'Content-Type': r.headers.get('Content-Type') || '' } });
+  if (await gitId(buf) === h) await c.put(keyOf(p, h), out.clone());   // only the right bytes are kept
+  return out;
+}
+function ranged(r, range, size, type){
+  return r.blob().then(b => {
+    const n = b.size, m = /bytes=(\d*)-(\d*)/.exec(range) || [];
+    let a = m[1] ? +m[1] : 0, z = m[2] ? +m[2] : n - 1;
+    if (!m[1] && m[2]){ a = Math.max(0, n - +m[2]); z = n - 1; }
+    z = Math.min(z, n - 1);
+    if (a > z) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + n } });
+    return new Response(b.slice(a, z + 1), { status: 206, headers: { 'Content-Range': 'bytes ' + a + '-' + z + '/' + n, 'Content-Length': String(z - a + 1), 'Content-Type': r.headers.get('Content-Type') || type || '', 'Accept-Ranges': 'bytes' } });
+  });
+}
+async function asset(req, p){
+  const h = (await getList(false))[p];
+  if (!h) return fetch(req);   // not a listed file: straight through
+  const c = await caches.open('gvh-files');
+  let r = await c.match(keyOf(p, h));
+  if (!r){ try { r = await fetchKeep(req.url, p, h, c); } catch (e){ return fetch(req); } }
+  const range = req.headers.get('range');
+  return range && r.status === 200 ? ranged(r, range) : r;
+}
+async function page(req){
+  const c = await caches.open('gvh-pages');
+  try { const r = await fetch(req, { cache: 'no-cache' }); if (r.ok) c.put('index.html', r.clone()); getList(true); return r; }
+  catch (e){ const r = await c.match('index.html'); if (r) return r; throw e; }
+}
+// fetch and keep every listed file not kept yet, two at a time, and drop copies of files that have since changed
+function warm(){
+  return warming || (warming = (async () => {
+    const L = await getList(true), c = await caches.open('gvh-files'), want = new Map(Object.entries(L).map(([p, h]) => [keyOf(p, h), [p, h]]));
+    const have = new Set();
+    for (const k of await c.keys()){ const u = new URL(k.url), id = u.pathname + u.search; if (want.has(id)) have.add(id); else await c.delete(k); }
+    const todo = [...want].filter(([k]) => !have.has(k));
+    for (let i = 0; i < todo.length; i += 2)
+      await Promise.all(todo.slice(i, i + 2).map(([, [p, h]]) => fetchKeep(BASE + p.split('/').map(encodeURIComponent).join('/'), p, h, c).catch(() => {})));
+  })().finally(() => { warming = null; }));
+}
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('message', e => { if (e.data === 'warm') e.waitUntil(warm()); });
+self.addEventListener('fetch', e => {
+  const req = e.request; if (req.method !== 'GET') return;
+  const u = new URL(req.url); if (u.origin !== location.origin) return;
+  const p = rel(u); if (p === null || p === 'sw.js' || p === LIST) return;
+  if (req.mode === 'navigate' || p === '' || p === 'index.html'){ e.respondWith(page(req)); return; }
+  e.respondWith(asset(req, p));
+});
