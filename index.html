@@ -535,6 +535,12 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 #toss.art.empty{background-image:url(ctl-teeth-empty.webp)}
 #toss.art span,#toss span#toss-n{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);display:block;z-index:2;min-width:22px;text-align:center;font:800 14px/1 'Baloo 2',system-ui,sans-serif!important;color:#fff!important;-webkit-text-fill-color:#fff;background:rgba(62,22,6,.92)!important;border:2px solid #f2dfae;border-radius:999px;padding:2px 7px;visibility:visible;opacity:1}
 #toss{overflow:visible}
+#ray{display:none;position:fixed;z-index:6;width:56px;pointer-events:none}
+#ray i{display:block;width:56px;height:40px;background:url(ctl-ray-grey.webp) center/contain no-repeat;opacity:.8}
+#ray.ready i{background-image:url(ctl-ray.webp);opacity:1;filter:drop-shadow(0 0 6px rgba(120,255,140,.8))}
+#ray b{display:block;height:5px;margin:1px 6px 0;border-radius:3px;background:rgba(10,4,20,.7);overflow:hidden}
+#ray u{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fae2c,#9dff6a)}
+#ray.ready b{display:none}
 /* Roy 23 Dec: the attack, Block and Teeth buttons see-through like the stick, pressed or not, so the scene shows behind them */
 #atk,#atk.on,#block,#block.on,#toss,#toss.on,#toss.art:not(.empty){opacity:.55}
 /* where they sit (Roy 20 Dec): the attack button in the corner; Block and then Teeth on a curve round its left and upper left; pause
@@ -3459,7 +3465,7 @@ function tick(now){
   }
   if (!over){ zimStep(dt * PACE); teethStep(dt * PACE); }
   if (zim && !zim.bomb){ const el = zimEl(); shake = Math.max(shake, el < CHARGE ? 0.06 : el < ZIM_END ? 0.12 : 0); }   // the street trembles while she's powered up
-  hud(); bossHud();
+  hud(); bossHud(); rayHud();
   portraits();
   if (!streetHidden()) ambient(dt);   // Roy 19 Dec: no pigeon sounds under the story pages or the menu
   lootStep(dt);
@@ -3890,9 +3896,53 @@ function zapFly(c, i, dt){
     if (r === true || r === 'blocked'){ spark = { x: c.x, y: c.y, t: 0 }; zapFx.push({ x: c.x, y: c.y, t: 0 }); cans.splice(i, 1); return; }
   }
 }
+// Roy 25 Dec, Granny's ray gun: the alien leaves his ray gun behind when he's beamed up, and she picks it up by walking over
+// it. Ten collected (counted over every run) give her one of her own in Endless Hordes: a hold of the denture button as long as
+// her draw-and-fire clip fires it at every foe in front of her on the screen, at twice what her dentures do (upgrades included);
+// a foe it finishes turns to goo. Five seconds to recharge, shown on a gun icon over the button that goes from grey to colour.
+// RAY_TEST opens it now for Roy's testing: take it out before release. RAY_HOLD is a stand-in until her clip (G-R1) comes
+const RAY_TEST = true, RAY_NEED = 10, RAY_CD = 5, RAY_HOLD = 0.5;
+const rayCount = () => { try { return +localStorage.getItem('gvh-rayguns') || 0; } catch (_){ return 0; } };
+const rayOpen = () => ENDLESS && (RAY_TEST || rayCount() >= RAY_NEED);
+let rayAt = -99, tossHold = -1, rayShot = null;
+const rayReady = () => performance.now() / 1000 - rayAt >= RAY_CD;
+const rayPicks = [], RAYIMG = new Image(); RAYIMG.src = 'raygun.webp';
+function rayPickStep(dt){
+  for (let i = rayPicks.length - 1; i >= 0; i--){ const p = rayPicks[i]; p.t += dt;
+    if (p.t > p.at + 15){ rayPicks.splice(i, 1); continue; }
+    if (p.t > p.at && Math.abs(granny.x - p.x) < 70){ rayPicks.splice(i, 1);
+      const n = rayCount() + 1; try { localStorage.setItem('gvh-rayguns', String(n)); } catch (_){}
+      sfx('s_coin', { gap: 0, rate: 0.8 }); sfx('s_heal', { gap: 0, rate: 1.3 });
+      callout = n === RAY_NEED ? { text: 'RAY GUN UNLOCKED|for Endless Hordes', t: 0, big: true } : { text: 'RAY GUN|' + Math.min(n, RAY_NEED) + ' / ' + RAY_NEED, t: 0 }; } }
+}
+function rayFire(){
+  if (over || !gameOn) return;
+  const g = granny, dir = g.dir || 1, viewW = vw / s, lo = camX - 20, hi = camX + viewW + 20, y = FEET.granny - 170, mult = 2 * upK('teeth');
+  rayAt = performance.now() / 1000; rayShot = { x0: g.x + dir * 70, dir, t: 0, x1: dir > 0 ? hi : lo, y };
+  shake = Math.max(shake, 0.22); g.jig = 0.2; sfx('s_whoosh_big', { x: g.x, rate: 1.7, gap: 0 }); sfx('zim_strike', { x: g.x, rate: 1.8, vol: 0.4, gap: 0 }); HAPTIC.go('heavy');
+  for (const q of goons){
+    if (['gone', 'dead', 'beam', 'goo'].includes(q.mode) || (q.x - g.x) * dir <= 0 || q.x < lo || q.x > hi) continue;
+    const keep = goon; goon = q; hitGoon(q, 'swing', 1, mult, true); goon = keep;
+    zapFx.push({ x: q.x, y: FEET.goon - (q.t.top || 300) * 0.5, t: 0 });
+    if (q.hp >= q.t.die){ q.mode = 'goo'; q.bt = 0; sfx('s_splat_big', { x: q.x, rate: 0.8, gap: 0 }); }
+  }
+  if (boss && !boss.dead && (boss.x - g.x) * dir > 0 && boss.x > lo && boss.x < hi && hitBoss(1, { mult, noParry: true })) zapFx.push({ x: boss.x, y: FEET_BOSS - 220, t: 0 });
+}
+// the ray gun's button: a gun icon over the denture button, grey with a filling bar while it recharges, in colour when ready
+const rayEl = document.createElement('div'); rayEl.id = 'ray'; rayEl.innerHTML = '<i></i><b><u></u></b>'; if (document.body) document.body.appendChild(rayEl);
+let rayWas = '';
+function rayHud(){
+  const on = rayOpen() && gameOn && !over;
+  if (!on){ if (rayWas !== 'off'){ rayEl.style.display = 'none'; rayWas = 'off'; } return; }
+  const r = tossBtn.getBoundingClientRect(), p = Math.min(1, (performance.now() / 1000 - rayAt) / RAY_CD), ready = p >= 1;
+  rayEl.style.display = 'block'; rayEl.style.left = (r.left + r.width / 2 - 28) + 'px'; rayEl.style.top = (r.top - 46) + 'px';
+  const st = ready ? 'ready' : 'cd';
+  if (rayWas !== st){ rayWas = st; rayEl.classList.toggle('ready', ready); }
+  rayEl.querySelector('u').style.width = (p * 100).toFixed(1) + '%';
+}
 // the alien, out: drops a shower of coins and is beamed up, his cap left spinning by his ray gun
 function alienGone(o){
-  o.mode = 'beam'; o.bt = 0; dropCoins(o.x, 8 * coinMul()); BADGE.earn('alien'); sfx('s_heal', { x: o.x, rate: 0.7, gap: 0 }); sfx('s_whoosh_big', { x: o.x, at: 0.4, rate: 0.6, gap: 0 });
+  o.mode = 'beam'; o.bt = 0; dropCoins(o.x, 8 * coinMul()); rayPicks.push({ x: o.x + o.face * 95, t: 0, at: BEAM_T * 0.6 });   // his gun stays behind for her BADGE.earn('alien'); sfx('s_heal', { x: o.x, rate: 0.7, gap: 0 }); sfx('s_whoosh_big', { x: o.x, at: 0.4, rate: 0.6, gap: 0 });
 }
 // Jimmy's dung pat: thrown off his rake in an arc at where she's heading
 function dungThrow(b, g){
@@ -3923,6 +3973,8 @@ function dungFly(c, i, dt){
   if (c.x < -200 || c.x > BG_W + 200) cans.splice(i, 1);
 }
 function canFly(dt){
+  rayPickStep(dt); if (rayShot && (rayShot.t += dt) > 0.4) rayShot = null;
+  if (tossHold >= 0 && performance.now() - tossHold >= RAY_HOLD * 1000){ tossHold = -1; rayFire(); }   // held long enough: the ray gun
   if (granny.smear > 0) granny.smear = Math.max(0, granny.smear - dt / JIMX.smearT);   // the dung wears off
   for (let i = cans.length - 1; i >= 0; i--){
     const c = cans[i];
@@ -3959,6 +4011,15 @@ function canFly(dt){
 }
 // a plain silver can, no label, spinning end over end
 function drawCans(){
+  // the alien's dropped ray guns, waiting on the ground for her
+  for (const p of rayPicks){ if (p.t < p.at || !RAYIMG.complete || !RAYIMG.naturalWidth) continue; const k = 0.55 * s, w = RAYIMG.naturalWidth * k, h = RAYIMG.naturalHeight * k, X = (p.x - camX) * s + jigX, Y = oy + (FEET.goon + 4) * s;
+    cx.save(); cx.globalAlpha = Math.min(1, (p.t - p.at) * 3) * (p.t > p.at + 12 ? Math.max(0, (p.at + 15 - p.t) / 3) : 1); cx.drawImage(RAYIMG, X - w / 2, Y - h, w, h);
+    const gl = 0.25 + 0.2 * Math.sin(p.t * 6); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = 'rgba(120,255,140,' + gl.toFixed(2) + ')'; cx.beginPath(); cx.ellipse(X, Y - h / 2, w * 0.6, h * 0.8, 0, 0, Math.PI * 2); cx.fill(); cx.restore(); }
+  // her ray: Roy's bolt laid end to end to the edge of the screen, fading out
+  if (rayShot && imgs['c4-zap']){ const R = rayShot, fr = C4.zap.bolt[3], k = 0.4 * s, seg = fr[2] * k * 0.8, X0 = (R.x0 - camX) * s + jigX, X1 = (R.x1 - camX) * s + jigX, Y = oy + R.y * s;
+    cx.save(); cx.globalAlpha = Math.max(0, 1 - R.t / 0.4); cx.translate(X0, Y); cx.scale(R.dir, 1);
+    for (let x = 0; x < Math.abs(X1 - X0); x += seg) cx.drawImage(imgs['c4-zap'], fr[0], fr[1], fr[2], fr[3], x, -fr[3] * k / 2, fr[2] * k, fr[3] * k);
+    cx.restore(); }
   // the bolts' impact bursts, a quarter of a second each
   for (let i = zapFx.length - 1; i >= 0; i--){ const e = zapFx[i]; e.t += 1 / 60; if (e.t > 0.27 || !imgs['c4-zap']){ zapFx.splice(i, 1); continue; }
     const fr = C4.zap.burst[Math.min(2, Math.floor(e.t / 0.09))], k = 0.38 * s, X = (e.x - camX) * s + jigX, Y = oy + e.y * s;
@@ -5943,8 +6004,10 @@ showGranny(false);
 function swing(){ press('swing'); }
 atkBtn.addEventListener('pointerdown', e => { e.preventDefault(); try { atkBtn.setPointerCapture(e.pointerId); } catch (_){}; atkBtn.classList.add('on'); atkDown = true; atkPress(); });
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev => atkBtn.addEventListener(ev, () => { atkBtn.classList.remove('on'); atkDown = false; }));
-tossBtn.addEventListener('pointerdown', e => { e.preventDefault(); tossBtn.classList.add('on'); press('toss'); });
-['pointerup','pointercancel','pointerleave'].forEach(ev => tossBtn.addEventListener(ev, () => tossBtn.classList.remove('on')));
+// with the ray gun hers and charged, a tap still throws her teeth; a hold fires the ray instead
+tossBtn.addEventListener('pointerdown', e => { e.preventDefault(); tossBtn.classList.add('on'); if (rayOpen() && rayReady() && !over){ tossHold = performance.now(); return; } press('toss'); });
+['pointerup','pointercancel','pointerleave'].forEach(ev => tossBtn.addEventListener(ev, () => { tossBtn.classList.remove('on');
+  if (tossHold >= 0){ const held = performance.now() - tossHold; tossHold = -1; if (held < RAY_HOLD * 1000) press('toss'); } }));
 // for trying the zimmer out: a tap on Granny's picture fills her rage meter
 gCard.addEventListener('pointerdown', () => { rage = 1; });
 addEventListener('keydown', e => { if (e.repeat) return; if (e.key === ' ' || e.key === 'x'){ atkDown = true; atkPress(); } if (e.key === 't') press('toss'); });
