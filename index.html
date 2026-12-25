@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="menu-btn.webp">
 <script>
 // Roy 24 Dec: the main menu's picture follows the level the game will start on; fetched early, this way round's first
-try { var L4 = localStorage.getItem('gvh-level') === '4'; if (L4) document.documentElement.classList.add('lv4');
+try { var L4 = /^[47]$/.test(localStorage.getItem('gvh-level') || ''); if (L4) document.documentElement.classList.add('lv4');
   var pl = document.createElement('link'); pl.rel = 'preload'; pl.as = 'image';
   pl.href = (L4 ? 'title4-' : 'title-') + (matchMedia('(orientation:portrait)').matches ? 'port' : 'land') + '.webp'; document.head.appendChild(pl); } catch (e) {}
 </script>
@@ -158,7 +158,7 @@ body.boss #hearts{display:flex}
 #pmenu #snd[aria-pressed=false]{color:#ff8a7a}
 #snd .x{display:none}#snd[aria-pressed=false] span::after{content:' off'}#snd[aria-pressed=false] .x{display:inline}#snd[aria-pressed=false] .w{display:none}#snd[aria-pressed=false]{color:#ff8a7a}
 #toboss{pointer-events:auto;touch-action:manipulation;min-height:40px;font:inherit;font-size:13px;color:#ffcf4a;cursor:pointer;white-space:nowrap}
-body.boss #toboss{display:none}
+body.boss #toboss,body.endless #toboss{display:none}
 #slow[aria-pressed=true]{background:#ffcf4a;color:#2a1450;border-color:#ffcf4a}
 #left{display:flex;flex-direction:column;gap:6px}
 #loot{display:flex;gap:6px;z-index:5;pointer-events:none}
@@ -415,6 +415,8 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 .ltile .ln{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(transparent,rgba(10,4,20,.85));
   font:400 20px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.05em;color:#ffcf4a;text-align:left}
 .ltile .ln small{display:block;font:600 11px/1.3 system-ui,sans-serif;letter-spacing:0;color:#e8dcff;margin-top:2px}
+.ltile[data-lv="7"]{grid-column:1/-1;aspect-ratio:32/9;background:radial-gradient(circle at 50% 40%,#5a2a78,#1a0a28)}
+.ltile[data-lv="7"] .lq{color:rgba(255,207,74,.7);font-size:64px;padding-bottom:18px}
 .ltile.pick{transform:scale(1.1);z-index:2;border-color:#ffcf4a;box-shadow:0 0 0 2px #ffcf4a,0 8px 22px rgba(0,0,0,.6)}
 .lpop{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(8,3,16,.72);padding:20px}
 .lpop[hidden]{display:none}
@@ -662,7 +664,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 </div></section>
 <section class="mscr sub" id="m-levels"><button class="mb back" type="button" data-go="back">Back</button><h2>Levels</h2><div class="mcard">
 <div class="lgrid" id="lv-grid"></div>
-<div class="lstory" id="lv-story" hidden><h3 id="lv-story-h"></h3><p id="lv-story-t"></p><p id="lv-story-demo" hidden>This level is in the full version. The demo has Riverside and the Countryside to play. If you’d like to see the rest of Granny’s story, you can <a id="lv-story-coffee" href="#" target="_blank" rel="noopener">buy me a coffee</a>.</p><p class="lgo" id="lv-story-go">Tap the picture again to play</p></div>
+<div class="lstory" id="lv-story" hidden><h3 id="lv-story-h"></h3><p id="lv-story-t"></p><p id="lv-story-lock" hidden>Beat the game twice to unlock Endless Hordes.</p><p id="lv-story-best" hidden></p><p id="lv-story-demo" hidden>This level is in the full version. The demo has Riverside and the Countryside to play. If you’d like to see the rest of Granny’s story, you can <a id="lv-story-coffee" href="#" target="_blank" rel="noopener">buy me a coffee</a>.</p><p class="lgo" id="lv-story-go">Tap the picture again to play</p></div>
 <p class="mnote">Tap a level for the story so far, and tap it again to play.</p>
 </div>
 <div class="lpop" id="lv-pop" hidden><div class="lbox" role="dialog" aria-modal="true" aria-labelledby="lv-pop-h">
@@ -713,7 +715,17 @@ const GRANNYVID5 = {"fps":24,"sheets":11,"r":0.82,"frames":{"10001":[0,585,0,169
 {
 const BG_W = 12 * 1070, BG_H = 724;   // the street runs for twelve lamp-to-lamp stretches
 // which level is being played (Roy 20 Dec: level 4, the countryside, is the second for the demo). Picked on the Levels screen
-let LEVEL = 1; try { if (localStorage.getItem('gvh-level') === '4') LEVEL = 4; } catch (_){}
+let LEVEL = 1, ENDLESS = false; try { const lv = localStorage.getItem('gvh-level'); if (lv === '4') LEVEL = 4; if (lv === '7'){ LEVEL = 4; ENDLESS = true; } } catch (_){}
+// Roy 25 Dec, Endless Hordes (the bonus level, '7' on the levels screen): waves without end, drawn from every foe met so far,
+// harder and paying more coins each wave, with now and then a boss dropping in while the wave carries on. Until Roy's Blackpool
+// scrapyard art comes in, it runs on the countryside's pictures. It unlocks once the game has been beaten twice (the last
+// playable level won on two playthroughs). ENDLESS_TEST opens it now for Roy's testing: take it out before release
+const ENDLESS_TEST = true;
+const endlessOpen = () => ENDLESS_TEST || RUN.get('lap4') >= 2;
+const ENDLESS_BOSS = 0.075;   // the chance, each wave from wave 2 on, of a boss dropping in among the foes
+const endlessK = i => 1 + 0.08 * i;   // how much harder each wave hits
+const ENDLESS_BEST = () => { try { return +localStorage.getItem('gvh-endless-best') || 0; } catch (_){ return 0; } };
+if (ENDLESS) document.body && document.body.classList.add('endless');
 if (LEVEL === 4){ const n = document.getElementById('bossname'); if (n) n.textContent = 'JIMMY LE\u2019 DIMWUIT'; }
 // Roy's move clips for the countryside (21 Dec): frames on c4m sheets, kept at SC of the stills' size; per foe, which
 // frames make each move. Played at 12 a second
@@ -728,6 +740,12 @@ const C4 = Object.assign({"road": [[0, 0, 712, 494], [716, 0, 708, 494], [1428, 
   line: [['signpost', 320, 600], ['oak', 1250, 600], ['well', 2300, 604], ['cowbones', 3300, 618], ['scarecrow', 4350, 600], ['tractor', 5400, 604],
     ['boghut', 6500, 604, 0.8], ['deadtree', 7550, 600], ['sheepbones', 8600, 618], ['pubsign', 9480, 600], ['haybales', 10700, 604], ['oak', 11800, 600], ['well', 12500, 604]]
 });
+// Roy 25 Dec: Endless Hordes in his Blackpool scrapyard, drawn by the countryside's own code from his four pictures: the dusk
+// sky with the Tower (e-sky), the backstreet with the scrap behind the fence (e-street, not mirrored, so its signs read the
+// right way round), three stretches of scrapyard ground (e-road) and the props sheet (e-props) along the yard
+if (ENDLESS) Object.assign(C4, {"road": [[0, 0, 695, 422], [699, 0, 695, 422], [1398, 0, 695, 422]], "props": {"cars": [30, 38, 400, 317], "fridge": [452, 177, 287, 175], "dodgem": [758, 152, 311, 196], "horse": [1090, 86, 322, 266], "drum": [1427, 31, 203, 325], "cabin": [1630, 12, 528, 339], "tyres": [13, 465, 287, 222], "trolley": [300, 469, 224, 227], "kisshat": [545, 421, 217, 269], "crusher": [762, 376, 439, 314], "kennel": [1215, 479, 269, 229], "lamp": [1500, 375, 195, 317], "deckchair": [1695, 489, 210, 211], "gull": [1905, 544, 253, 149]}, "line": [["lamp", 300, 600, 1.4], ["cars", 1150, 600, 1.0], ["drum", 1900, 606, 0.75], ["cabin", 2900, 598, 1.8], ["tyres", 3900, 612, 0.8], ["dodgem", 4700, 612, 0.8], ["kisshat", 5500, 604, 0.8], ["crusher", 6400, 600, 1.1], ["fridge", 7300, 610, 0.8], ["horse", 8100, 600, 0.9], ["kennel", 8900, 610, 0.8], ["trolley", 9700, 612, 0.7], ["lamp", 10400, 600, 1.4], ["cars", 11200, 600, 1.0], ["deckchair", 12000, 612, 0.7], ["gull", 12500, 614, 0.45]]}, { sky: { K: 0.75, base: 396, par: 0.12 }, fields: { K: 0.5, base: 452, par: 0.35, flat: true }, roadK: 0.8, roadTop: 440, propK: 0.9,
+  skyFill: '#2a1838', groundFill: '#3a2b24', noInn: true });
+const ESRC = { 'c4-sky': 'e-sky', 'c4-fields': 'e-street', 'c4-road': 'e-road', 'c4-props': 'e-props' };
 // Granny is frames from her own video clip too
 const GG = GRANNYVID;
 // her moves, cut from her clip. Every change of move is a straight cut between the two frames that look
@@ -1157,7 +1175,11 @@ const BADGES = [
   // Roy 20 Dec: one for unlocking the Tzar Bomba. Its icon is the 23rd on the sheet (the 22nd is the padlock)
   { k: 'tsar',     name: 'Tzar Bomba',          what: 'Unlock the Tzar Bomba.',                                    coins: 150, mark: 'TB', ico: 22 },
   // Roy 24 Dec: once he has thrown Jimmy, Trevor chews his corn somewhere along the fence; catch sight of him during the fight
-  { k: 'trevor',   name: 'Find Trevor',         what: 'Spot Trevor chewing his corn during Jimmy’s fight.',       coins: 25, mark: 'T', ico: 24 }];
+  { k: 'trevor',   name: 'Find Trevor',         what: 'Spot Trevor chewing his corn during Jimmy’s fight.',       coins: 25, mark: 'T', ico: 24 },
+  // Roy 25 Dec, Endless Hordes milestones. Their icons borrow Hat Trick's until they have their own
+  { k: 'end10',    name: 'Ten and Counting',    what: 'Clear wave 10 of Endless Hordes.',                         coins: 100, mark: '10', ico: 4 },
+  { k: 'end25',    name: 'Bingo Night',         what: 'Clear wave 25 of Endless Hordes.',                         coins: 250, mark: '25', ico: 4 },
+  { k: 'end50',    name: 'Still Standing',      what: 'Clear wave 50 of Endless Hordes.',                         coins: 500, mark: '50', ico: 4 }];
 // Roy 20 Dec: 15 badges and a fully upgraded zimmer strike unlock the ultimate weapon, the Tzar Bomba (it replaced the golden
 // desert eagle). It shows on the wall as a locked reward until then
 // the icons, cut from Roy's sheet (16 Dec): badges2.webp holds 7 across, the 22 in colour on rows 1 to 4 (the 22nd is the
@@ -1553,7 +1575,8 @@ const MENU = (() => {
   // Levels (Roy 16 Dec): six tiles in two columns of three. The first tap on a tile enlarges it, the second plays level 1;
   // the others are for the full version, so the second tap on one of them shows the thanks-for-playing note
   const LEVELS = [{ n: 1, pic: 'level-1.webp', name: 'Riverside' }, { n: 2, pic: 'level-2.webp', name: 'The Tube' }, { n: 3, pic: 'level-3.webp', name: 'King\u2019s Cross' },
-    { n: 4, pic: 'level-4.webp', name: 'Countryside' }, { n: 5, pic: 'level-5.webp', name: 'Stonehenge' }, { n: 6, pic: 'level-6.webp', name: 'MI6' }];   // pictures: Roy's, 16 Dec
+    { n: 4, pic: 'level-4.webp', name: 'Countryside' }, { n: 5, pic: 'level-5.webp', name: 'Stonehenge' }, { n: 6, pic: 'level-6.webp', name: 'MI6' },
+    { n: 7, pic: null, name: 'Endless Hordes', bonus: true }];   // Roy 25 Dec: the bonus level, its picture to come with his Blackpool art   // pictures: Roy's, 16 Dec
   // the story so far, shown on the first tap (Roy 22 Dec): each one ends where that level begins. Her past stays a suspicion
   // until her husband says it at Stonehenge, so nothing before level 5 names it
   const STORY = {
@@ -1562,15 +1585,18 @@ const MENU = (() => {
     3: 'His Majesty, Skinny, King of the Hobos and Master of Slightly Worse Than Average Nicknames Tom. That’s his ‘name’, the infamous leader of the Snatchers Crew. Pete said the homage for an audience is a necklace made out of human ears and soaked in the tears of anonymous alcoholics; shouldn’t be a problem.',   // Roy's own words (22 Dec); the odd name is on purpose
     4: 'Skinny talked. He only needed a little bit of encouragement, which involved a suspiciously oversized cucumber, a car battery and a few wires. The locket was chugging towards Crapshoot (population: mostly sheep), a secluded village north of Scuffolk. There should be a pile of dung visible from a distance. In a small cottage next to it, there’s one Jimmy Le’ Dimwuit. French ancestors. None of their brains.',   // Roy's own words (22 Dec)
     5: 'Jimmy cried, begged her to spare his cow Daisy, and told her everything: the thing with the big stones in a circle, tomorrow, 18:49. Whoever is waiting there knows exactly what’s hidden in her locket.',
+    7: 'Irina won a weekend in Blackpool at the bingo. Sea air, a stick of rock, maybe a go on the donkeys. Then word got round the backstreets that the nan who flattened half of London was in town, and a scrapyard spiv put a bounty on her head. Now every chancer from here to Morecambe wants a crack at her. They keep coming. So does she.',   // Roy approved 25 Dec
     6: 'Stonehenge was a matter of the heart. The man whom she had last seen upside down in a wheelie bin at the outskirts of Moscow was her old flame. He was still angry, though he was dressed better this time around. He gave the locket back because she did not ask nicely. But then MI6 turned up out of nowhere and took the lot in. Now granny has to grab her locket and find a way out.'   // Roy's own words (22 Dec)
   };
   const lvStory = $('lv-story'), lvSC = $('lv-story-coffee'); if (lvSC) lvSC.href = COFFEE_URL;
   function showStory(L){
     if (!lvStory) return;
-    $('lv-story-h').textContent = 'Level ' + L.n + ': ' + L.name;
+    $('lv-story-h').textContent = (L.bonus ? 'Bonus: ' : 'Level ' + L.n + ': ') + L.name;
     $('lv-story-t').textContent = STORY[L.n] || '';
-    const playable = L.n === 1 || L.n === 4;
+    const playable = L.n === 1 || L.n === 4 || (L.n === 7 && endlessOpen());
     $('lv-story-demo').hidden = playable; $('lv-story-go').hidden = !playable;
+    const lk = $('lv-story-lock'); if (lk) lk.hidden = !(L.n === 7 && !endlessOpen());
+    const bw = $('lv-story-best'); if (bw){ bw.hidden = L.n !== 7 || !ENDLESS_BEST(); bw.textContent = 'Best so far: wave ' + ENDLESS_BEST(); }
     lvStory.hidden = false;
     try { lvStory.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_){}
   }
@@ -1579,8 +1605,8 @@ const MENU = (() => {
     const g = $('lv-grid'); if (!g) return; lvPick = 0; if (lvStory) lvStory.hidden = true;
     const p = $('lv-pop'); if (p) p.hidden = true;   // the thank-you note never greets you on the way back in
     g.innerHTML = LEVELS.map(L => '<button class="ltile" type="button" data-lv="' + L.n + '">'
-      + (L.pic ? '<img src="' + L.pic + '" alt="" decoding="async">' : '<span class="lq">' + L.n + '</span>')
-      + '<span class="ln">Level ' + L.n + '<small>' + (L.name || 'Full version') + '</small></span></button>').join('');
+      + (L.pic ? '<img src="' + L.pic + '" alt="" decoding="async">' : '<span class="lq">' + (L.bonus ? '\u221e' : L.n) + '</span>')
+      + '<span class="ln">' + (L.bonus ? 'Bonus' : 'Level ' + L.n) + '<small>' + (L.name || 'Full version') + '</small></span></button>').join('');
   }
   const lvPop = $('lv-pop'), lvCoffee = $('lv-coffee');
   if (lvCoffee) lvCoffee.href = COFFEE_URL;
@@ -1593,12 +1619,12 @@ const MENU = (() => {
     const n = +t.dataset.lv;
     if (lvPick !== n){ lvPick = n; for (const b of $('lv-grid').querySelectorAll('.ltile')) b.classList.toggle('pick', b === t); sfx('s_tap', { gap: 0.1, flat: 1 }); showStory(LEVELS.find(L => L.n === n)); return; }
     // the second tap plays it; the full version's levels stay on their story and the note about the demo
-    if (n === 1 || n === 4){ sfx('s_whoosh_big', { gap: 0 }); return pickLevel(n); }
+    if (n === 1 || n === 4 || (n === 7 && endlessOpen())){ sfx('s_whoosh_big', { gap: 0 }); return pickLevel(n); }
     sfx('s_tap', { gap: 0.1, flat: 1 });
   });
   // level 1 and level 4 can be played. Changing level starts that level's run afresh; mid-game the page starts again on it
   function pickLevel(n){
-    const was = LEVEL;
+    const was = ENDLESS ? 7 : LEVEL;
     try { localStorage.setItem('gvh-level', String(n)); } catch (_){}
     if (n !== was) RUN.save({ wave: 0, boss: 0, hp: 0, tries: 0, won: 0 });
     // the level's pictures and cast are set up as the page loads, so a change of level always starts the page again
@@ -1656,7 +1682,7 @@ const INTRO = (() => {
   let openGate, letGo, isDone;
   const gate = new Promise(r => { openGate = r; }), go = new Promise(r => { letGo = r; }), over = new Promise(r => { isDone = r; });
   const box = document.getElementById('intro');
-  if (!box || typeof HTMLVideoElement === 'undefined' || !box.animate){
+  if (!box || ENDLESS || typeof HTMLVideoElement === 'undefined' || !box.animate){   // Endless Hordes has no opening comic
     // no intro on this browser: the game starts straight from the menu
     if (box && box.remove) box.remove(); letGo(); MUSIC.play('panel', 0.2);
     MENU.start(() => { openGate(); isDone(); });
@@ -2025,7 +2051,12 @@ const WAVES4 = [
   { n: 14, adds: ['goose3', 'quad'],      ranged: 4, him: { speed: 1.2,  hurt: 2.3 }, her: { speed: 1.5, hurt: 1.1 },  third: { speed: 1.15, hurt: 1.1 },
     atOnce: 4, jabbers: 3, flank: true,  gap: 0.6,  refill: 0, bagel: 0.6 }
 ];
-const WAVES = LEVEL === 4 ? WAVES4 : WAVES1;
+// an endless wave: more foes each time (up to 40), quicker and harder hitting, more of them at her at once, and more throwers
+function waveE(i){ const k = endlessK(i), sp = Math.min(1.7, 1 + 0.035 * i);
+  return { n: Math.min(40, 8 + 2 * i), him: { speed: sp, hurt: k }, her: { speed: sp, hurt: k }, third: { speed: Math.min(1.5, 1 + 0.025 * i), hurt: k },
+    atOnce: Math.min(4, 2 + Math.floor(i / 2)), jabbers: Math.min(4, 1 + Math.floor(i / 3)), flank: i > 0, gap: Math.max(0.45, 1 - 0.05 * i), refill: 2, bagel: 0.8,
+    ranged: Math.min(6, 1 + Math.floor(i / 2)), girls: [3, 5], thirds: 0 }; }
+const WAVES = ENDLESS ? Array.from({ length: 999 }, (_, i) => waveE(i)) : LEVEL === 4 ? WAVES4 : WAVES1;
 // each round won makes the next one harder: two more goons a wave for every round won, their speed and hurt half as much
 // again, and every coin they drop doubled, all compounding (round 3: four more goons, 2.25 times as quick and hard, four coins for one)
 const LAP = { more: 2, stat: 1.5, coins: 2, boss: 1.2, tries: 3 };
@@ -2033,8 +2064,8 @@ const LAP = { more: 2, stat: 1.5, coins: 2, boss: 1.2, tries: 3 };
 // wave 1 and playthrough 1
 let bossLost = Math.min(LAP.tries - 1, RUN.get('tries')), retryHim = false;
 const LAPK = LEVEL === 4 ? 'lap4' : 'lap';   // Roy 24 Dec: each level counts its own playthroughs, with no top limit
-let lap = RUN.get(LAPK);
-const coinMul = () => Math.round(Math.pow(LAP.coins, lap));
+let lap = ENDLESS ? 0 : RUN.get(LAPK);   // no playthroughs in Endless Hordes: each wave is the step up
+const coinMul = () => ENDLESS ? Math.max(1, Math.round(1 + 0.1 * waveNo)) : Math.round(Math.pow(LAP.coins, lap));   // Roy 25 Dec: in Endless, coins grow with the wave
 // the Bruiser grows more slowly than the goons: 1.2 times quicker and harder each playthrough
 const bossK = () => Math.pow(LAP.boss, lap);
 // the playthrough counter, in the fight's top bar and on the main menu
@@ -2051,7 +2082,7 @@ function heartGone(){
   const g = granny; gHP = G_HP; showGranny(false); g.zimSafe = HEART_SAFE; g.knock = 0;
 }   // the lost heart's own animation leaves it gone
 function showLap(keepHearts){
-  const t = 'Playthrough ' + (lap + 1);
+  const t = ENDLESS ? (ENDLESS_BEST() ? 'Best: wave ' + ENDLESS_BEST() : 'Endless Hordes') : 'Playthrough ' + (lap + 1);
   const a = document.getElementById('lapc'), m = document.getElementById('mlap');
   if (a) a.textContent = t;   // in his fight her hearts show how many she has left
   if (!keepHearts) showHearts();
@@ -2079,13 +2110,14 @@ function newWave(i){
   waveNo = i; W = lapped(WAVES[i]);
   if (newWave.ready){ freshUpg(); RUN.save({ wave: i, boss: 0, hp: +gHP.toFixed(3) }); }
   // during the last wave, the Bruiser's pictures and music are fetched quietly so his page and fight come in without a wait
-  if (i === WAVES.length - 1 && !newWave.warm && window.fetch){
+  if (i === WAVES.length - 1 && !ENDLESS && !newWave.warm && window.fetch){
     newWave.warm = true;
     for (const [, f] of BOSS_LIST) fetch(f).then(r => r.blob()).catch(() => {});
     for (const m of LEVEL === 4 ? ['jim-1', 'jim-2', 'jim-3'] : ['bru-1', 'bru-2', 'bru-3', 'bru-4']) fetch(m + '.webp').then(r => r.blob()).catch(() => {});
     MUSIC.warm('bintro', 'fight');
   }
   const RO = LEVEL === 4 ? ROSTER4 : ROSTER;
+  if (ENDLESS){ wave = { list: waveListE(i), next: 0, down: 0 }; endlessBossPlan(i); return; }
   if (LEVEL === 4){ wave = { list: wave4(i), next: 0, down: 0 }; return; }
   const nHer = W.girls[0] + Math.floor(Math.random() * (W.girls[1] - W.girls[0] + 1));
   const nThird = TYPES.third ? W.thirds : 0;   // the new goon's slot: empty until his clips are in
@@ -2095,6 +2127,31 @@ function newWave(i){
   wave = { list: kinds.map(k => { const e = take(k);
     return LEVEL === 4 ? { k, name: e[0], pic: 'face-c4-' + e[1] + '.webp', ty: 'c4' + e[1] } : { k, name: e[0], pic: e[1] }; }), next: 0, down: 0 };
 }
+// an endless wave's foes, picked at random from everyone met so far, street and country alike, the throwers kept to its limit
+function waveListE(i){
+  const W0 = WAVES[i], out = [], pool = [];
+  for (const k of ['him', 'her']) for (const [n, p] of ROSTER[k]) pool.push({ k, name: n, pic: p });
+  for (const [n, p] of (ROSTER.third || [])) pool.push({ k: 'third', name: n, pic: p });
+  for (const k in ROSTER4) for (const [n, t] of ROSTER4[k]) pool.push({ k, name: n, pic: 'face-c4-' + t + '.webp', ty: 'c4' + t });
+  let r = 0, tries = 0;
+  while (out.length < W0.n && tries++ < 5000){ const e = pool[Math.floor(Math.random() * pool.length)];
+    if (e.k === 'third'){ if (r >= W0.ranged) continue; r++; }
+    out.push(Object.assign({}, e)); }
+  return out;
+}
+// whether a boss drops in this wave, and when: a few seconds after it starts, so the first foes are already about
+function endlessBossPlan(i){ wave.bossIn = i >= 1 && !boss && Math.random() < ENDLESS_BOSS ? 6 + Math.random() * 10 : -1; }
+function endlessBossStep(dt){
+  if (!ENDLESS || boss || !wave || !(wave.bossIn > 0)) return;
+  wave.bossIn -= dt; if (wave.bossIn > 0) return;
+  wave.bossIn = -1; C4.trevorX = 0;
+  const g = granny; let bx = g.x + 700; if (bx > BG_W - 200) bx = g.x - 700;
+  boss = newBoss(bx); shocks.length = 0; boss.endless = true;
+  document.body.classList.add('boss'); hudBoss = -1; bossHud();
+  callout = { text: 'BOSS!', t: 0, life: 1.5, size: 190 }; shake = Math.max(shake, 0.25); sfx('s_wave', { rate: 0.85 }); MUSIC.play('fight', 0.3);
+}
+// beaten in Endless: he lies there a moment and is gone; the wave goes on
+function endlessBossGone(){ boss = null; shocks.length = 0; document.body.classList.remove('boss'); MUSIC.play('waves', 0.5); }
 // a countryside wave: two of each foe new to this wave, the rest drawn from every foe met so far, the throwers kept to the
 // wave's limit. Each foe's kind (him, her, third) keeps the stats it always had: the farmhands, the animals, the throwers
 function wave4(i){
@@ -2260,7 +2317,7 @@ function grannyHurt0(o, opt = {}){
   grannyClip('hurt', 0, 0, true); sinceHurt = 0; comboBreak(); BADGE.spoil();
   queued = false; pend = null; gHP = Math.max(0, +(gHP - (opt.dmg ?? ST(o).hurt)).toFixed(3)); showGranny(true);
   if (gHP <= 0 && koT < 0){
-    if (boss && !boss.dead && bossLost + 1 < LAP.tries) heartGone();   // a heart lost: the fight carries on
+    if (boss && !boss.dead && !ENDLESS && bossLost + 1 < LAP.tries) heartGone();   // a heart lost: the fight carries on
     else { koT = 0; if (boss && !boss.dead) loseHeart(); }
   }
   return true;
@@ -2360,7 +2417,7 @@ function standingTargets(){
   return t;
 }
 function ambient(dt){
-  if (LEVEL === 4) geeseStep(dt);   // no bus or boat in the countryside; geese overhead instead
+  if (LEVEL === 4 && !ENDLESS) geeseStep(dt);   // no bus or boat in the countryside; geese overhead instead
   else { crosser(bus, PAR.river, 120, BUS_L, dt, 6, 16); crosser(boat, PAR.boat, 40, BOAT_L, dt, 4, 12); }
   const viewW = vw / s;
   // pigeons: now and then one flaps across at its own height, either way; now and then one flies into a shop wall or a lamp post
@@ -2468,7 +2525,7 @@ function shopReflection(n){
 // and farm animals, geese flying over, and a dirt road for her to walk, with trees, wells and the odd carcass by it.
 // Drawn here in code, in golden-hour colours, until Roy's layer pictures come in; then it takes the same layers as level 1
 const C4P = { sky: 0.06, far: 0.15, mid: 0.35, hedge: 0.6 };   // how fast each layer slides as she walks: the far ones slowest
-const geese = []; let geeseWait = 2;
+const geese = []; let geeseWait = 8;
 const hash = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };   // a fixed random number for each n
 function hillY(x, base, amp, seed){ return base - amp * (0.55 + 0.25 * Math.sin(x * 0.0021 + seed) + 0.15 * Math.sin(x * 0.0057 + seed * 2.3) + 0.05 * Math.sin(x * 0.013 + seed)); }
 // Roy's countryside pictures (20 Dec): where each piece sits on its sheet, and how big it is drawn. Sky (his far-hills
@@ -2478,7 +2535,7 @@ function drawCountry(){
   const sk = imgs['c4-sky'], fi = imgs['c4-fields'], ro = imgs['c4-road'], pr = imgs['c4-props'];
   if (!sk || !fi || !ro || !pr) return drawCountryCode();   // until the pictures are in
   const viewW = vw / s, lx = (par, x) => (x - camX * par) * s + jigX;
-  cx.fillStyle = '#8aa6d8'; cx.fillRect(0, 0, vw, vh);   // above the picture, in a tall screen: more of its blue
+  cx.fillStyle = C4.skyFill || '#8aa6d8'; cx.fillRect(0, 0, vw, vh);   // above the picture, in a tall screen: more of its blue
   // the sky and far hills: one copy, with a mirrored one after it if a wide screen runs past its end
   { const k = C4.sky.K, w = sk.width * k, h = sk.height * k, top = C4.sky.base - h;
     for (let i = 0; lx(C4.sky.par, i * w) < vw; i++){
@@ -2492,7 +2549,7 @@ function drawCountry(){
     const i0 = Math.floor(camX * par / w) - 1;
     for (let i = i0; lx(par, i * w) < vw; i++){
       const X = lx(par, i * w); if (X + w * s < 0) continue;
-      if (i & 1){ cx.save(); cx.translate(X + w * s, 0); cx.scale(-1, 1); cx.drawImage(fi, 0, sy(top), w * s + 1, h * s); cx.restore(); }
+      if ((i & 1) && !C4.fields.flat){ cx.save(); cx.translate(X + w * s, 0); cx.scale(-1, 1); cx.drawImage(fi, 0, sy(top), w * s + 1, h * s); cx.restore(); }
       else cx.drawImage(fi, X, sy(top), w * s + 1, h * s);
     } }
   // geese over the hills, drawn before the inn and the road so they fly behind them (Roy 22 Dec): Roy's eight wingbeat frames, or the drawn ones until they're in
@@ -2503,17 +2560,17 @@ function drawCountry(){
         cx.save(); cx.translate(X, Y); cx.scale(f.dir, 1); cx.drawImage(ge, fr * fw, 0, fw, fh, -gw / 2, -gh / 2, gw, gh); cx.restore(); }
     } }
   // the stand-in inn, if Roy's picture is missing: its lower half stands behind the fence
-  if (!imgs['c4-inn']) drawInnCode(9780, 520);
+  if (!imgs['c4-inn'] && !C4.noInn) drawInnCode(9780, 520);
   // the dirt road with its fence, wall and gate behind it, and the same dirt on down past the bottom of the picture
   { const k = C4.roadK, R = C4.road, w = R[0][2] * k, h = R[0][3] * k, top = C4.roadTop;
-    cx.fillStyle = '#84690f'; cx.fillRect(0, sy(top + h) - 2, vw, vh);
+    cx.fillStyle = C4.groundFill || '#84690f'; cx.fillRect(0, sy(top + h) - 2, vw, vh);
     for (let i = Math.floor(camX / w) - 1; i * w < camX + viewW + w; i++){
       const r = R[C4.order[((i % 8) + 8) % 8]];
       cx.drawImage(ro, r[0], r[1], r[2], r[3], sx(i * w), sy(top), w * s + 1, h * s);
     } }
   // Roy's inn (22 Dec: far too small, Granny wouldn't fit through the door): now full size, standing on the far edge of the road
   // in front of the fence, so its door is a head taller than her when she walks past
-  if (imgs['c4-inn']){ const im = imgs['c4-inn'], k = C4.innK, w = im.width * k, h = im.height * k;
+  if (imgs['c4-inn'] && !C4.noInn){ const im = imgs['c4-inn'], k = C4.innK, w = im.width * k, h = im.height * k;
     if (9780 + w / 2 > camX - 50 && 9780 - w / 2 < camX + viewW + 50) cx.drawImage(im, sx(9780 - w / 2), sy(605 - h), w * s, h * s); }
   // what stands by the road
   for (const [n, x, base, kk] of C4.line){
@@ -2667,8 +2724,9 @@ function geeseStep(dt){
   const viewW = vw / s, left = camX * 0.3;
   for (let i = geese.length - 1; i >= 0; i--){ const f = geese[i]; f.t += dt; f.x += f.dir * 70 * dt; if (f.dir > 0 ? f.x > left + viewW + 300 : f.x < left - 300) geese.splice(i, 1); }
   geeseWait -= dt;
-  if (geeseWait <= 0 && geese.length < 2){ geeseWait = 6 + Math.random() * 8; const dir = Math.random() < 0.5 ? 1 : -1;
-    geese.push({ x: dir > 0 ? left - 200 : left + viewW + 200, y: 60 + Math.random() * 160, dir, n: 5 + Math.floor(Math.random() * 4) * 2, t: 0 }); }
+  // Roy 25 Dec: too many flocks. One at a time now, a smaller V, and a longer wait between them
+  if (geeseWait <= 0 && geese.length < 1){ geeseWait = 20 + Math.random() * 15; const dir = Math.random() < 0.5 ? 1 : -1;
+    geese.push({ x: dir > 0 ? left - 200 : left + viewW + 200, y: 60 + Math.random() * 160, dir, n: 3 + Math.floor(Math.random() * 2) * 2, t: 0 }); }
 }
 function drawStreet(){
   const viewW = vw / s;
@@ -3376,10 +3434,10 @@ function tick(now){
   const g = granny;
   // Roy 16 Dec: if Sergei goes down while she is falling from her last heart, it counts as a win, so his fall plays out
   if (koT >= 0 && !over){ koT += dt0; if (koT > 1.1 && !(boss && boss.dead)) endFight(false); }
-  if (endT >= 0 && !over){ endT += dt0; if (endT > 2.2){ endT = -1; waveCleared(); } }
+  if (endT >= 0 && !over){ endT += dt0; if (endT > 2.2 && !(ENDLESS && boss)){ endT = -1; waveCleared(); } }   // in Endless a boss still about holds the wave open
   if (!over || koT < 0){
     grannyStep(g, over ? 0 : dirIn, L, dt * PACE);
-    if (!over && !bombFreeze()){ for (const o of goons){ goon = o; goonStep(g, dt * PACE); } bossStep(g, dt * BOSS.pace); canFly(dt * PACE); }   // the Tzar Bomba's call holds them still
+    if (!over && !bombFreeze()){ for (const o of goons){ goon = o; goonStep(g, dt * PACE); } bossStep(g, dt * BOSS.pace); canFly(dt * PACE); endlessBossStep(dt); }   // the Tzar Bomba's call holds them still
   }
   if (!over){ zimStep(dt * PACE); teethStep(dt * PACE); }
   if (zim && !zim.bomb){ const el = zimEl(); shake = Math.max(shake, el < CHARGE ? 0.06 : el < ZIM_END ? 0.12 : 0); }   // the street trembles while she's powered up
@@ -4152,6 +4210,7 @@ function bossStep(g, dt){
       if (end){ b.raged = true; b.inv = false; bGuard(); }
       break;
     case 'fall':
+      if (ENDLESS){ if (end){ b.deadT += dt; if (b.deadT >= 2.5 && (!loot.some(p => p.got < 0) || b.deadT >= 5)) endlessBossGone(); } break; }
       // the last page waits while his pennies are still on the pavement for her to pick up, but not for ever
       if (end){ b.deadT += dt; if (b.deadT >= BOSS.endDelay && (!loot.some(p => p.got < 0) || b.deadT >= BOSS.coinWait)) bossWon(); }
       break;
@@ -4343,7 +4402,7 @@ function drawShocks(){
 // in the country: the foes' clip sheets make way for Jimmy's and Trevor's (the street's goons and the Bruiser never load there)
 const C4M_V = '?v=24g';   // the clip sheets change whenever clips are added; a new tag stops a phone mixing old sheets with the new table
 const C4M_ALL = Array.from({ length: 1 + Math.max(...C4M.frames.map(q => q[0])) }, (_, i) => i), C4M_FOES = C4M_ALL.filter(i => !(C4M.boss || []).includes(i));
-const GOON_LIST = LEVEL === 4 ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [].concat(
+const GOON_LIST = LEVEL === 4 && !ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [].concat(ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [],
   Array.from({ length: GV.sheets }, (_, i) => ['goonv' + i, 'vA2-' + i + '.webp']), Array.from({ length: GV3.sheets }, (_, i) => ['goonw' + i, 'vB2-' + i + '.webp']),
   Array.from({ length: FV.sheets }, (_, i) => ['fgoon' + i, 'fA2-' + i + '.webp']), Array.from({ length: CV.sheets }, (_, i) => ['cgoon' + i, 'cA-' + i + '.webp']));
 const BOSS_LIST = [].concat(LEVEL === 4 ? (C4M.boss || []).map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : Array.from({ length: BV2.sheets }, (_, i) => ['bru' + i, 'bA-' + i + '.webp']), Array.from({ length: GG4.sheets }, (_, i) => ['grannyD' + i, 'gD-' + i + '.webp']));
@@ -5368,7 +5427,7 @@ function endFight(won){
   if (zim){ zim = null; if (granny.mode === 'power') granny.mode = 'idle'; }
   // a win: on to the next playthrough with everything she has. A loss: only her coins are kept, and losing to the Bruiser
   // sends the counter back to playthrough 1
-  const his = !won && lostToHim();
+  const his = !won && lostToHim() && !ENDLESS;
   retryHim = false;
   if (won){ lap++; RUN.save({ [LAPK]: lap, won: 1 }); bossLost = 0; BADGE.bossWon(); }
   else {
@@ -5382,7 +5441,8 @@ function endFight(won){
   comboBreak();
   if (won){ winCard(); sfx('s_win', { gap: 0 }); HAPTIC.go('win'); return; }
   endEl.querySelector('h2').textContent = 'Granny\u2019s had enough';
-  endEl.querySelector('p').textContent = boss ? 'The ' + (LEVEL === 4 ? 'farmer\u2019s boy' : 'Bruiser') + ' still had ' + Math.max(1, Math.round(100 * (1 - boss.hp / BOSS.hp))) + '% of his health left. You keep your coins, but bagels and teeth are gone. '
+  endEl.querySelector('p').textContent = ENDLESS ? 'She got to wave ' + (waveNo + 1) + '. Her best is wave ' + Math.max(ENDLESS_BEST(), waveNo + 1) + '. You keep your coins, but bagels and teeth are gone. Go again starts from wave 1.'
+    : boss ? 'The ' + (LEVEL === 4 ? 'farmer\u2019s boy' : 'Bruiser') + ' still had ' + Math.max(1, Math.round(100 * (1 - boss.hp / BOSS.hp))) + '% of his health left. You keep your coins, but bagels and teeth are gone. '
       + (retryHim ? (goesLeft === 1 ? 'One more go at him' : goesLeft + ' more goes at him') + ' before it\u2019s back to wave 1. Go again starts his fight over, with Granny at full health.'
         : 'That was her last heart, so it\u2019s back to playthrough 1. Go again takes her back to wave 1.')
     : 'Wave ' + (waveNo + 1) + ': ' + wave.down + ' of the ' + wave.list.length + ' down before they got her. You keep your coins, but bagels and teeth are gone.';
@@ -5652,6 +5712,8 @@ function waveCleared(){
   if (zim){ zim = null; if (granny.mode === 'power') granny.mode = 'idle'; }
   cans.length = 0;
   if (gHP > 0 && gHP <= 1) BADGE.earn('onebar');   // she came through it on her last bar
+  if (ENDLESS){ const n = waveNo + 1; if (n > ENDLESS_BEST()){ try { localStorage.setItem('gvh-endless-best', String(n)); } catch (_){} showLap(true); }
+    for (const [m, k] of [[10, 'end10'], [25, 'end25'], [50, 'end50']]) if (n >= m) BADGE.earn(k); }
   gHP = Math.min(G_HP, gHP + W.refill); showGranny(false);
   brkOn = true; sfx('s_break'); brkEl.querySelector('h2').textContent = 'Wave ' + (waveNo + 1) + ' cleared';
   const eat = haul.bagel > 0 && gHP < G_HP;
@@ -5805,12 +5867,13 @@ addEventListener('keyup', e => { if (e.key === 'v') blockHeld = false; });
 const slowBtn = document.getElementById('slow');
 slowBtn.addEventListener('click', () => { slow = !slow; slowBtn.setAttribute('aria-pressed', slow); });
 
-const gameReady = INTRO.go.then(() => Promise.all(['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer'].concat(LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4-shots', 'c4-inn'].concat(C4M_FOES.map(i => 'c4m-' + i)) : []).map(n => load(n, n + '.webp' + (n.startsWith('c4m-') ? C4M_V : ''))).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(LEVEL === 4 ? [] : Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
+const gameReady = INTRO.go.then(() => Promise.all(['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer'].concat(LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4-shots', 'c4-inn'].filter(n => !ENDLESS || (n !== 'c4-geese' && n !== 'c4-inn')).concat(C4M_FOES.map(i => 'c4m-' + i)) : []).map(n => load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (n.startsWith('c4m-') ? C4M_V : (ENDLESS && ESRC[n] ? '?v=e1' : '')))).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
     .concat(Array.from({ length: GG2.sheets }, (_, i) => load('grannyB' + i, 'gB3-' + i + '.webp')))
     .concat(Array.from({ length: GG3.sheets }, (_, i) => load('grannyC' + i, 'gC2-' + i + '.webp')))
-    .concat(LEVEL === 4 ? [] : Array.from({ length: GV3.sheets }, (_, i) => load('goonw' + i, 'vB2-' + i + '.webp')))
-    .concat(LEVEL === 4 ? [] : Array.from({ length: FV.sheets }, (_, i) => load('fgoon' + i, 'fA2-' + i + '.webp')))
-    .concat(LEVEL === 4 ? [] : Array.from({ length: CV.sheets }, (_, i) => load('cgoon' + i, 'cA-' + i + '.webp')))))
+    .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV3.sheets }, (_, i) => load('goonw' + i, 'vB2-' + i + '.webp')))
+    .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: FV.sheets }, (_, i) => load('fgoon' + i, 'fA2-' + i + '.webp')))
+    .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: CV.sheets }, (_, i) => load('cgoon' + i, 'cA-' + i + '.webp')))))
+  .then(() => ENDLESS ? loadList(BOSS_LIST) : null)   // in Endless a boss can drop in any wave: his sheets are there from the start
   .then(() => { MUSIC.warm('waves'); warmUp(); MUSIC.preload(); });
 INTRO.wait(gameReady);
 Promise.all([gameReady, INTRO.done])
