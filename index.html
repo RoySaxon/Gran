@@ -2877,7 +2877,8 @@ const BOMB = { drop: 1.9, land: 3.1, out: 4.4, dustFps: 14, kZim: 2, fps: 20,   
 // Roy's explosion (20 Dec): one huge mushroom cloud, behind the street's people and bigger than the screen. Frames packed from his
 // clip at 0.42 of its size: [x, y, w, h on the sheet, then left and top from the ground point, and width and height, in clip pixels]
 const BOOM = {"k":0.42,"fps":20,"f":[[0,0,66,59,-72,-138,156,140],[68,0,223,104,-274,-230,531,248],[293,0,291,144,-350,-318,694,342],[586,0,297,177,-357,-396,707,422],[885,0,312,203,-362,-462,742,484],[1199,0,347,225,-402,-518,826,536],[1548,0,370,244,-430,-566,880,580],[0,246,366,260,-428,-606,872,620],[368,246,371,274,-426,-640,884,652],[741,246,378,285,-440,-666,900,678],[1121,246,388,298,-448,-698,924,710],[1511,246,393,309,-456,-724,936,736],[0,557,384,319,-462,-748,914,760],[386,557,387,328,-468,-770,922,782],[775,557,386,338,-466,-792,920,804],[1163,557,365,346,-422,-812,868,824],[1530,557,371,353,-430,-830,884,840],[0,912,373,311,-437,-730,887,740],[375,912,378,283,-443,-664,899,674],[755,912,381,311,-446,-730,907,740],[1138,912,344,310,-410,-730,818,738],[1484,912,329,308,-408,-726,784,734],[0,1225,330,306,-406,-720,786,728],[332,1225,331,303,-404,-714,788,722],[665,1225,320,302,-376,-710,762,718],[987,1225,322,305,-378,-718,766,726],[1311,1225,323,309,-378,-728,768,736],[1636,1225,323,312,-380,-734,770,742],[0,1539,324,315,-380,-742,772,750],[326,1539,324,318,-380,-748,772,756],[652,1539,324,320,-380,-754,772,762],[978,1539,323,323,-378,-760,770,768],[1303,1539,323,323,-380,-764,770,770],[1628,1539,323,326,-382,-770,770,776],[0,1867,323,327,-384,-774,768,778],[325,1867,322,328,-386,-778,766,782],[649,1867,322,329,-387,-782,767,784],[973,1867,323,331,-388,-785,768,787],[1298,1867,324,331,-388,-788,771,788],[1624,1867,324,332,-388,-791,772,791],[0,2201,325,333,-388,-794,774,792],[327,2201,326,333,-388,-798,775,794],[655,2201,326,334,-387,-802,775,796],[983,2201,325,336,-386,-805,774,799],[1310,2201,325,337,-385,-808,773,802],[1637,2201,324,338,-384,-812,772,804],[0,2541,323,339,-382,-816,769,806],[325,2541,281,340,-308,-819,668,809],[608,2541,270,340,-304,-822,644,810],[880,2541,269,341,-300,-824,641,812],[1151,2541,269,341,-299,-827,640,813],[1422,2541,265,327,-290,-830,630,778],[1689,2541,264,323,-289,-832,629,770],[0,2884,265,320,-292,-834,630,762],[267,2884,265,289,-296,-762,630,688],[534,2884,264,289,-298,-762,629,689],[800,2884,182,218,-266,-702,434,519],[984,2884,131,55,-375,-136,311,130],[1117,2884,131,54,-376,-134,312,128]]};
-let boomImg = null;
+let boomImg = null, bombPic = null;
+const bombPicReady = () => { if (!bombPic){ bombPic = new Image(); bombPic.src = 'bomb-fall.webp'; } return bombPic.complete && bombPic.naturalWidth > 0; };
 const boomReady = () => { if (!boomImg){ boomImg = new Image(); boomImg.src = 'boom.webp'; } return boomImg.complete && boomImg.naturalWidth > 0; };
 function drawBoom(){
   const t = bombAt(); if (t < BOMB.land || !boomReady()) return;
@@ -2890,7 +2891,7 @@ function drawBoom(){
   cx.drawImage(boomImg, F[0], F[1], F[2], F[3], gx + F[4] * k, gy + F[5] * k, F[6] * k, F[7] * k);
   cx.globalAlpha = 1;
 }
-const bombClips = () => { boomReady(); const ok = !!(imgs.grannyE9 && imgs.grannyE10); if (!ok){ fetchSheet('grannyE9'); fetchSheet('grannyE10'); } return ok; };
+const bombClips = () => { boomReady(); bombPicReady(); const ok = !!(imgs.grannyE9 && imgs.grannyE10); if (!ok){ fetchSheet('grannyE9'); fetchSheet('grannyE10'); } return ok; };
 // her frame while it plays: the call, held on its last frame until it lands, then the dust-off
 function bombFrame(){
   const t = bombAt(); if (t < 0 || !bombClips()) return -1;
@@ -2968,12 +2969,16 @@ function drawBomb(){
     cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = 3 * s;
     for (let i = -1; i <= 1; i++){ cx.beginPath(); cx.moveTo(X(zim.bx + i * 22), Y(y - 150)); cx.lineTo(X(zim.bx + i * 22), Y(y - 150 - 120 * Math.min(1, u * 3))); cx.stroke(); }
     cx.save(); cx.translate(X(zim.bx), Y(y)); cx.rotate(Math.sin(t * 9) * 0.04); cx.scale(s, s);
+    // Roy 25 Dec: his painted bomb, riveted, with the red star and band, in place of the one drawn here; that one stays only
+    // for a phone that hasn't fetched his picture yet
+    if (bombPicReady()){ const H = 230, W = H * bombPic.naturalWidth / bombPic.naturalHeight; cx.drawImage(bombPic, -W / 2, 88 - H, W, H); cx.restore(); }
+    else {
     const gr = cx.createLinearGradient(-36, 0, 36, 0); gr.addColorStop(0, '#2e3626'); gr.addColorStop(0.4, '#6b7a52'); gr.addColorStop(1, '#262c1f');
     cx.fillStyle = '#3a4430'; cx.strokeStyle = '#14180f'; cx.lineWidth = 3;
     for (const sd of [-1, 1]){ cx.beginPath(); cx.moveTo(sd * 10, -70); cx.lineTo(sd * 42, -128); cx.lineTo(sd * 20, -128); cx.lineTo(0, -96); cx.closePath(); cx.fill(); cx.stroke(); }   // the fins
     cx.fillStyle = gr; cx.beginPath(); cx.ellipse(0, 0, 36, 88, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();   // the body
     cx.fillStyle = '#c8a640'; cx.fillRect(-35, -34, 70, 9);   // a brass band
-    cx.restore();
+    cx.restore(); }
   }
   // the landing: a fireball, flashes of white across the whole street, and a ring of smoke rolling out
   if (t >= BOMB.land){
