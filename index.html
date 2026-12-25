@@ -60,7 +60,7 @@ html.sa #game,html.sa #load,html.sa #fx,html.sa #end,html.sa #pmenu,html.sa #int
 .bar.rage{width:104px;height:8px;margin-top:1px}
 .bar.rage b{width:0;background:linear-gradient(90deg,#7a3cff,#d24bff 55%,#ffcf4a);transition:width .2s}
 #hearts{display:none;gap:3px;margin-top:3px}
-body.boss #hearts{display:flex}
+body.boss #hearts,body.endless #hearts{display:flex}   /* Roy 25 Dec: three hearts all through Endless Hordes too */
 #hearts i{display:block;width:17px;height:16px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
 #hearts svg{display:block;width:100%;height:100%;fill:#ff2e4d;stroke:#fff;stroke-width:1.6}
 #hearts i.gone{visibility:hidden}
@@ -2317,8 +2317,8 @@ function grannyHurt0(o, opt = {}){
   grannyClip('hurt', 0, 0, true); sinceHurt = 0; comboBreak(); BADGE.spoil();
   queued = false; pend = null; gHP = Math.max(0, +(gHP - (opt.dmg ?? ST(o).hurt)).toFixed(3)); showGranny(true);
   if (gHP <= 0 && koT < 0){
-    if (boss && !boss.dead && !ENDLESS && bossLost + 1 < LAP.tries) heartGone();   // a heart lost: the fight carries on
-    else { koT = 0; if (boss && !boss.dead) loseHeart(); }
+    if (((boss && !boss.dead) || ENDLESS) && bossLost + 1 < LAP.tries) heartGone();   // a heart lost: the fight carries on (in Endless, against anyone)
+    else { koT = 0; if ((boss && !boss.dead) || ENDLESS) loseHeart(); }
   }
   return true;
 }
@@ -5430,6 +5430,7 @@ function endFight(won){
   const his = !won && lostToHim() && !ENDLESS;
   retryHim = false;
   if (won){ lap++; RUN.save({ [LAPK]: lap, won: 1 }); bossLost = 0; BADGE.bossWon(); }
+  if (ENDLESS) bossLost = 0;   // the run is over: three fresh hearts for the next
   else {
     setHaul('bagel', 0); setHaul('tooth', 0);
     if (his){ bossLost++; if (bossLost >= LAP.tries){ bossLost = 0; lap = 0; RUN.save({ [LAPK]: lap }); } else retryHim = true; }
@@ -5441,7 +5442,7 @@ function endFight(won){
   comboBreak();
   if (won){ winCard(); sfx('s_win', { gap: 0 }); HAPTIC.go('win'); return; }
   endEl.querySelector('h2').textContent = 'Granny\u2019s had enough';
-  endEl.querySelector('p').textContent = ENDLESS ? 'She got to wave ' + (waveNo + 1) + '. Her best is wave ' + Math.max(ENDLESS_BEST(), waveNo + 1) + '. You keep your coins, but bagels and teeth are gone. Go again starts from wave 1.'
+  endEl.querySelector('p').textContent = ENDLESS ? 'That was her last heart. She got to wave ' + (waveNo + 1) + '. Her best is wave ' + Math.max(ENDLESS_BEST(), waveNo + 1) + '. You keep your coins, but bagels and teeth are gone. Go again starts from wave 1.'
     : boss ? 'The ' + (LEVEL === 4 ? 'farmer\u2019s boy' : 'Bruiser') + ' still had ' + Math.max(1, Math.round(100 * (1 - boss.hp / BOSS.hp))) + '% of his health left. You keep your coins, but bagels and teeth are gone. '
       + (retryHim ? (goesLeft === 1 ? 'One more go at him' : goesLeft + ' more goes at him') + ' before it\u2019s back to wave 1. Go again starts his fight over, with Granny at full health.'
         : 'That was her last heart, so it\u2019s back to playthrough 1. Go again takes her back to wave 1.')
