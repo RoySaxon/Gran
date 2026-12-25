@@ -306,6 +306,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 /* ---- the main menu and its screens. The title picture fills the screen; the sub-screens show it dimmed and blurred */
 #menu{position:fixed;inset:0;z-index:55;overflow:hidden;background:#1b0f2e;touch-action:manipulation;font:600 15px/1.35 'Baloo 2',system-ui,sans-serif}
 #menu[hidden]{display:none}
+#menu[hidden] .mbg{background-image:none!important}   /* Roy 25 Dec (freezes): its big picture let go while the game is on */
 #menu .mbg{position:absolute;inset:-3%;background:#1b0f2e url(title-land.webp) 30% 50%/cover no-repeat;transition:filter .35s ease,transform .35s ease}
 #menu.sub .mbg{filter:blur(7px) brightness(.42) saturate(.9);transform:scale(1.04)}
 #menu .mscr{position:absolute;inset:0;display:none}
@@ -2165,7 +2166,8 @@ function newWave(i){
     MUSIC.warm('bintro', 'fight');
   }
   const RO = LEVEL === 4 ? ROSTER4 : ROSTER;
-  if (ENDLESS){ wave = { list: waveListE(i), next: 0, down: 0 }; endlessBossPlan(i); return; }
+  if (ENDLESS){ const L = E_NEXT && E_NEXT.i === i ? E_NEXT.list : waveListE(i); E_NEXT = { i: i + 1, list: waveListE(i + 1) };
+    wave = { list: L, next: 0, down: 0 }; endlessBossPlan(i); endlessSheets(L.concat(E_NEXT.list)); return; }
   if (LEVEL === 4){ wave = { list: wave4(i), next: 0, down: 0 }; return; }
   const nHer = W.girls[0] + Math.floor(Math.random() * (W.girls[1] - W.girls[0] + 1));
   const nThird = TYPES.third ? W.thirds : 0;   // the new goon's slot: empty until his clips are in
@@ -2184,6 +2186,25 @@ function alienMaybe(list, i){
   return list;
 }
 // an endless wave's foes, picked at random from everyone met so far, street and country alike, the throwers kept to its limit
+// Roy 25 Dec (freezes): in Endless only the picture sheets this wave's and the next wave's foes use are kept; the next wave's
+// list is drawn up a wave early so its sheets are in by the time it starts. The others are let go
+let E_NEXT = null, SHEETS_READY = false;   // the sheet lists are set up further down the page
+const SHEETS_OF = {};
+function typeSheets(T){
+  if (!T) return [];
+  const key = Object.keys(TYPES).find(k => TYPES[k] === T) || '?'; if (SHEETS_OF[key]) return SHEETS_OF[key];
+  const fs = new Set(); for (const L of Object.values(T.SEQ || {})) if (Array.isArray(L)) L.forEach(f => fs.add(f)); (T.walk || []).forEach(f => fs.add(f)); (T.guard || []).forEach(f => fs.add(f));
+  const ns = new Set(); try { for (const f of fs){ const n = T.IMG ? T.IMG(f) : null; if (n) ns.add(n); } } catch (_){}
+  return (SHEETS_OF[key] = [...ns]);
+}
+const entrySheets = w => typeSheets(TYPES[w.ty] || TYPES[w.k]);
+function endlessSheets(list){
+  if (!SHEETS_READY) return;   // the first wave, as the page opens: everything is loading anyway
+  const need = new Set(); for (const w of list) entrySheets(w).forEach(n => need.add(n));
+  for (const o of goons) if (o.mode !== 'gone' && o.t) typeSheets(o.t).forEach(n => need.add(n));   // anyone still about keeps his
+  const keep = GOON_LIST.filter(([n]) => need.has(n)), drop = GOON_LIST.filter(([n]) => !need.has(n));
+  loadList(keep).catch(() => {}); freeList(drop);
+}
 function waveListE(i){
   const W0 = WAVES[i], out = [], pool = [];
   for (const k of ['him', 'her']) for (const [n, p] of ROSTER[k]) pool.push({ k, name: n, pic: p });
@@ -2247,6 +2268,7 @@ function enlist(o){   // the next goon of the wave takes this slot
     for (; j < L.length; j++) if (L[j].k !== 'third' && !on.includes(L[j].name)){ [L[i], L[j]] = [L[j], L[i]]; break; }
     if (j >= L.length) return false;
   }
+  if (ENDLESS && SHEETS_READY && entrySheets(L[i]).some(n => !imgs[n])){ loadList(GOON_LIST.filter(([n]) => entrySheets(L[i]).includes(n))).catch(() => {}); return false; }   // his pictures aren't in yet: he waits
   const w = wave.list[wave.next++]; o.t = TYPES[w.ty] || TYPES[w.k]; o.kind = w.k; o.name = w.name; o.pic = w.pic; o.w = w;
   return true;
 }
@@ -4620,6 +4642,7 @@ const GOON_LIST = LEVEL === 4 && !ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-
   Array.from({ length: FV.sheets }, (_, i) => ['fgoon' + i, 'fA2-' + i + '.webp']), Array.from({ length: CV.sheets }, (_, i) => ['cgoon' + i, 'cA-' + i + '.webp']));
 const BOSS_LIST = [].concat(LEVEL === 4 ? (C4M.boss || []).map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : Array.from({ length: BV2.sheets }, (_, i) => ['bru' + i, 'bA-' + i + '.webp']), Array.from({ length: GG4.sheets }, (_, i) => ['grannyD' + i, 'gD-' + i + '.webp']));
 const loadList = L => Promise.all(L.filter(([n]) => !imgs[n]).map(([n, src]) => load(n, src)));
+SHEETS_READY = true;
 function freeList(L){ for (const [n] of L) if (imgs[n]){ if (imgs[n].close) imgs[n].close(); delete imgs[n]; } }
 const bossBar = document.getElementById('bossbar'), bossFill = bossBar ? bossBar.querySelector('b') : null;
 let hudBoss = -1;
@@ -6158,7 +6181,8 @@ addEventListener('keyup', e => { if (e.key === 'v') blockHeld = false; });
 const slowBtn = document.getElementById('slow');
 slowBtn.addEventListener('click', () => { slow = !slow; slowBtn.setAttribute('aria-pressed', slow); });
 
-const gameReady = INTRO.go.then(() => Promise.all(['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer'].concat(LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4-shots', 'c4-inn', 'c4-zap', 'c4-fence'].filter(n => ENDLESS ? (n !== 'c4-geese' && n !== 'c4-inn') : n !== 'c4-fence').concat(C4M_FOES.map(i => 'c4m-' + i)) : []).map(n => load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (n.startsWith('c4m-') ? C4M_V : (ENDLESS && ESRC[n] ? '?v=e2' : '')))).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
+const gameReady = INTRO.go.then(() => Promise.all((LEVEL === 4 ? ['bird', 'pickups', 'teeth', 'zimmer'] : ['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer']).concat(   // Roy 25 Dec (freezes): the riverside's own pictures only on the riverside
+LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4-shots', 'c4-inn', 'c4-zap', 'c4-fence'].filter(n => ENDLESS ? (n !== 'c4-geese' && n !== 'c4-inn') : n !== 'c4-fence').concat(C4M_FOES.map(i => 'c4m-' + i)) : []).map(n => load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (n.startsWith('c4m-') ? C4M_V : (ENDLESS && ESRC[n] ? '?v=e2' : '')))).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
     .concat(Array.from({ length: GG2.sheets }, (_, i) => load('grannyB' + i, 'gB3-' + i + '.webp')))
     .concat(Array.from({ length: GG3.sheets }, (_, i) => load('grannyC' + i, 'gC2-' + i + '.webp')))
     .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV3.sheets }, (_, i) => load('goonw' + i, 'vB2-' + i + '.webp')))
