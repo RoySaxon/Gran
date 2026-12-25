@@ -16,9 +16,9 @@
 <link rel="preload" as="image" href="menu-btn.webp">
 <script>
 // Roy 24 Dec: the main menu's picture follows the level the game will start on; fetched early, this way round's first
-try { var L4 = /^[47]$/.test(localStorage.getItem('gvh-level') || ''); if (L4) document.documentElement.classList.add('lv4');
+try { var L4 = /^[47]$/.test(localStorage.getItem('gvh-level') || ''); if (L4) document.documentElement.classList.add('lv4'); var LE = localStorage.getItem('gvh-level') === '7'; if (LE) document.documentElement.classList.add('lve');
   var pl = document.createElement('link'); pl.rel = 'preload'; pl.as = 'image';
-  pl.href = (L4 ? 'title4-' : 'title-') + (matchMedia('(orientation:portrait)').matches ? 'port' : 'land') + '.webp'; document.head.appendChild(pl); } catch (e) {}
+  pl.href = (LE ? 'titleE-' : L4 ? 'title4-' : 'title-') + (matchMedia('(orientation:portrait)').matches ? 'port' : 'land') + '.webp'; document.head.appendChild(pl); } catch (e) {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
@@ -128,6 +128,16 @@ body.boss #hearts,body.endless #hearts{display:flex}   /* Roy 25 Dec: three hear
 }
 @media (orientation:portrait){
   html.lv4 #menu .mbg{background-image:url(title4-port.webp);background-position:calc(53vw - .56 * var(--pw)) 0%}
+}
+/* Roy 25 Dec: Endless Hordes' own menu pictures. Sideways the picture sits on its top edge so the spiv and the alien, high on
+   the left, show clear below Unleash, and the title stands on the wet ground between the mob and Granny. Upright: his
+   narrower picture, centred, Granny at the bottom */
+@media (orientation:landscape){
+  html.lve #menu .mbg{background-image:url(titleE-land.webp);background-size:cover;background-position:50% 0%}
+  html.lve #mmain .mlogo{left:46vw;width:min(24vw, 52vh)}
+}
+@media (orientation:portrait){
+  html.lve #menu .mbg{--pw:max(106vw, calc((106vh + 48px) * .4615));background-image:url(titleE-port.webp);background-position:calc(53vw - .5 * var(--pw)) 0%}
 }
 #end .erow .mb:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
 #end .erow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
