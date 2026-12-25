@@ -1704,7 +1704,7 @@ const INTRO = (() => {
   if (!box || ENDLESS || typeof HTMLVideoElement === 'undefined' || !box.animate){   // Endless Hordes has no opening comic
     // no intro on this browser: the game starts straight from the menu
     if (box && box.remove) box.remove(); letGo(); MUSIC.play('panel', 0.2);
-    MENU.start(() => { openGate(); isDone(); });
+    MENU.start(() => { if (ENDLESS) EINT.run(() => { openGate(); isDone(); }); else { openGate(); isDone(); } });   // Endless Hordes: its own opening comic first (Roy 25 Dec)
     return { gate, go, done: over, wait(){} };
   }
   // the game, loading quietly behind the intro: the title card holds until it is ready
@@ -5643,6 +5643,12 @@ function endFight(won){
   document.body.classList.remove('boss'); showLap(); if (retryHim) document.body.classList.add('boss');
   comboBreak();
   if (won){ winCard(); sfx('s_win', { gap: 0 }); HAPTIC.go('win'); return; }
+  if (ENDLESS && !endless.shown){ endless.shown = true; BLACK.cut(() => EOUT.run(loseCard), { music: 'panel' }); return; }
+  loseCard();
+}
+const endless = { shown: false };
+function loseCard(){
+  endless.shown = false; const goesLeft = LAP.tries - bossLost;
   endEl.querySelector('h2').textContent = 'Granny\u2019s had enough';
   endEl.querySelector('p').textContent = ENDLESS ? 'That was her last heart. She got to wave ' + (waveNo + 1) + '. Her best is wave ' + Math.max(ENDLESS_BEST(), waveNo + 1) + '. You keep your coins, but bagels and teeth are gone. Go again starts from wave 1.'
     : boss ? 'The ' + (LEVEL === 4 ? 'farmer\u2019s boy' : 'Bruiser') + ' still had ' + Math.max(1, Math.round(100 * (1 - boss.hp / BOSS.hp))) + '% of his health left. You keep your coins, but bagels and teeth are gone. '
@@ -5809,7 +5815,7 @@ function COMIC(P, closing, opt = {}){
     // the last word, big over the page
     let endCard = null;
     function theEnd(){
-      endCard = document.createElement('div'); endCard.className = 'bend'; endCard.textContent = closing;
+      endCard = document.createElement('div'); endCard.className = 'bend'; endCard.textContent = typeof closing === 'function' ? closing() : closing;
       page.appendChild(endCard);
       strip.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(.45)' }], { duration: 500, fill: 'forwards' });
       endCard.animate([{ transform: 'rotate(-3deg) scale(2.6)', opacity: 0 }, { transform: 'rotate(-3deg) scale(.95)', opacity: 1, offset: .72 }, { transform: 'rotate(-3deg) scale(1)', opacity: 1 }], { duration: 450, easing: 'ease-in', fill: 'forwards' });
@@ -5859,6 +5865,20 @@ const OUT4 = COMIC([
   { m: 'jout-4', t: 'The thing with the big stones in a circle. Tomorrow, 18:49.|Please don\u2019t take Daisy. Our wedding is on Friday!', x: 0.3, y: 0.02, w: 0.38, fz: .92 },
   { m: 'jout-5', t: 'Stonehenge it is, then.', x: 0.58, y: 0.03, w: 0.38 }
 ], 'To be continued...', { page: true, delay: [900, 1000] });
+// Endless Hordes' own comics (Roy 25 Dec, his eight panels and the lines agreed with him): the opening, when a run starts from
+// the menu, and the closing when her last heart goes, with how far she got and her best on the end card
+const EINT = COMIC([
+  { m: 'eint-1', t: 'House!', shout: 1, x: 0.62, y: 0.03, w: 0.34 },
+  { m: 'eint-2', t: 'Irina had won a weekend in Blackpool. Sea air, a stick of rock...', box: 1, x: 0.5, y: 0.03, w: 0.47 },
+  { m: 'eint-3', t: '...maybe a go on the donkeys.', box: 1, x: 0.03, y: 0.03, w: 0.4 },
+  { m: 'eint-4', t: 'A grand to whoever flattens the nan.', x: 0.03, y: 0.03, w: 0.45 },
+  { m: 'eint-5', t: 'Right then.', x: 0.56, y: 0.03, w: 0.3 }
+], null, { page: true, delay: [700, 900], tap: 'Tap to start' });
+const EOUT = COMIC([
+  { m: 'eout-1', t: 'Got \u2019er!', shout: 1, x: 0.62, y: 0.03, w: 0.32 },
+  { m: 'eout-2', t: 'All they got was her cardigan.', box: 1, x: 0.03, y: 0.03, w: 0.42 },
+  { m: 'eout-3', t: 'Same time next year, boys!', x: 0.03, y: 0.03, w: 0.45 }
+], () => 'Wave ' + (waveNo + 1) + '. Best: wave ' + Math.max(ENDLESS_BEST(), waveNo + 1), { page: true, delay: [700, 900] });
 // Jimmy's page before his fight (Roy 21 Dec, his three panels)
 const JIM = COMIC([
     { m: 'jim-1', t: 'Oi! Private property, nan!', shout: 1, x: 0.62, y: 0.03, w: 0.36 },
