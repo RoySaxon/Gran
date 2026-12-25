@@ -561,7 +561,7 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 .rico{background:url(ctl-ray.webp?v=25f) center/contain no-repeat}.rico.off{background-image:url(ctl-ray-grey.webp?v=25f)}
 #ray u{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fae2c,#9dff6a)}
 #ray.ready b{display:none}
-#ray s{position:absolute;left:100%;top:22px;margin-left:4px;font:700 22px/1 Georgia,serif;color:#fff;text-decoration:none;white-space:nowrap;text-shadow:0 2px 2px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.6)}
+#ray s{position:absolute;left:100%;top:18px;margin-left:4px;padding-left:22px;background:url(battery-ico.webp) left center/auto 28px no-repeat;line-height:30px;font:700 22px/1 Georgia,serif;color:#fff;text-decoration:none;white-space:nowrap;text-shadow:0 2px 2px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.6)}
 #ray s.none{color:#ff6b6b}
 /* Roy 23 Dec: the attack, Block and Teeth buttons see-through like the stick, pressed or not, so the scene shows behind them */
 #atk,#atk.on,#block,#block.on,#toss,#toss.on,#toss.art:not(.empty){opacity:.55}
@@ -4028,7 +4028,7 @@ function batteryStep(dt){
     if (p.t > p.at && Math.abs(granny.x - p.x) < 70){ batteries.splice(i, 1); setAmmo(rayAmmo() + 1);
       sfx('s_coin', { gap: 0, rate: 1.3 }); callout = { text: 'BATTERY|' + rayAmmo() + ' shot' + (rayAmmo() === 1 ? '' : 's'), t: 0 }; } }
 }
-const BATIMG = new Image();   // Roy's painted battery goes here when it comes (battery.webp); till then a drawn stand-in
+const BATIMG = new Image(); BATIMG.src = 'battery.webp';   // Roy's painted battery (26 Dec)
 function drawBatteries(){
   for (const p of batteries){ if (p.t < p.at) continue;
     const f = Math.min(1, (p.t - p.at) / 0.3), X = (p.x - camX) * s + jigX, Y = oy + (FEET.goon - 8 - 4 * Math.sin(p.t * 4) - 60 * (1 - f)) * s;
@@ -4197,7 +4197,7 @@ function canFly(dt){
 }
 // a plain silver can, no label, spinning end over end
 function drawCans(){
-  drawHeartPicks(); drawFlakes();
+  drawHeartPicks(); drawFlakes(); drawStink();
   // the alien's dropped ray guns, waiting on the ground for her
   for (const p of rayPicks){ if (p.t < p.at || !RAYIMG.complete || !RAYIMG.naturalWidth) continue; const k = 0.55 * s, w = RAYIMG.naturalWidth * k, h = RAYIMG.naturalHeight * k, X = (p.x - camX) * s + jigX, Y = oy + (FEET.goon + 4) * s;
     cx.save(); cx.globalAlpha = Math.min(1, (p.t - p.at) * 3) * (p.t > p.at + 12 ? Math.max(0, (p.at + 15 - p.t) / 3) : 1); cx.drawImage(RAYIMG, X - w / 2, Y - h, w, h);
@@ -4334,6 +4334,21 @@ const flakes = [];
 function dungShake(g){
   sfx('s_splat_small', { x: g.x, rate: 0.8, gap: 0 }); g.jig = 0.25;
   for (let k = 0; k < 9; k++) flakes.push({ x: g.x + rnd(-45, 45), y: FEET.granny - rnd(60, 230), vx: rnd(-90, 90), vy: rnd(-260, -60), r: rnd(5, 11), t: 0 });
+}
+// Roy 26 Dec: the smeared walk works with every weapon she holds: the smear on her, her steps slowed with her speed, two or
+// three flies buzzing round her head and stink lines wafting up off her, all fading as the dung does
+function drawStink(){
+  const g = granny; if (!(g.smear > 0) || g.mode === 'dungc' || over) return;
+  const now = performance.now() / 1000, a = Math.min(1, g.smear * 1.5), hx = (g.x - camX) * s + jigX, hy = oy + (FEET.granny - 285) * s;
+  cx.save(); cx.globalAlpha = a * 0.55; cx.strokeStyle = '#9db06a'; cx.lineWidth = 3 * s; cx.lineCap = 'round';
+  for (let k = 0; k < 3; k++){ const ph = (now * 0.6 + k / 3) % 1, x0 = hx + (k - 1) * 30 * s, y0 = oy + (FEET.granny - 150 - ph * 190) * s;
+    cx.globalAlpha = a * 0.55 * Math.sin(ph * Math.PI); cx.beginPath();
+    for (let j = 0; j <= 8; j++){ const yy = y0 - j * 7 * s, xx = x0 + Math.sin(j * 0.9 + now * 3 + k) * 7 * s; j ? cx.lineTo(xx, yy) : cx.moveTo(xx, yy); } cx.stroke(); }
+  for (let k = 0; k < 3; k++){ const t = now * (2.2 + k * 0.5) + k * 2.1, X = hx + Math.cos(t) * (34 + k * 9) * s, Y = hy + Math.sin(t * 1.7) * (16 + k * 4) * s - k * 10 * s;
+    cx.globalAlpha = a; cx.fillStyle = '#1a1a1a'; cx.beginPath(); cx.ellipse(X, Y, 3.6 * s, 2.6 * s, 0, 0, Math.PI * 2); cx.fill();
+    const fl = Math.abs(Math.sin(now * 60 + k)) * 4 * s; cx.fillStyle = 'rgba(230,240,255,.75)';
+    cx.beginPath(); cx.ellipse(X - 1.5 * s, Y - 3 * s, 2.6 * s, 1.2 * s + fl * 0.3, -0.5, 0, Math.PI * 2); cx.ellipse(X + 1.5 * s, Y - 3 * s, 2.6 * s, 1.2 * s + fl * 0.3, 0.5, 0, Math.PI * 2); cx.fill(); }
+  cx.restore();
 }
 function drawFlakes(){
   for (const f of flakes){ const a = Math.max(0, 1 - f.t / 0.9), X = (f.x - camX) * s + jigX, Y = oy + f.y * s;
