@@ -1131,7 +1131,8 @@ const ZSHEET = {};
 function zimImg(lv){
   lv = lv5(lv); if (!lv) return imgs.grannyC0;
   const k = 'grannyCz' + lv; if (imgs[k]) return imgs[k];
-  if (!ZSHEET[lv]){ ZSHEET[lv] = 1; const im = new Image(); im.decoding = 'async'; im.onload = () => { imgs[k] = im; }; im.onerror = () => { ZSHEET[lv] = 0; }; im.src = 'gC2-0-z' + lv + '.webp'; }
+  if (!ZSHEET[lv]){ ZSHEET[lv] = 1; const im = new Image(); im.decoding = 'async'; im.onload = () => { imgs[k] = im;
+      for (let j = 1; j <= UP_MAX; j++){ const kj = 'grannyCz' + j; if (j !== lv && j !== lv5(UPG.now('zim')) && imgs[kj]){ imgs[kj].src = ''; delete imgs[kj]; ZSHEET[j] = 0; } } };   /* the others let go (Roy 25 Dec, freezes) */ im.onerror = () => { ZSHEET[lv] = 0; }; im.src = 'gC2-0-z' + lv + '.webp'; }
   return imgs.grannyC0;
 }
 // the dentures by level: plain, plain, silver, gold, diamond-studded, flaming
@@ -2195,10 +2196,13 @@ function waveListE(i){
   return alienMaybe(out, i);
 }
 // whether a boss drops in this wave, and when: a few seconds after it starts, so the first foes are already about
-function endlessBossPlan(i){ wave.bossIn = i >= 1 && !boss && Math.random() < ENDLESS_BOSS ? 6 + Math.random() * 10 : -1; }
+// Roy 25 Dec (freezes): Jimmy and Trevor's sheets are the biggest the game has, so in Endless they load only when a boss is
+// planned for the wave, and are let go again once he's beaten
+function endlessBossPlan(i){ wave.bossIn = i >= 1 && !boss && Math.random() < ENDLESS_BOSS ? 6 + Math.random() * 10 : -1; if (wave.bossIn > 0) loadList(BOSS_LIST).catch(() => {}); }
 function endlessBossStep(dt){
   if (!ENDLESS || boss || !wave || !(wave.bossIn > 0)) return;
   wave.bossIn -= dt; if (wave.bossIn > 0) return;
+  if (!BOSS_LIST.every(([n]) => imgs[n])){ loadList(BOSS_LIST).catch(() => {}); wave.bossIn = 1; return; }   // not in yet: a moment longer
   wave.bossIn = -1; C4.trevorX = 0;
   const g = granny; let bx = g.x + 700; if (bx > BG_W - 200) bx = g.x - 700;
   boss = newBoss(bx); shocks.length = 0; boss.endless = true;
@@ -2206,7 +2210,7 @@ function endlessBossStep(dt){
   callout = { text: 'BOSS!', t: 0, life: 1.5, size: 190 }; shake = Math.max(shake, 0.25); sfx('s_wave', { rate: 0.85 });   // Roy 25 Dec: the brawl track carries on
 }
 // beaten in Endless: he lies there a moment and is gone; the wave goes on
-function endlessBossGone(){ boss = null; shocks.length = 0; document.body.classList.remove('boss'); MUSIC.play('waves', 0.5); }
+function endlessBossGone(){ freeList(BOSS_LIST); boss = null; shocks.length = 0; document.body.classList.remove('boss'); MUSIC.play('waves', 0.5); }
 // a countryside wave: two of each foe new to this wave, the rest drawn from every foe met so far, the throwers kept to the
 // wave's limit. Each foe's kind (him, her, third) keeps the stats it always had: the farmhands, the animals, the throwers
 function wave4(i){
@@ -3955,8 +3959,10 @@ function zapFly(c, i, dt){
 const RAY_TEST = true, RAY_NEED = 10, RAY_CD = 5, RAY_TAP = 0.15, RAY_STEP = 5, RAY_COIN = 100, RAY_PER = 0.2, RAY_CDL = 0.4;
 const RAYC = { base: 21000, n: 60, fire: 19, back: 44, fps: 30, muzzle: [71, -174] };   // Roy's second clip (GR1b), the bag taken out of her hand
 // Roy 25 Dec: with the test switch on he counts as having collected 35, so all five upgrades need only coins
-const rayCount = () => { let n = 0; try { n = +localStorage.getItem('gvh-rayguns') || 0; } catch (_){} return RAY_TEST ? Math.max(n, RAY_NEED + RAY_STEP * UP_MAX) : n; };
+const rayCount = () => { try { return +localStorage.getItem('gvh-rayguns') || 0; } catch (_){ return 0; } };
 const rayOpen = () => RAY_TEST || rayCount() >= RAY_NEED;
+// the test switch gives Roy every upgrade for coins alone; without it, each level needs its ray guns collected
+const rayHave = lv => RAY_TEST || rayCount() >= rayNeed(lv);
 const rayLv = () => Math.min(UP_MAX, UPG.get('ray') || 0), rayNeed = lv => RAY_NEED + RAY_STEP * (lv + 1);
 const rayCd = () => RAY_CD - RAY_CDL * Math.min(UP_MAX, UPG.now('ray') || 0);
 let rayAt = -99, tossHold = -1, rayShot = null, rayPend = false;
@@ -3983,7 +3989,15 @@ function rayPickStep(dt){
     if (p.t > p.at && Math.abs(granny.x - p.x) < 70){ rayPicks.splice(i, 1);
       const n = rayCount() + 1; try { localStorage.setItem('gvh-rayguns', String(n)); } catch (_){}
       sfx('s_coin', { gap: 0, rate: 0.8 }); sfx('s_heal', { gap: 0, rate: 1.3 });
-      callout = n === RAY_NEED ? { text: 'RAY GUN UNLOCKED|hold the denture button', t: 0, big: true } : { text: 'RAY GUN|' + Math.min(n, RAY_NEED) + ' / ' + RAY_NEED, t: 0 }; } }
+      callout = rayCallout(n); } }
+}
+// Roy 25 Dec: the count on a pickup means something at every stage: towards the unlock, then towards the next upgrade level
+function rayCallout(n){
+  if (n < RAY_NEED) return { text: 'RAY GUN|' + n + ' / ' + RAY_NEED, t: 0 };
+  if (n === RAY_NEED && !RAY_TEST) return { text: 'RAY GUN UNLOCKED|hold the denture button', t: 0, big: true };
+  const lv = rayLv(); if (lv >= UP_MAX) return { text: 'RAY GUN|fully upgraded', t: 0 };
+  const need = rayNeed(lv), have = Math.min(RAY_STEP, n - (need - RAY_STEP));
+  return have >= RAY_STEP ? { text: 'RAY GUN|level ' + (lv + 1) + ' ready on Upgrades', t: 0 } : { text: 'RAY GUN|' + have + ' / ' + RAY_STEP + ' to level ' + (lv + 1), t: 0 };
 }
 function rayFire(){
   if (over || !gameOn) return;
@@ -5434,9 +5448,9 @@ function renderShop(){
       on ? 'In hand' : own ? 'Yours' : w.price + ' coins', on ? 'eq' : !own && haul.penny < w.price ? 'no' : ''); }).join('')
     + row('bomb', '<span class="bico qico" aria-hidden="true" style="' + badgeIco(BADGE_ICO_BOMB, bombOn()) + '"></span><div class="sinfo"><b>Tzar Bomba</b><span class="sw">' + (bombOn() ? 'Unlocked' : 'Locked') + '</span></div>',
       bombOn() ? (bombUse() ? 'In hand' : 'Yours') : badgesGot() >= BOMB_AT ? 'Max the zimmer' : Math.min(badgesGot(), BOMB_AT) + ' / ' + BOMB_AT + ' badges', bombUse() ? 'eq' : bombOn() ? '' : 'no')
-    + (() => { const lv = rayLv(), open = rayOpen(), n = rayCount(), need = rayNeed(lv), can = open && lv < UP_MAX && n >= need && haul.penny >= RAY_COIN;
+    + (() => { const lv = rayLv(), open = rayOpen(), n = rayCount(), need = rayNeed(lv), can = open && lv < UP_MAX && rayHave(lv) && haul.penny >= RAY_COIN;
       return row('ray', '<span class="bico qico rico' + (open ? '' : ' off') + '" aria-hidden="true"></span><div class="sinfo"><b>Ray gun</b>' + (open ? pipsOf(lv) : '<span class="sw">Locked</span>') + '</div>',
-        !open ? Math.min(n, RAY_NEED) + ' / ' + RAY_NEED + ' ray guns' : lv >= UP_MAX ? 'Maxed' : n < need ? n + ' / ' + need + ' ray guns' : RAY_COIN + ' coins', can || lv >= UP_MAX ? '' : 'no'); })();
+        !open ? Math.min(n, RAY_NEED) + ' / ' + RAY_NEED + ' ray guns' : lv >= UP_MAX ? 'Maxed' : !rayHave(lv) ? n + ' / ' + need + ' ray guns' : RAY_COIN + ' coins', can || lv >= UP_MAX ? '' : 'no'); })();
   renderStage();
   STAGE.start();
 }
@@ -5454,7 +5468,7 @@ function renderStage(){
     if (!rayOpen()){ lvT = 'Locked: ' + Math.min(n, RAY_NEED) + ' of ' + RAY_NEED + ' ray guns collected'; label = 'Locked'; }
     else if (lv >= UP_MAX){ lvT = 'Level 5 of 5. Recharges in ' + rayCd().toFixed(1) + ' s'; label = 'Maxed'; }
     else { lvT = (lv ? 'Level ' + lv + ' of ' + UP_MAX : 'Not upgraded yet') + '. ' + n + ' ray guns collected, level ' + (lv + 1) + ' needs ' + need;
-      label = n < need ? 'Need ' + need + ' ray guns' : haul.penny < RAY_COIN ? 'Need ' + RAY_COIN + ' coins' : 'Upgrade: ' + RAY_COIN + ' coins'; attr = ['ray', 'ray']; can = n >= need && haul.penny >= RAY_COIN; }
+      label = !rayHave(lv) ? 'Need ' + need + ' ray guns' : haul.penny < RAY_COIN ? 'Need ' + RAY_COIN + ' coins' : 'Upgrade: ' + RAY_COIN + ' coins'; attr = ['ray', 'ray']; can = rayHave(lv) && haul.penny >= RAY_COIN; }
   } else if (k === 'bomb'){
     // no levels to buy: it unlocks by itself with 15 badges and a fully upgraded zimmer strike (Roy 20 Dec)
     const got = badgesGot(), zimMax = UPG.get('zim') >= UP_MAX;
@@ -5501,7 +5515,7 @@ if (shopEl) shopEl.addEventListener('click', e => {
   if (!b){ const r = t && t.closest ? t.closest('.srow[data-k]') : null; if (r) pickRow(r.dataset.k); return; }
   if (b.disabled) return;
   let got = null;
-  if (b.dataset.ray){ const lv = rayLv(); if (!rayOpen() || lv >= UP_MAX || rayCount() < rayNeed(lv) || haul.penny < RAY_COIN) return;
+  if (b.dataset.ray){ const lv = rayLv(); if (!rayOpen() || lv >= UP_MAX || !rayHave(lv) || haul.penny < RAY_COIN) return;
     setHaul('penny', haul.penny - RAY_COIN); UPG.set('ray', lv + 1); sfx('s_coin', { gap: 0, rate: 1.2 }); got = ['ray', 'Level ' + (lv + 1)]; }
   else if (b.dataset.q){ const k = b.dataset.q; if (UPG.hasQ(k) || haul.penny < Q_COST) return;
     setHaul('penny', haul.penny - Q_COST); UPG.buyQ(k); sfx('s_coin', { gap: 0, rate: 1.2 }); got = [k, 'No countdown']; }
@@ -6150,7 +6164,6 @@ const gameReady = INTRO.go.then(() => Promise.all(['sky', 'river', 'pave', 'shop
     .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV3.sheets }, (_, i) => load('goonw' + i, 'vB2-' + i + '.webp')))
     .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: FV.sheets }, (_, i) => load('fgoon' + i, 'fA2-' + i + '.webp')))
     .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: CV.sheets }, (_, i) => load('cgoon' + i, 'cA-' + i + '.webp')))))
-  .then(() => ENDLESS ? loadList(BOSS_LIST) : null)   // in Endless a boss can drop in any wave: his sheets are there from the start
   .then(() => { MUSIC.warm('waves'); warmUp(); MUSIC.preload(); });
 INTRO.wait(gameReady);
 Promise.all([gameReady, INTRO.done])
