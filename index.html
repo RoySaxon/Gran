@@ -15,6 +15,18 @@
 <link rel="preload" as="image" href="menu-logo.webp">
 <link rel="preload" as="image" href="menu-btn.webp">
 <script>
+/* Roy 26 Dec (the can man flickering): two of his walk frames reach a hair past the edge of his picture sheet. Safari then
+   draws nothing at all for that frame, so he vanished twice a step. Any cut that runs past a sheet's edge is trimmed to it here,
+   with the spot it lands on trimmed to match, so no frame anywhere can drop out like that */
+(function(){ const P = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (!P || P.__clamp) return; const d0 = P.drawImage; P.__clamp = 1;
+  P.drawImage = function(im, sx, sy, sw, sh, dx, dy, dw, dh){
+    if (arguments.length === 9){ const iw = im.naturalWidth || im.videoWidth || im.width, ih = im.naturalHeight || im.videoHeight || im.height;
+      if (iw && ih && (sx < 0 || sy < 0 || sx + sw > iw || sy + sh > ih)){ const kx = dw / sw, ky = dh / sh;
+        if (sx < 0){ dx -= sx * kx; sw += sx; sx = 0; } if (sy < 0){ dy -= sy * ky; sh += sy; sy = 0; }
+        if (sx + sw > iw) sw = iw - sx; if (sy + sh > ih) sh = ih - sy; if (sw <= 0 || sh <= 0) return;
+        dw = sw * kx; dh = sh * ky; }
+      return d0.call(this, im, sx, sy, sw, sh, dx, dy, dw, dh); }
+    return d0.apply(this, arguments); }; })();
 // Roy 24 Dec: the main menu's picture follows the level the game will start on; fetched early, this way round's first
 try { var L4 = /^[47]$/.test(localStorage.getItem('gvh-level') || ''); if (L4) document.documentElement.classList.add('lv4'); var LE = localStorage.getItem('gvh-level') === '7'; if (LE) document.documentElement.classList.add('lve');
   var pl = document.createElement('link'); pl.rel = 'preload'; pl.as = 'image';
@@ -3723,9 +3735,13 @@ function drawCallout(dt){
 }
 
 let last = 0;
+const coveredStreet = () => !!(document.getElementById('bpage') || document.getElementById('intro'));
 const streetHidden = () => { const m = document.getElementById('menu'); return !!(document.getElementById('bpage') || document.getElementById('intro') || (m && !m.hidden)); };
 let paused = false, gameOn = false;   // gameOn: the street has come up, after the intro
 function tick(now){
+  /* Roy 26 Dec (lag and a hot phone): never more than 60 pictures a second. A ProMotion screen can ask for 120, which is twice
+     the work for nothing the eye can follow in a brawler */
+  if (last && now - last < 15){ requestAnimationFrame(tick); return; }
   const dt0 = Math.min(0.05, (now - (last || now)) / 1000); last = now;
   if (paused){ requestAnimationFrame(tick); return; }   // everything stands still, and the picture stays as it was
   const dt = dt0 * (slow ? 0.3 : 1);
@@ -3752,7 +3768,7 @@ function tick(now){
   if (gx < viewW*0.38) camX = g.x - viewW*0.38;
   if (gx > viewW*0.55) camX = g.x - viewW*0.55;
   camX = Math.max(0, Math.min(maxCam, camX));
-  draw(dt0, true, dt);
+  if (!coveredStreet()) draw(dt0, true, dt);   // a comic page fills the screen: nothing behind it needs painting
   requestAnimationFrame(tick);
 }
 
@@ -5206,14 +5222,12 @@ function draw(dt0, live, dt){
   jigX = shake > 0 && SETTINGS.get('shake') ? Math.sin(performance.now() * 0.09) * 5 * (shake / 0.14) : 0;
   cx.setTransform(dpr,0,0,dpr,0,0);
   cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'medium';
-  const top = cx.createLinearGradient(0, 0, 0, Math.max(1, oy));
-  top.addColorStop(0, '#2a1650'); top.addColorStop(1, '#6b3b9e');
+  const top = draw.top && draw.topY === oy ? draw.top : (draw.topY = oy, draw.top = cx.createLinearGradient(0, 0, 0, Math.max(1, oy)), draw.top.addColorStop(0, '#2a1650'), draw.top.addColorStop(1, '#6b3b9e'), draw.top);   // made once, not every picture
   cx.fillStyle = '#1b0f2e'; cx.fillRect(0, 0, vw, vh);
   if (oy > 0){ cx.fillStyle = top; cx.fillRect(0, 0, vw, oy + 1); }
   const sh = BG_H * s, bot = oy + sh;
   if (bot < vh){
-    const g2 = cx.createLinearGradient(0, bot, 0, vh);
-    g2.addColorStop(0, '#2b1a3c'); g2.addColorStop(1, '#120a1f');
+    const g2 = draw.g2 && draw.g2k === bot + ':' + vh ? draw.g2 : (draw.g2k = bot + ':' + vh, draw.g2 = cx.createLinearGradient(0, bot, 0, vh), draw.g2.addColorStop(0, '#2b1a3c'), draw.g2.addColorStop(1, '#120a1f'), draw.g2);
     cx.fillStyle = g2; cx.fillRect(0, bot - 1, vw, vh - bot + 1);
   }
   drawStreet();
