@@ -1246,7 +1246,11 @@ const SHEET_SRC = k => k === 'teeth' ? 'teeth.webp' : (m => m ? { granny: 'gA2-'
 const SHEET_ASK = {};
 function fetchSheet(k){
   if (imgs[k] || SHEET_ASK[k]) return; const src = SHEET_SRC(k); if (!src) return; SHEET_ASK[k] = 1;
-  const im = new Image(); im.decoding = 'async'; im.onload = () => vivid(k, im).then(v => { if (!imgs[k]) imgs[k] = v; }); im.onerror = () => { SHEET_ASK[k] = 0; }; im.src = src;
+  const im = new Image(); im.decoding = 'async';
+  // Roy 26 Dec (stalls): decoded into a bitmap away from the game's own work, then put on the graphics chip once, before a move needs it
+  im.onload = () => (window.createImageBitmap ? createImageBitmap(im).then(b => b.width ? (im.src = '', b) : im, () => im) : Promise.resolve(im))
+    .then(b => vivid(k, b)).then(v => { if (!imgs[k]) imgs[k] = v; warmLater([v]); });
+  im.onerror = () => { SHEET_ASK[k] = 0; }; im.src = src;
 }
 const WEAP = () => WEAPONS[UPG.owns(UPG.now('eq')) && WEAPONS[UPG.now('eq')] ? UPG.now('eq') : 'bag'];
 const WEAP_BOUGHT = () => WEAPONS[UPG.owns(UPG.get('eq')) && WEAPONS[UPG.get('eq')] ? UPG.get('eq') : 'bag'];
@@ -2242,6 +2246,14 @@ function load(n, src){
   });
 }
 // draw every sheet once off screen before play, so each is already on the graphics chip the first time a move needs it
+// Roy 26 Dec (stalls when Jimmy came in or the bomb went off): a big sheet costs a hitch the first time it's drawn, while the phone
+// moves it onto its graphics chip. Sheets that turn up mid-game are drawn once off screen straight away, one per picture, so that
+// hitch is spread out and happens before anyone is looking at them
+const WARM = { c: null, q: [] };
+function warmLater(L){ for (const im of L) if (im) WARM.q.push(im); if (WARM.q.length && !WARM.on){ WARM.on = true; requestAnimationFrame(warmNext); } }
+function warmNext(){ const im = WARM.q.shift();
+  if (im){ try { if (!WARM.c){ WARM.c = document.createElement('canvas'); WARM.c.width = WARM.c.height = 8; } WARM.c.getContext('2d').drawImage(im, 0, 0, 8, 8); } catch (_){} }
+  if (WARM.q.length) requestAnimationFrame(warmNext); else WARM.on = false; }
 function warmUp(){
   const c = document.createElement('canvas'); c.width = c.height = 8;
   const x = c.getContext('2d');
@@ -2442,7 +2454,7 @@ function waveListE(i){
 // whether a boss drops in this wave, and when: a few seconds after it starts, so the first foes are already about
 // Roy 25 Dec (freezes): Jimmy and Trevor's sheets are the biggest the game has, so in Endless they load only when a boss is
 // planned for the wave, and are let go again once he's beaten
-function endlessBossPlan(i){ wave.bossIn = i >= 1 && !boss && Math.random() < ENDLESS_BOSS ? 6 + Math.random() * 10 : -1; if (wave.bossIn > 0) loadList(BOSS_LIST).catch(() => {}); }
+function endlessBossPlan(i){ wave.bossIn = i >= 1 && !boss && Math.random() < ENDLESS_BOSS ? 6 + Math.random() * 10 : -1; if (wave.bossIn > 0) loadList(BOSS_LIST).then(() => warmLater(BOSS_LIST.map(([n]) => imgs[n])), () => {}); }
 function endlessBossStep(dt){
   if (!ENDLESS || boss || !wave || !(wave.bossIn > 0)) return;
   wave.bossIn -= dt; if (wave.bossIn > 0) return;
@@ -3294,7 +3306,11 @@ const BOMB = { drop: 1.9, land: 3.1, out: 4.4, dustFps: 14, kZim: 2, fps: 20,   
 const BOOM = {"k":0.42,"fps":20,"f":[[0,0,66,59,-72,-138,156,140],[68,0,223,104,-274,-230,531,248],[293,0,291,144,-350,-318,694,342],[586,0,297,177,-357,-396,707,422],[885,0,312,203,-362,-462,742,484],[1199,0,347,225,-402,-518,826,536],[1548,0,370,244,-430,-566,880,580],[0,246,366,260,-428,-606,872,620],[368,246,371,274,-426,-640,884,652],[741,246,378,285,-440,-666,900,678],[1121,246,388,298,-448,-698,924,710],[1511,246,393,309,-456,-724,936,736],[0,557,384,319,-462,-748,914,760],[386,557,387,328,-468,-770,922,782],[775,557,386,338,-466,-792,920,804],[1163,557,365,346,-422,-812,868,824],[1530,557,371,353,-430,-830,884,840],[0,912,373,311,-437,-730,887,740],[375,912,378,283,-443,-664,899,674],[755,912,381,311,-446,-730,907,740],[1138,912,344,310,-410,-730,818,738],[1484,912,329,308,-408,-726,784,734],[0,1225,330,306,-406,-720,786,728],[332,1225,331,303,-404,-714,788,722],[665,1225,320,302,-376,-710,762,718],[987,1225,322,305,-378,-718,766,726],[1311,1225,323,309,-378,-728,768,736],[1636,1225,323,312,-380,-734,770,742],[0,1539,324,315,-380,-742,772,750],[326,1539,324,318,-380,-748,772,756],[652,1539,324,320,-380,-754,772,762],[978,1539,323,323,-378,-760,770,768],[1303,1539,323,323,-380,-764,770,770],[1628,1539,323,326,-382,-770,770,776],[0,1867,323,327,-384,-774,768,778],[325,1867,322,328,-386,-778,766,782],[649,1867,322,329,-387,-782,767,784],[973,1867,323,331,-388,-785,768,787],[1298,1867,324,331,-388,-788,771,788],[1624,1867,324,332,-388,-791,772,791],[0,2201,325,333,-388,-794,774,792],[327,2201,326,333,-388,-798,775,794],[655,2201,326,334,-387,-802,775,796],[983,2201,325,336,-386,-805,774,799],[1310,2201,325,337,-385,-808,773,802],[1637,2201,324,338,-384,-812,772,804],[0,2541,323,339,-382,-816,769,806],[325,2541,281,340,-308,-819,668,809],[608,2541,270,340,-304,-822,644,810],[880,2541,269,341,-300,-824,641,812],[1151,2541,269,341,-299,-827,640,813],[1422,2541,265,327,-290,-830,630,778],[1689,2541,264,323,-289,-832,629,770],[0,2884,265,320,-292,-834,630,762],[267,2884,265,289,-296,-762,630,688],[534,2884,264,289,-298,-762,629,689],[800,2884,182,218,-266,-702,434,519],[984,2884,131,55,-375,-136,311,130],[1117,2884,131,54,-376,-134,312,128]]};
 let boomImg = null, bombPic = null;
 const bombPicReady = () => { if (!bombPic){ bombPic = new Image(); bombPic.src = 'bomb-fall.webp'; } return bombPic.complete && bombPic.naturalWidth > 0; };
-const boomReady = () => { if (!boomImg){ boomImg = new Image(); boomImg.src = 'boom.webp'; } return boomImg.complete && boomImg.naturalWidth > 0; };
+const boomReady = () => { if (!boomImg){ const i = new Image(); i.decoding = 'async'; boomImg = i;
+    i.onload = () => { if (!window.createImageBitmap){ boomImg.ok = 1; warmLater([i]); return; }
+      createImageBitmap(i).then(b => { if (b.width){ b.ok = 1; boomImg = b; i.src = ''; } else i.ok = 1; warmLater([boomImg]); }, () => { i.ok = 1; warmLater([i]); }); };
+    i.src = 'boom.webp'; }
+  return !!boomImg.ok; };   // decoded into a bitmap before it's needed: the cloud is the biggest picture in the game
 function drawBoom(){
   const t = bombAt(); if (t < BOMB.land || !boomReady()) return;
   const i = Math.floor((t - BOMB.land) * BOOM.fps), F = BOOM.f[Math.min(i, BOOM.f.length - 1)];
@@ -3306,6 +3322,8 @@ function drawBoom(){
   cx.drawImage(boomImg, F[0], F[1], F[2], F[3], gx + F[4] * k, gy + F[5] * k, F[6] * k, F[7] * k);
   cx.globalAlpha = 1;
 }
+// Roy 26 Dec (the game stopped for a moment at the bomb): its pictures are fetched while her meter fills, not when she calls it
+function bombPrep(){ if (bombPrep.done || !bombOn() || rage < 0.35) return; bombPrep.done = true; bombClips(); warmLater([bombPic]); }
 const bombClips = () => { boomReady(); bombPicReady(); const ok = !!(imgs.grannyE9 && imgs.grannyE10); if (!ok){ fetchSheet('grannyE9'); fetchSheet('grannyE10'); } return ok; };
 // her frame while it plays: the call, held on its last frame until it lands, then the dust-off
 function bombFrame(){
@@ -3768,7 +3786,7 @@ function tick(now){
   }
   if (!over){ zimStep(dt * PACE); teethStep(dt * PACE); }
   if (zim && !zim.bomb){ const el = zimEl(); shake = Math.max(shake, el < CHARGE ? 0.06 : el < ZIM_END ? 0.12 : 0); }   // the street trembles while she's powered up
-  hud(); bossHud(); rayHud();
+  hud(); bossHud(); rayHud(); bombPrep();
   portraits();
   if (!streetHidden()) ambient(dt);   // Roy 19 Dec: no pigeon sounds under the story pages or the menu
   lootStep(dt);
