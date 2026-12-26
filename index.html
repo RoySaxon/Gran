@@ -559,7 +559,7 @@ body.boss #lapc{display:none!important}
 .ecard .epic{background-size:cover;background-position:50% 20%}
 .ecard h4{margin:0 0 4px;font:400 20px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.05em;color:#ffcf4a}
 .ecard p{margin:0 0 4px!important;font-size:13.5px;line-height:1.35}.ecard .ejab{font-style:italic;color:#ffe9a8}.ecard .enames{font-size:12px;color:#d9c9f2}
-.ecard.boss{border-color:#ff7a4a}.enote{font-size:13.5px;margin:0 0 12px!important}
+.ecard.boss{border-color:#ff7a4a}.ecard .estory{font-size:13px;color:#f1e8ff}.ecard canvas.ebc{background-color:rgba(0,0,0,.25)}.enote{font-size:13.5px;margin:0 0 12px!important}
 .lstory{margin:12px 0 4px;padding:10px 14px 12px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,207,74,.35);text-align:left}
 .lstory h3{margin:0 0 6px}.lstory p{margin:6px 0;line-height:1.4}.lstory .lgo{color:#ffcf4a;font-weight:bold;margin-top:8px}.lstory a{color:#ffcf4a}
 .mcoffee{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;background:#ffdd00;color:#14090a;text-decoration:none;
@@ -1693,7 +1693,8 @@ const MENU = (() => {
         { ty: 'him', name: 'Street lads', pic: 'face-bazza.webp', list: R1.him.map(e => e[0]), what: 'Sergei\u2019s crew. Fists, kicks and a lot of swagger.', jab: 'Thinks a tracksuit counts as armour.' },
         { ty: 'her', name: 'Sergei\u2019s girls', pic: 'face-chantelle.webp', list: R1.her.map(e => e[0]), what: 'Quick on their feet and quicker with a slap.', jab: 'Can start a fight in an empty room.' },
         { ty: 'third', name: 'Can men', pic: 'face-tash.webp', list: (R1.third || []).map(e => e[0]), what: 'Hang back and lob cans at her chest. Block them or jump them. Never more than two about at once.', jab: 'Never met a can he couldn\u2019t throw, or finish first.' },
-        { boss: true, name: 'Sergei the Bruiser', pic: 'bru-1.webp', what: 'The riverside boss. Punch combos, a ground slam that sends a shockwave along the pavement, and a charge only the raised zimmer can stop.', jab: 'Carries a grudge the way other men carry a wallet.' }],
+        { boss: 'sergei', name: 'Sergei the Bruiser', pic: 'bru-1.webp', what: 'The riverside boss. Punch combos, a ground slam that sends a shockwave along the pavement, and a charge only the raised zimmer can stop.', jab: 'Carries a grudge the way other men carry a wallet.',
+          story: 'Sergei grew up three streets from the river, and Irina pushed his pram up and down every one of them. He has run the high street since he was old enough to shave, collecting money from the shops, respect from the bus stops and a fresh scar from most weekends. His crew think he fears nothing. They have never seen his face when an old lady in a cardigan says his full name in that tone of voice.' }],
       4: [
         { ty: 'c4poacher', name: 'Poachers', pic: 'face-c4-poacher.webp', list: names(R4, 'poacher'), what: 'Tough farmhands with a sack and a mean jab.', jab: 'Sets traps for rabbits and keeps stepping in them.' },
         { ty: 'c4stag', name: 'Stag lads', pic: 'face-c4-stag.webp', list: names(R4, 'stag'), what: 'Still in last night\u2019s fancy dress, still swinging.', jab: 'Last night\u2019s antlers, this morning\u2019s regrets.' },
@@ -1703,10 +1704,15 @@ const MENU = (() => {
         { ty: 'c4sheep1', name: 'Rams', pic: 'face-c4-sheep1.webp', list: names(R4, 'sheep1'), what: 'Charge from a run-up, butt hard and spring back out of reach. Often skip clear of her blows.', jab: 'All horn, no manners.' },
         { ty: 'c4sheep3', name: 'Bell sheep', pic: 'face-c4-sheep3.webp', list: names(R4, 'sheep3'), what: 'Charge like the rams and ring the whole way.', jab: 'You\u2019ll hear her coming. You still won\u2019t get out of the way.' },
         { ty: 'c4goose3', name: 'Geese', pic: 'face-c4-goose3.webp', list: names(R4, 'goose3'), what: 'Go down easily but bite twice as hard, pecking in pairs.', jab: 'Flat cap, short fuse, no sense of personal space.' },
-        { ty: 'c4alien', name: 'Kev from Kepler', pic: 'face-c4-alien.webp', what: 'Turns up once every four waves. Ray gun at range, a probe up close, and his stray shots turn other foes into goo. Beamed up when he\u2019s beaten, leaving his ray gun behind.', jab: 'Came in peace, left in a beam.' },
-        { boss: true, name: 'Jimmy Le\u2019 Dimwuit and Trevor', pic: 'jim-1.webp', what: 'The countryside boss. Trevor tosses, charges and stamps until he bucks Jimmy off. Then Jimmy comes at her with a rake and a handful of dung.', jab: 'Jimmy has the rake. Trevor has the brains.' }]
+        { ty: 'c4alien', name: 'Kev from Kepler', pic: 'face-c4-alien.webp', what: 'Turns up once every four waves. Ray gun at range, a probe up close, and his stray shots turn other foes into goo. Beamed up when he\u2019s beaten, leaving his ray gun behind.', jab: 'Came in peace, left in a beam.',
+          story: 'Kev left Kepler to make one crop circle, a beginner\u2019s piece, nothing fancy. He got the angle wrong, ploughed his saucer into a field north of Scuffolk and has been stranded ever since, dressed in a flat cap and anorak he took off a scarecrow. His ship runs on cash, and word in the village is that a little old lady carries a fat purse of bingo winnings. Kev isn\u2019t a bad lad. He\u2019s just a very long way from home and very short of change.' },
+        { boss: 'jimmy', name: 'Jimmy Le\u2019 Dimwuit and Trevor', pic: 'jim-1.webp', what: 'The countryside boss. Trevor tosses, charges and stamps until he bucks Jimmy off. Then Jimmy comes at her with a rake and a handful of dung.', jab: 'Jimmy has the rake. Trevor has the brains.',
+          story: 'Jimmy has lived in Crapshoot all his life and has never once found it on a map. Somebody paid him in foreign notes he can\u2019t pronounce to keep nosy visitors off the farm, and he took the job very seriously, mostly by shouting. Trevor, his boar, carries him into battle with the patience of a saint right up to the moment he doesn\u2019t, which is usually halfway through the fight. Of the two, Trevor is the one with a plan. It mostly involves corn.' }]
     };
-    G[7] = [{ note: 'Endless Hordes throws everyone from the riverside and the countryside at her, Kev included once every four waves, with the odd boss dropping in.' }].concat(G[1].filter(e => !e.boss), G[4].filter(e => !e.boss));
+    const first = L => L.filter(e => e.boss).concat(L.filter(e => e.ty === 'c4alien'), L.filter(e => !e.boss && e.ty !== 'c4alien'));
+    G[1] = first(G[1]); G[4] = first(G[4]);
+    G[7] = [{ note: 'Endless Hordes throws everyone from the riverside and the countryside at her, Kev once in every four waves, and now and then a boss drops in.' }]
+      .concat(G[1].filter(e => e.boss), G[4].filter(e => e.boss), G[4].filter(e => e.ty === 'c4alien'), G[1].filter(e => !e.boss), G[4].filter(e => !e.boss && e.ty !== 'c4alien'));
     }
     let tab = LEVEL === 4 ? (ENDLESS ? 7 : 4) : 1, raf = 0, cans = [];
     const list = $('en-list'), tabs = $('en-tabs');
@@ -1719,7 +1725,7 @@ const MENU = (() => {
       const src = new Map([['goonv0', 'vA2-0.webp'], ['goonw0', 'vB2-0.webp'], ['fgoon0', 'fA2-0.webp'], ['cgoon0', 'cA-0.webp']].concat(GOON_LIST)); if (LEVEL === 4) src.set('c4-foes', 'c4-foes.webp');
       return [...want].filter(n => !imgs[n] && src.has(n)).map(n => [n, src.get(n)]);
     }
-    function letGo(){ if (mine.length && !gameOn){ freeList(mine); } mine = []; asked = ''; }
+    function letGo(){ if (mine.length && !gameOn){ freeList(mine); } mine = []; asked = ''; if (seen){ seen.disconnect(); seen = null; } for (const b of bobs) b.on = false; if (!gameOn) freeList(bmine); bmine = []; bobs = []; }
     // its own small loader: the game's waits for the title to finish, and this screen opens from the menu before that
     const peek = (n, src) => new Promise(ok => { if (imgs[n]) return ok(); const i = new Image();
       i.onload = () => { const keep = b => { if (!imgs[n]){ imgs[n] = b; mine.push([n, src]); } else if (b !== i && b.close) b.close(); ok(); };
@@ -1732,14 +1738,45 @@ const MENU = (() => {
       for (const b of tabs.querySelectorAll('[data-et]')) b.classList.toggle('on', +b.dataset.et === tab);
       cans = [];
       list.innerHTML = G[tab].map((e, i) => e.note ? '<p class="enote">' + e.note + '</p>'
-        : '<div class="ecard' + (e.boss ? ' boss' : '') + '">' + (e.ty && typeof TYPES !== 'undefined' && TYPES[e.ty] && ready(TYPES[e.ty]) ? '<canvas data-i="' + i + '" width="220" height="240"></canvas>' : '<span class="epic" style="background-image:url(' + e.pic + ')"></span>')
-          + '<div><h4>' + e.name + '</h4><p>' + e.what + '</p><p class="ejab">' + e.jab + '</p>' + (e.list && e.list.length ? '<p class="enames">' + e.list.join(', ') + '</p>' : '') + '</div></div>').join('');
-      for (const c of list.querySelectorAll('canvas')) cans.push({ c, e: G[tab][+c.dataset.i], t: Math.random() * 2 });
+        : '<div class="ecard' + (e.boss ? ' boss' : '') + '">' + (e.boss ? '<canvas class="ebc" data-b="' + i + '" width="220" height="240" style="background:url(' + e.pic + ') 50% 20%/cover"></canvas>' : '') + (e.boss ? '' : e.ty && typeof TYPES !== 'undefined' && TYPES[e.ty] && ready(TYPES[e.ty]) ? '<canvas data-i="' + i + '" width="220" height="240"></canvas>' : '<span class="epic" style="background-image:url(' + e.pic + ')"></span>')
+          + '<div><h4>' + e.name + '</h4><p>' + e.what + '</p>' + (e.story ? '<p class="estory">' + e.story + '</p>' : '') + '<p class="ejab">' + e.jab + '</p>' + (e.list && e.list.length ? '<p class="enames">' + e.list.join(', ') + '</p>' : '') + '</div></div>').join('');
+      for (const c of list.querySelectorAll('canvas[data-i]')) cans.push({ c, e: G[tab][+c.dataset.i], t: Math.random() * 2 });
+      bossCards();
+    }
+    // Roy 26 Dec: the bosses move too. Their sheets are the heaviest, so each is loaded only while its card is on the screen and
+    // let go as soon as it scrolls away (or the screen closes)
+    const BOSSA = {
+      sergei: () => ({ walk: BSEQ.walk, hit: BSEQ.combo, fps: 24, fr: f => { const F = BF(f); return F && { n: 'bru' + F[0], src: 'bA-' + F[0] + '.webp', x: F[1], y: F[2], w: F[3] * BV2.r, h: F[4] * BV2.r, ox: F[5], oy: F[6], dw: F[3], dh: F[4] }; } }),
+      jimmy: () => { const TV = C4M.types.trevor; return { walk: TV.walk, hit: TV.toss || TV.stamp || [], fps: 16, fr: i => { const q = C4M.frames[i]; if (!q) return null; const z = 1 / (q[7] || C4M.SC);
+        return { n: 'c4m-' + q[0], src: 'c4m-' + q[0] + '.webp' + C4M_V, x: q[1], y: q[2], w: q[3], h: q[4], ox: q[5] * z, oy: q[6] * z, dw: q[3] * z, dh: q[4] * z }; } }; } };
+    let bobs = [], seen = null, bmine = [];
+    function bossCards(){
+      if (seen) seen.disconnect(); bobs = [];
+      for (const c of list.querySelectorAll('canvas.ebc')){ const e = G[tab][+c.dataset.b]; let A = null; try { A = BOSSA[e.boss](); } catch (_){}
+        if (A && A.walk && A.walk.length) bobs.push({ c, A, on: false, t: Math.random() * 2, hmax: Math.max(...A.walk.map(f => (A.fr(f) || { dh: 300 }).dh)) }); }
+      if (!bobs.length || !window.IntersectionObserver) return;
+      seen = new IntersectionObserver(es => { for (const en of es){ const b = bobs.find(q => q.c === en.target); if (!b) continue; b.on = en.isIntersecting; if (b.on) bossLoad(b); else bossDrop(b); } });
+      for (const b of bobs) seen.observe(b.c);
+    }
+    function bossSheets(b){ const m = new Map(); for (const f of b.A.walk.concat(b.A.hit)){ const r = b.A.fr(f); if (r) m.set(r.n, r.src); } return [...m]; }
+    function bossLoad(b){ for (const [n, src] of bossSheets(b)) if (!imgs[n]) peekB(n, src); }
+    function bossDrop(b){ if (gameOn) return; const keep = new Set(); for (const q of bobs) if (q.on) bossSheets(q).forEach(([n]) => keep.add(n));
+      bmine = bmine.filter(([n, src]) => { if (keep.has(n)) return true; if (imgs[n]){ if (imgs[n].close) imgs[n].close(); delete imgs[n]; } return false; });
+      b.c.getContext('2d').clearRect(0, 0, b.c.width, b.c.height); }
+    const peekB = (n, src) => { const i = new Image(); i.onload = () => { const keep = x => { if (!imgs[n] && bobs.some(q => q.on)){ imgs[n] = x; bmine.push([n, src]); } else if (x.close) x.close(); };
+      if (window.createImageBitmap) createImageBitmap(i).then(x => { keep(x.width ? x : i); if (x.width) i.src = ''; }, () => keep(i)); else keep(i); }; i.src = src; };
+    function drawBoss2(b, now){
+      const cx2 = b.c.getContext('2d'), W = b.c.width, H = b.c.height, A = b.A, cyc = 2 + A.hit.length / A.fps, t = (now + b.t) % cyc;
+      const f = t < 2 ? A.walk[Math.floor(t * A.fps) % A.walk.length] : A.hit[Math.min(A.hit.length - 1, Math.floor((t - 2) * A.fps))], r = A.fr(f), im = r && imgs[r.n];
+      if (!im) return; b.c.style.backgroundImage = 'none';
+      const sc = H * 0.88 / b.hmax; cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, W, H);
+      cx2.setTransform(sc, 0, 0, sc, W / 2, H - 8); cx2.drawImage(im, r.x, r.y, r.w, r.h, r.ox, r.oy, r.dw, r.dh);
     }
     // each one walks on the spot for two seconds, swings once, and starts again
     function frame(ts){
       raf = requestAnimationFrame(frame);
       const now = ts / 1000;
+      for (const b of bobs) if (b.on) drawBoss2(b, now);
       for (const k of cans){
         const T = TYPES[k.e.ty], cx2 = k.c.getContext('2d'), W = k.c.width, H = k.c.height;
         const jab = (T.SEQ && T.SEQ.jab) || [], walk = T.walk || [], cyc = 2 + jab.length / 24, t = (now + k.t) % cyc;
