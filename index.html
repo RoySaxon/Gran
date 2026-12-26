@@ -2004,7 +2004,7 @@ const INTRO = (() => {
       const ready = () => { if (fin) return; fin = true; ok(o); };
       if (p.v){
         media = document.createElement('video');
-        media.muted = true; media.defaultMuted = true; media.playsInline = true; media.loop = true;   // Roy 24 Dec: the cutscenes' animations loop
+        media.muted = true; media.defaultMuted = true; media.playsInline = true; media.loop = LEVEL === 4;   // Roy 24 Dec: the cutscenes' animations loop. Roy 26 Dec: not on the riverside's intro: each plays once and holds its last frame
         media.setAttribute('muted', ''); media.setAttribute('playsinline', ''); media.setAttribute('webkit-playsinline', '');
         media.preload = 'auto';
         // it is set playing at once (phones load a muted clip only once it plays), then stopped at its first frame
@@ -3333,7 +3333,13 @@ function drawBoom(){
 // Roy 26 Dec: the zimmer strike and the bomb both readied as soon as play starts, so neither ever waits on a picture
 function bombPrep(){ if (bombPrep.done) return; bombPrep.done = true;
   const zl = lv5(UPG.now('zim')); if (zl) zimImg(zl); warmLater([imgs.grannyC0]);
-  if (bombOn()){ bombClips(); bombPicReady(); setTimeout(() => warmLater([bombPic]), 1500); } }
+  if (bombOn()){ bombClips(); bombPicReady(); setTimeout(() => warmLater([bombPic]), 1500); }
+  rayPrep(); }
+// Roy 26 Dec (on a fresh start the ray gun fired no beam and the goo was a plain blob): the gun's beam and goo pictures were only
+// loaded on the countryside's own page. Now, wherever the gun is unlocked and on, they and her firing clip are fetched as play starts
+function rayPrep(){ if (rayPrep.done || !rayOpen()) return; rayPrep.done = true;
+  if (!imgs.grannyE11) fetchSheet('grannyE11');
+  if (!imgs['c4-zap']) load('c4-zap', 'c4-zap.webp').then(() => warmLater([imgs['c4-zap']]), () => { rayPrep.done = false; }); }
 const bombClips = () => { boomReady(); bombPicReady(); const ok = !!(imgs.grannyE9 && imgs.grannyE10); if (!ok){ fetchSheet('grannyE9'); fetchSheet('grannyE10'); } return ok; };
 // her frame while it plays: the call, held on its last frame until it lands, then the dust-off
 function bombFrame(){
@@ -4353,7 +4359,7 @@ const rayEl = document.createElement('div'); rayEl.id = 'ray'; rayEl.innerHTML =
 let rayWas = '';
 function rayHud(){
   const on = rayOpen() && gameOn && !over;
-  if (on && !imgs.grannyE11) fetchSheet('grannyE11');
+  if (on) rayPrep();   // also when the gun is switched on mid-game
   const r = gCard.getBoundingClientRect(), up = !!(window.matchMedia && matchMedia('(orientation:portrait)').matches);
   // Roy 25 Dec: under her health and zimmer bars, top left. Roy 26 Dec: upright, the coin row and Slow-mo sit under her card,
   // so the gun goes on Slow-mo's row, just right of it
@@ -4702,9 +4708,15 @@ function bChoose(gap){
   const b = boss, r = Math.random();
   b.walkDir = 1; b.farT = 0;
   if (!bossOnScreen()){ bPlay('walk'); return; }
+  /* Roy 26 Dec: on foot Jimmy only ever seemed to sweep and fling dung (his lunge and his dung throw both use the sweep clip).
+     Up close he now brings the rake down overhead more often than he sweeps; a little further off he steps in and smashes;
+     the dung comes less often */
+  if (JIMB && jimOnFoot()){
+    if (gap <= BOSS.near + 40){ bPlay(r < 0.4 ? 'combo' : 'slam'); return; }
+    if (gap <= BOSS.near + 220 && r < 0.45){ bPlay('walk'); b.smashNext = true; return; }
+    if (Math.random() < JIMX.dung * 0.6){ b.dungTwice = Math.random() < JIMX.twice; bPlay('dung'); return; }
+  }
   if (gap <= BOSS.near + 40){ bPlay(r < 0.65 ? 'combo' : 'slam'); return; }
-  // Jimmy on foot, with her out of the rake's reach: a dung pat flung at her (two in a row now and then once he's riled)
-  if (JIMB && jimOnFoot() && Math.random() < JIMX.dung){ b.dungTwice = Math.random() < JIMX.twice; bPlay('dung'); return; }
   if (gap >= chargeGap()){ if (r < 0.6) bPlay('chargeIn'); else if (r < 0.75) bPlay('slam'); else bPlay('walk'); return; }
   bPlay(r < 0.85 ? 'walk' : 'slam');
 }
@@ -4741,7 +4753,8 @@ function bossStep(g, dt){
       // she keeps backing off: once she has stayed out of reach a while, he charges
       // (the time counts while he is still off screen too, but he only charges once she can see him coming)
       b.farT = gap >= chargeGap() ? (b.farT || 0) + dt : 0;
-      if (gap <= BOSS.near && bossOnScreen()) bPlay('walkOut');
+      if (b.smashNext && gap <= BOSS.near + 40 && bossOnScreen()){ b.smashNext = false; bPlay('slam'); }   // Jimmy stepping in for the overhead smash
+      else if (gap <= BOSS.near && bossOnScreen()) bPlay('walkOut');
       else if (b.farT >= BOSS.chaseFar && bossOnScreen() && gap > BOSS.contact + 120) bPlay('chargeIn');
       else if (stuck) bPlay('walkOut');
       break;
@@ -4962,6 +4975,18 @@ function drawJimmy(){
     const lean = a === 'chargeIn' || a === 'roar';
     if (clip(JT.guard[Math.floor(t * 10) % JT.guard.length], X, face, lean ? -0.06 : 0, lean ? -h * 0.03 : 0, a === 'roar' ? Math.sin(t * 40) * 3 : 0, JF)) return;
   }
+  // Roy 26 Dec: Trevor wasn't properly dazed when he ran into her raised zimmer. Now he rears back (his stagger clip), then stands
+  // reeling, swaying hard with stars circling over his head until he comes round
+  if (!onFoot && TV && TV.guard && (a === 'bumpZ' || a === 'bump' || a === 'daze')){
+    const q0 = C4M.frames[TV.guard[0]], kk0 = k / (q0[7] || C4M.SC), top = groundY + q0[6] * kk0, hh = q0[4] * kk0;
+    let drawn = false;
+    if (TV.stag && b.ct < TV.stag.length / 16) drawn = clip(once(TV.stag, 16), X, face);
+    if (!drawn){ const rr = Math.sin(t * 5.5) * 0.06, rx = Math.sin(t * 5.5) * hh * 0.05; drawn = clip(TV.guard[Math.floor(t * 6) % TV.guard.length], X, face, rr, rx, 0); }
+    if (drawn){ cx.setTransform(1, 0, 0, 1, 0, 0);
+      for (let i = 0; i < 4; i++){ const an = t * 4 + i * Math.PI / 2, sx2 = X + face * hh * 0.08 + Math.cos(an) * hh * 0.16, sy2 = top + hh * 0.06 + Math.sin(an) * hh * 0.04;
+        star(sx2, sy2, hh * (0.035 + 0.012 * Math.sin(an)), t * 6 + i); }
+      return; }
+  }
   if (!onFoot && TV && TV.guard){
     // Roy 24 Dec: Trevor had no reaction to a blow, and his dazed sway rocked him off his feet. A hit jolts them both back a
     // step with a shudder; bumped, dazed or staggered, he shakes his head on the spot; any tilt stays small so his feet stay down
@@ -5050,8 +5075,19 @@ let litVivid = false;   // set while Granny is drawn
 // Each spot: how far in front of her middle, how high, and its width and height, all as shares of her height
 const SMEAR = [[0.07, 0.87, 0.075, 0.05], [0.1, 0.67, 0.095, 0.11], [-0.03, 0.58, 0.06, 0.055], [0.13, 0.46, 0.07, 0.09], [0.02, 0.76, 0.05, 0.045], [0.16, 0.79, 0.045, 0.04], [-0.06, 0.4, 0.05, 0.06]];
 const SMEAR_DRIP = [[0.1, 0.56, 0.014, 0.05], [0.13, 0.36, 0.014, 0.06], [0.03, 0.7, 0.012, 0.04], [-0.03, 0.51, 0.012, 0.045]];
+/* Roy 26 Dec: the drawn smear looked awful. Now it's made of Roy's own painted dung pat (the one Jimmy throws), a few copies of
+   it, each turned and sized differently, stuck to her head, shoulder, chest and gown. They are painted onto her figure only, so
+   they follow every frame of every move with any weapon, and fade together as it wears off */
+const SMEAR_PATS = [[0.07, 0.88, 0.12, -0.5], [0.13, 0.68, 0.16, 0.35], [-0.05, 0.6, 0.12, 1.2], [0.1, 0.45, 0.15, -0.9], [0.02, 0.76, 0.09, 2.1], [0.17, 0.82, 0.08, 0.9]];
 function smearOn(c, x, y, H, face, a, seed){
   c.setTransform(1, 0, 0, 1, 0, 0);
+  const im = imgs['c4-shots'], r = C4.shots && C4.shots.mud;
+  if (im && r){ c.globalAlpha = Math.min(1, a * 1.3);
+    for (let i = 0; i < SMEAR_PATS.length; i++){ const p = SMEAR_PATS[i], jx = Math.sin(seed * 97 + i * 3.1) * 0.015 * H, jy = Math.sin(seed * 53 + i * 5.7) * 0.015 * H;
+      const w = p[2] * H, h = w * r[3] / r[2];
+      c.save(); c.translate(x + face * p[0] * H + jx, y - p[1] * H + jy); c.rotate(p[3] + Math.sin(seed + i) * 0.3); c.scale(face, 1);
+      c.drawImage(im, r[0], r[1], r[2], r[3], -w / 2, -h / 2, w, h); c.restore(); }
+    c.globalAlpha = 1; return; }
   const al = Math.min(0.9, a * 1.4), j = (i, n) => (Math.sin(seed * 97 + i * n) * 0.5) * 0.03 * H;   // each smear lands a little differently
   const blob = (L, col) => { c.fillStyle = col; for (let i = 0; i < L.length; i++){ const p = L[i];
     c.beginPath(); c.ellipse(x + face * p[0] * H + j(i, 3.1), y - p[1] * H + j(i, 5.7), p[2] * H, p[3] * H, j(i, 2.3) / H * 8, 0, Math.PI * 2); c.fill(); } };
