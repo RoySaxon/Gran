@@ -3885,7 +3885,7 @@ function grannyStep(g, dirIn, L, dt){
   const want = Math.abs(dirIn) > 0.15 ? (dirIn > 0 ? 1 : -1) : 0;
   g.lastWant = want;
   if (g.mode === 'clip'){
-    g.ct += dt;
+    g.ct += dt * dungK();   // her moves at 80% while there's dung on her
     const f = grannyFrame();
     if (!want) g.wantAt = 0;   // the stick let go during the move: the next push is a new one
     // the stick cuts off whatever she's doing (Roy): a flick for a kick at once, and a new push sideways (one that wasn't
@@ -4012,7 +4012,7 @@ function grannyStep(g, dirIn, L, dt){
   // the stick pushed about halfway walks her at her usual pace; pushed all the way she strolls faster,
   // her steps played faster to match, since they follow the ground she covers
   const push = want && Math.abs(dirIn) > 0.72 ? FAST_STROLL : 1;
-  let nx = Math.max(L.min, Math.min(L.max, g.x + g.mv * SPEED.granny * upK('speed') * (back ? 0.8 : 1) * (1 - (1 - JIMX.slow) * (g.smear || 0)) * push * dt));
+  let nx = Math.max(L.min, Math.min(L.max, g.x + g.mv * SPEED.granny * upK('speed') * (back ? 0.8 : 1) * dungK() * push * dt));
   // nothing holds her back from him: she can walk right up to him and on past, as in any brawler
   const moved = Math.abs(nx - g.x);
   // her steps play at the pace she covers ground, so her feet don't slide; at the edge of the street she shuffles on the spot
@@ -4623,6 +4623,8 @@ const BOSS = { hp: 30, staggerEvery: 4, flash: 0.12, near: 250, punchHurt: 1.25,
 // Roy 26 Dec: the dung slows her the whole time it's on her, by about a fifth at first, easing back to full speed as it wears off
 const DUNGC = { base: 22000, n: 29, fps: 24, hold: 2, fade: 0.5 };
 const flakes = [];
+// Roy 26 Dec: with dung on her she walks and fights at 80% of her speed, the whole time, until the last of it has faded
+const DUNG_SLOW = 0.8, dungK = () => granny.smear > 0 && granny.mode !== 'dungc' ? DUNG_SLOW : 1;
 function dungShake(g){
   sfx('s_splat_small', { x: g.x, rate: 0.8, gap: 0 }); g.jig = 0.25;
   for (let k = 0; k < 9; k++) flakes.push({ x: g.x + rnd(-45, 45), y: FEET.granny - rnd(60, 230), vx: rnd(-90, 90), vy: rnd(-260, -60), r: rnd(5, 11), t: 0 });
