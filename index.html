@@ -810,7 +810,7 @@ const ENDLESS_BOSS = 0.075;   // the chance, each wave from wave 2 on, of a boss
 const endlessK = i => 1 + 0.08 * i;   // how much harder each wave hits
 const ENDLESS_BEST = () => { try { return +localStorage.getItem('gvh-endless-best') || 0; } catch (_){ return 0; } };
 if (ENDLESS) document.body && document.body.classList.add('endless');
-if (LEVEL === 4){ const n = document.getElementById('bossname'); if (n) n.textContent = 'JIMMY LE\u2019 DIMWUIT'; }
+/* the boss's name over his bar is set by bossKind(), further down */
 // Roy's move clips for the countryside (21 Dec): frames on c4m sheets, kept at SC of the stills' size; per foe, which
 // frames make each move. Played at 12 a second
 // Roy 26 Dec: Kev is a far tougher foe and quicker on his feet: four times a quad yob's health (twice a poacher's),
@@ -1198,7 +1198,7 @@ const ZSHEET = {};
 function zimImg(lv){
   lv = lv5(lv); if (!lv) return imgs.grannyC0;
   const k = 'grannyCz' + lv; if (imgs[k]) return imgs[k];
-  if (!ZSHEET[lv]){ ZSHEET[lv] = 1; const im = new Image(); im.decoding = 'async'; im.onload = () => { imgs[k] = im;
+  if (!ZSHEET[lv]){ ZSHEET[lv] = 1; const im = new Image(); im.decoding = 'async'; im.onload = () => { (window.createImageBitmap ? createImageBitmap(im).then(b => b.width ? b : im, () => im) : Promise.resolve(im)).then(b => { imgs[k] = b; warmLater([b]); });
       for (let j = 1; j <= UP_MAX; j++){ const kj = 'grannyCz' + j; if (j !== lv && j !== lv5(UPG.now('zim')) && imgs[kj]){ imgs[kj].src = ''; delete imgs[kj]; ZSHEET[j] = 0; } } };   /* the others let go (Roy 25 Dec, freezes) */ im.onerror = () => { ZSHEET[lv] = 0; }; im.src = 'gC2-0-z' + lv + '.webp'; }
   return imgs.grannyC0;
 }
@@ -2454,12 +2454,14 @@ function waveListE(i){
 // whether a boss drops in this wave, and when: a few seconds after it starts, so the first foes are already about
 // Roy 25 Dec (freezes): Jimmy and Trevor's sheets are the biggest the game has, so in Endless they load only when a boss is
 // planned for the wave, and are let go again once he's beaten
-function endlessBossPlan(i){ wave.bossIn = i >= 1 && !boss && Math.random() < ENDLESS_BOSS ? 6 + Math.random() * 10 : -1; if (wave.bossIn > 0) loadList(BOSS_LIST).then(() => warmLater(BOSS_LIST.map(([n]) => imgs[n])), () => {}); }
+function endlessBossPlan(i){ wave.bossIn = i >= 1 && !boss && Math.random() < ENDLESS_BOSS ? 6 + Math.random() * 10 : -1;
+  if (wave.bossIn > 0){ wave.bossJim = Math.random() < 0.5; BOSS_LIST = BOSS_LISTS[wave.bossJim ? 'jimmy' : 'sergei'];   // Roy 26 Dec: Sergei drops in too, as often as Jimmy and Trevor
+    const L = BOSS_LIST; loadList(L).then(() => warmLater(L.map(([n]) => imgs[n])), () => {}); } }
 function endlessBossStep(dt){
   if (!ENDLESS || boss || !wave || !(wave.bossIn > 0)) return;
   wave.bossIn -= dt; if (wave.bossIn > 0) return;
   if (!BOSS_LIST.every(([n]) => imgs[n])){ loadList(BOSS_LIST).catch(() => {}); wave.bossIn = 1; return; }   // not in yet: a moment longer
-  wave.bossIn = -1; C4.trevorX = 0;
+  wave.bossIn = -1; C4.trevorX = 0; bossKind(!!wave.bossJim);
   const g = granny; let bx = g.x + 700; if (bx > BG_W - 200) bx = g.x - 700;
   boss = newBoss(bx); shocks.length = 0; boss.endless = true;
   document.body.classList.add('boss'); hudBoss = -1; bossHud();
@@ -3323,7 +3325,10 @@ function drawBoom(){
   cx.globalAlpha = 1;
 }
 // Roy 26 Dec (the game stopped for a moment at the bomb): its pictures are fetched while her meter fills, not when she calls it
-function bombPrep(){ if (bombPrep.done || !bombOn() || rage < 0.35) return; bombPrep.done = true; bombClips(); warmLater([bombPic]); }
+// Roy 26 Dec: the zimmer strike and the bomb both readied as soon as play starts, so neither ever waits on a picture
+function bombPrep(){ if (bombPrep.done) return; bombPrep.done = true;
+  const zl = lv5(UPG.now('zim')); if (zl) zimImg(zl); warmLater([imgs.grannyC0]);
+  if (bombOn()){ bombClips(); bombPicReady(); setTimeout(() => warmLater([bombPic]), 1500); } }
 const bombClips = () => { boomReady(); bombPicReady(); const ok = !!(imgs.grannyE9 && imgs.grannyE10); if (!ok){ fetchSheet('grannyE9'); fetchSheet('grannyE10'); } return ok; };
 // her frame while it plays: the call, held on its last frame until it lands, then the dust-off
 function bombFrame(){
@@ -4608,7 +4613,13 @@ function drawFlakes(){
   cx.globalAlpha = 1;
 }
 const JIMX = { parry: 0.3, counter: 0.5, dung: 0.45, twice: 0.35, dungHurt: 1.75, smearT: 7, slow: 0.78, dungW: 2.3 };
-if (LEVEL === 4) Object.assign(BOSS, { hp: 40, staggerEvery: 5, think: [0.55, 1.05] });
+/* Roy 26 Dec: Endless can drop in either boss, so which one is fighting is a switch (JIMB) and not the level. Sergei's numbers
+   are kept as they are written above; Jimmy's are laid over them */
+const BOSS_SERGEI = { hp: BOSS.hp, staggerEvery: BOSS.staggerEvery, think: BOSS.think.slice() }, BOSS_JIMMY = { hp: 40, staggerEvery: 5, think: [0.55, 1.05] };
+let JIMB = false;
+function bossKind(jim){ JIMB = !!jim; Object.assign(BOSS, jim ? BOSS_JIMMY : BOSS_SERGEI);
+  const n = document.getElementById('bossname'); if (n) n.textContent = jim ? 'JIMMY LE\u2019 DIMWUIT' : 'SERGEI THE BRUISER'; }
+bossKind(LEVEL === 4);
 // punishHits: that many of her blows up close (within punishNear) inside punishWithin seconds and he answers at once with
 // his ground slam, whatever he was doing (not while dazed, charging or getting up); she has to jump its shockwave
 const B_WALK_CLIP = 230;   // the ground his walk clip covers each second; slower than that, his steps are slowed to match
@@ -4646,14 +4657,14 @@ function bFrame(){
 // a cut to another of his moves; only the stop of his charge keeps his body where it was
 const B_SOUND = { chargeIn: ['s_windup'], daze: ['goon_stars'], bumpZ: ['s_thud', 0.15], roar: ['s_roar'], knock: ['s_thud', 0.45], fall: ['s_thud', 0.55] };
 function bPlay(name, keep){
-  if (LEVEL === 4 && name === 'chargeIn' && jimOnFoot()) name = 'poke';   // on foot Jimmy lunges with his rake instead of charging
+  if (JIMB && name === 'chargeIn' && jimOnFoot()) name = 'poke';   // on foot Jimmy lunges with his rake instead of charging
   const b = boss, before = bFrame(), x0 = b.x;
   const snd = B_SOUND[name]; if (snd) sfx(snd[0], { x: b.x, at: snd[1] || 0, gap: 0.3 });
   b.anim = name; b.seq = BSEQ[name]; b.ct = 0; b.done = {};
   // Roy 24 Dec, Jimmy and Trevor's own moves in place of the Bruiser's. Riding: Trevor's tusk toss (one blow that throws her back)
   // for the punches, his rear and stamp (a mud wave she jumps) for the slam, and his charge. On foot: Jimmy's low rake sweep
   // (she can jump it or block it), the overhead smash that only hits where the rake lands, and a rake poke lunge for the charge
-  if (LEVEL === 4){ b.punch = b.punchK = b.slamAt = b.tossK = b.how = b.reach = b.dungAt = null; b.noWave = false;
+  if (JIMB){ b.punch = b.punchK = b.slamAt = b.tossK = b.how = b.reach = b.dungAt = null; b.noWave = false;
     const foot = jimOnFoot(), J = foot && JIM_CLIP()[name], fr = (n, fps) => Math.floor(n * BV2.fps / fps);
     if (J){ b.seq = new Array(Math.ceil(J[0].length * BV2.fps / J[1])).fill(BSEQ.guard[0]);
       if (name === 'combo'){ b.punch = [fr(C4M.types.jimmy.sweepHit, J[1])]; b.punchK = 2; b.how = 'sweep'; b.reach = 330; }
@@ -4682,7 +4693,7 @@ function bChoose(gap){
   if (!bossOnScreen()){ bPlay('walk'); return; }
   if (gap <= BOSS.near + 40){ bPlay(r < 0.65 ? 'combo' : 'slam'); return; }
   // Jimmy on foot, with her out of the rake's reach: a dung pat flung at her (two in a row now and then once he's riled)
-  if (LEVEL === 4 && jimOnFoot() && Math.random() < JIMX.dung){ b.dungTwice = Math.random() < JIMX.twice; bPlay('dung'); return; }
+  if (JIMB && jimOnFoot() && Math.random() < JIMX.dung){ b.dungTwice = Math.random() < JIMX.twice; bPlay('dung'); return; }
   if (gap >= chargeGap()){ if (r < 0.6) bPlay('chargeIn'); else if (r < 0.75) bPlay('slam'); else bPlay('walk'); return; }
   bPlay(r < 0.85 ? 'walk' : 'slam');
 }
@@ -4731,7 +4742,7 @@ function bossStep(g, dt){
       (b.punch || B_PUNCH).forEach((i, k) => {
         if (n < i || b.done[k]) return;
         b.done[k] = true;
-        if (LEVEL === 4) sfx(b.tossK ? 's_thud' : 's_whoosh', { x: b.x, vary: 0.06 }); else sfx('bru_punch' + (k + 1), { x: b.x, str: 0.75 + 0.12 * k, vary: 0.04 });
+        if (JIMB) sfx(b.tossK ? 's_thud' : 's_whoosh', { x: b.x, vary: 0.06 }); else sfx('bru_punch' + (k + 1), { x: b.x, str: 0.75 + 0.12 * k, vary: 0.04 });
         if (gap < (b.reach || BOSS.near + 70) && (g.x - b.x) * b.face > -20){
           const r = grannyHurt(b, { dmg: BOSS.punchHurt * (b.punchK || 1) * bossK(), how: b.how || 'punch', x: b.x, combo: !b.tossK, knock: b.tossK || 0 });
           if (r === true || r === 'blocked'){ shake = r === true ? 0.12 : 0.06; spark = { x: b.x + b.face * 200, y: FEET.granny - 200, t: 0 }; }
@@ -4790,9 +4801,9 @@ function bossStep(g, dt){
       if (b.dazeT <= 0 || b.dazeLeft <= 0) bPlay('getUp');
       break;
     case 'knock':
-      if (LEVEL === 4 && end){ b.raged = true; b.inv = false; bGuard(); break; }   // Roy 24 Dec: no roar (that's Sergei's); he gets up and gets on with it
+      if (JIMB && end){ b.raged = true; b.inv = false; bGuard(); break; }   // Roy 24 Dec: no roar (that's Sergei's); he gets up and gets on with it
       // in the country: Trevor bucks Jimmy off and bolts; Jimmy lands behind him, a few steps back
-      if (LEVEL === 4 && !b.landed && b.ct >= jimThrowT()){ b.landed = true;
+      if (JIMB && !b.landed && b.ct >= jimThrowT()){ b.landed = true;
         b.trev = { x: b.x + b.face * 20, face: b.face, t0: performance.now() }; b.x = Math.max(150, Math.min(BG_W - 150, b.x - b.face * 175)); }
       if (end) bPlay('roar');
       break;
@@ -4827,7 +4838,7 @@ function hitBoss(n, opt = {}){
   // braced with his fists up for the slam he can't be hurt; once they hit the ground he is open again
   if (b.anim === 'slam' && !b.done.slam) return false;
   // Jimmy on foot, in his stance and facing her: some blows clack off his rake handle, and now and then he sweeps straight back
-  if (LEVEL === 4 && !opt.daze && !opt.noParry && b.raged && jimOnFoot() && ['guard', 'walk', 'walkOut'].includes(b.anim) && (granny.x - b.x) * b.face > 0 && Math.random() < JIMX.parry){
+  if (JIMB && !opt.daze && !opt.noParry && b.raged && jimOnFoot() && ['guard', 'walk', 'walkOut'].includes(b.anim) && (granny.x - b.x) * b.face > 0 && Math.random() < JIMX.parry){
     sfx('s_clang', { x: b.x, vary: 0.08, gap: 0.05 }); spark = { x: b.x + b.face * 90, y: FEET_BOSS - 170, t: 0 }; shake = Math.max(shake, 0.05);
     if (Math.random() < JIMX.counter){ b.face = granny.x > b.x ? 1 : -1; bPlay('combo'); }
     return false;
@@ -4845,7 +4856,7 @@ function hitBoss(n, opt = {}){
   if (Math.abs(granny.x - b.x) <= BOSS.punishNear && !['run', 'chargeIn', 'getUp'].includes(b.anim)){
     const now = b.clock || 0;
     b.closeHits = (b.closeHits || []).filter(t => now - t < BOSS.punishWithin); b.closeHits.push(now);
-    if (b.closeHits.length >= BOSS.punishHits){ b.closeHits = []; b.count = 0; b.face = granny.x > b.x ? 1 : -1; bPlay(LEVEL === 4 ? 'combo' : 'slam'); return true; }   // in the country: a sweep or a tusk toss back
+    if (b.closeHits.length >= BOSS.punishHits){ b.closeHits = []; b.count = 0; b.face = granny.x > b.x ? 1 : -1; bPlay(JIMB ? 'combo' : 'slam'); return true; }   // in the country: a sweep or a tusk toss back
   }
   b.count++;
   // nothing but the zimmer stops a charge
@@ -4860,7 +4871,7 @@ function grannyJolt(){
 // is seen later in the corn). Riding, his stills bob, rear back, lunge and wobble; Roy's clips play where there are some
 // Roy 23 Dec, Jimmy on foot: his clips for the rake sweep, the overhead smash, the hit (stars, stepping on his own rake and
 // going down flat), lying there, getting up, and his stance. Each is [frames, frames a second]
-const jimOnFoot = () => !!(boss && (boss.hp >= BOSS.hp / 2 || boss.dead) && C4M.types.jimmy && C4M.types.jimmy.sweep && (C4M.boss || []).every(i => imgs['c4m-' + i]));
+const jimOnFoot = () => !!(JIMB && boss && (boss.hp >= BOSS.hp / 2 || boss.dead) && C4M.types.jimmy && C4M.types.jimmy.sweep && (C4M.boss || []).every(i => imgs['c4m-' + i]));
 const JIM_CLIP = () => { const J = C4M.types.jimmy, F = J.fall;
   return JIM_CLIP.v || (JIM_CLIP.v = {
     combo: [J.sweep, 16], slam: [J.smash, 16], getUp: [J.up, 14], fall: [F, 14], poke: [J.sweep.slice(J.pokeFrom), 14],
@@ -4955,7 +4966,7 @@ function drawJimmy(){
 }
 function drawBoss(){
   const b = boss; if (!b) return;
-  if (LEVEL === 4 && imgs['c4-boss']) return drawJimmy();
+  if (JIMB && imgs['c4-boss']) return drawJimmy();
   const f = bFrame(), F = BF(f), im = imgs['bru' + F[0]]; if (!im) return;
   const face = b.face, k = s * dpr, r = BV2.r;
   const X = ((b.x - camX) * s + jigX) * dpr, groundY = (oy + FEET_BOSS * s) * dpr;
@@ -4978,7 +4989,7 @@ function drawShocks(){
     cx.save(); cx.globalAlpha = a;
     for (const side of [-1, 1]){
       const fx = sx(w.x0 + side * w.r);
-      cx.fillStyle = LEVEL === 4 ? 'rgba(110,72,38,.6)' : 'rgba(190,170,150,.55)';   // in the country, Trevor's stamp throws up mud
+      cx.fillStyle = JIMB ? 'rgba(110,72,38,.6)' : 'rgba(190,170,150,.55)';   // in the country, Trevor's stamp throws up mud
       for (let i = 0; i < 4; i++){ cx.beginPath(); cx.ellipse(fx - side * i * 18 * s, y - (12 + i * 9) * s, (34 - i * 5) * s, (16 - i * 2) * s, 0, 0, Math.PI * 2); cx.fill(); }
       cx.strokeStyle = 'rgba(30,20,20,.7)'; cx.lineWidth = Math.max(1.5, 3 * s); cx.beginPath();
       const x0 = sx(w.x0), n = Math.max(2, Math.floor(w.r / 40));
@@ -4996,7 +5007,9 @@ const C4M_ALL = Array.from({ length: 1 + Math.max(...C4M.frames.map(q => q[0])) 
 const GOON_LIST = LEVEL === 4 && !ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [].concat(ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [],
   Array.from({ length: GV.sheets }, (_, i) => ['goonv' + i, 'vA2-' + i + '.webp']), Array.from({ length: GV3.sheets }, (_, i) => ['goonw' + i, 'vB2-' + i + '.webp']),
   Array.from({ length: FV.sheets }, (_, i) => ['fgoon' + i, 'fA2-' + i + '.webp']), Array.from({ length: CV.sheets }, (_, i) => ['cgoon' + i, 'cA-' + i + '.webp']));
-const BOSS_LIST = [].concat(LEVEL === 4 ? (C4M.boss || []).map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : Array.from({ length: BV2.sheets }, (_, i) => ['bru' + i, 'bA-' + i + '.webp']), Array.from({ length: GG4.sheets }, (_, i) => ['grannyD' + i, 'gD-' + i + '.webp']));
+const BOSS_LISTS = { jimmy: (C4M.boss || []).map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]), sergei: Array.from({ length: BV2.sheets }, (_, i) => ['bru' + i, 'bA-' + i + '.webp']) };
+for (const k in BOSS_LISTS) BOSS_LISTS[k] = BOSS_LISTS[k].concat(Array.from({ length: GG4.sheets }, (_, i) => ['grannyD' + i, 'gD-' + i + '.webp']));
+let BOSS_LIST = BOSS_LISTS[LEVEL === 4 ? 'jimmy' : 'sergei'];   // in Endless it changes to whichever boss is on his way
 const loadList = L => Promise.all(L.filter(([n]) => !imgs[n]).map(([n, src]) => load(n, src)));
 SHEETS_READY = true;
 function freeList(L){ for (const [n] of L) if (imgs[n]){ if (imgs[n].close) imgs[n].close(); delete imgs[n]; } }
