@@ -714,7 +714,6 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
 <label for="set-sfx">Sound effects</label><input id="set-sfx" type="range" min="0" max="100" step="5"><output id="set-sfx-v"></output>
 <label>Screen shake</label><button class="mtog" id="set-shake" type="button" aria-pressed="true">On</button>
 <label>Vibration</label><button class="mtog" id="set-vib" type="button" aria-pressed="true">On</button>
-<label class="rayset" hidden>Ray gun</label><button class="mtog rayset" id="set-ray" type="button" aria-pressed="true" hidden>On</button>
 </div>
 <p class="mnote">Sound in the game's pause menu still turns all sound off and on. Settings are kept on this phone.</p>
 <button class="mb mlap1" type="button" id="m-lap1">Back to playthrough 1</button>
@@ -1679,11 +1678,6 @@ const MENU = (() => {
   const showTog = () => { if (!tog) return; const v = SETTINGS.get('shake'); tog.setAttribute('aria-pressed', v); tog.textContent = v ? 'On' : 'Off'; };
   showTog();
   if (tog) tog.addEventListener('click', () => { SETTINGS.set('shake', !SETTINGS.get('shake')); showTog(); sfx('s_tap', { gap: 0.1, flat: 1 }); });
-  const rtog = $('set-ray');
-  const showRay = () => { if (!rtog) return; const v = SETTINGS.get('ray'); rtog.setAttribute('aria-pressed', v); rtog.textContent = v ? 'On' : 'Off';
-    let un = false; try { un = rayUnlocked(); } catch (_){} for (const el of document.querySelectorAll('.rayset')) el.hidden = !un; };
-  if (rtog){ rtog.addEventListener('click', () => { SETTINGS.set('ray', !SETTINGS.get('ray')); showRay(); sfx('s_tap', { gap: 0.1, flat: 1 }); });
-    new MutationObserver(showRay).observe(rtog.closest('section') || document.body, { attributes: true, attributeFilter: ['class', 'hidden'] }); setTimeout(showRay, 0); }
   const vtog = $('set-vib');
   const showVib = () => { if (!vtog) return; const v = SETTINGS.get('vib'); vtog.setAttribute('aria-pressed', v); vtog.textContent = v ? 'On' : 'Off'; };
   showVib();
@@ -4251,7 +4245,8 @@ const RAYC = { base: 21000, n: 60, fire: 19, back: 44, fps: 30, muzzle: [71, -17
 // Roy 25 Dec: with the test switch on he counts as having collected 35, so all five upgrades need only coins
 const rayCount = () => { try { return +localStorage.getItem('gvh-rayguns') || 0; } catch (_){ return 0; } };
 const rayUnlocked = () => RAY_TEST || rayCount() >= RAY_NEED;
-// Roy 26 Dec: the gun, its battery count and the batteries foes drop only show up once it's unlocked and switched on (Settings)
+// Roy 26 Dec: the gun, its battery count and the batteries foes drop only show up once it's unlocked and switched on. The on/off
+// switch is on the Upgrades screen (a developer tool for Roy's testing: see DEV_TOOLS.md); off plays as if it were still locked
 const rayOpen = () => rayUnlocked() && SETTINGS.get('ray');
 // Roy 26 Dec: batteries are its ammunition. Once it's unlocked, a foe she puts out drops one now and then; each battery is one
 // shot. She starts with a few, and can carry so many. The count sits beside the gun icon, top left
@@ -5864,8 +5859,8 @@ function renderShop(){
       on ? 'In hand' : own ? 'Yours' : w.price + ' coins', on ? 'eq' : !own && haul.penny < w.price ? 'no' : ''); }).join('')
     + row('bomb', '<span class="bico qico" aria-hidden="true" style="' + badgeIco(BADGE_ICO_BOMB, bombOn()) + '"></span><div class="sinfo"><b>Tzar Bomba</b><span class="sw">' + (bombOn() ? 'Unlocked' : 'Locked') + '</span></div>',
       bombOn() ? (bombUse() ? 'In hand' : 'Yours') : badgesGot() >= BOMB_AT ? 'Max the zimmer' : Math.min(badgesGot(), BOMB_AT) + ' / ' + BOMB_AT + ' badges', bombUse() ? 'eq' : bombOn() ? '' : 'no')
-    + (() => { const lv = rayLv(), open = rayOpen(), n = rayCount(), need = rayNeed(lv), can = open && lv < UP_MAX && rayHave(lv) && haul.penny >= RAY_COIN;
-      return row('ray', '<span class="bico qico rico' + (open ? '' : ' off') + '" aria-hidden="true"></span><div class="sinfo"><b>Ray gun</b>' + (open ? pipsOf(lv) : '<span class="sw">Locked</span>') + '</div>',
+    + (() => { const lv = rayLv(), open = rayUnlocked(), n = rayCount(), need = rayNeed(lv), can = open && lv < UP_MAX && rayHave(lv) && haul.penny >= RAY_COIN;
+      return row('ray', '<span class="bico qico rico' + (open ? '' : ' off') + '" aria-hidden="true"></span><div class="sinfo"><b>Ray gun</b>' + (open ? (SETTINGS.get('ray') ? pipsOf(lv) : '<span class="sw">Switched off</span>') : '<span class="sw">Locked</span>') + '</div>',
         !open ? Math.min(n, RAY_NEED) + ' / ' + RAY_NEED + ' ray guns' : lv >= UP_MAX ? 'Maxed' : !rayHave(lv) ? n + ' / ' + need + ' ray guns' : RAY_COIN + ' coins', can || lv >= UP_MAX ? '' : 'no'); })();
   renderStage();
   STAGE.start();
@@ -5881,7 +5876,8 @@ function renderStage(){
     const lv = rayLv(), n = rayCount(), need = rayNeed(lv);
     name = 'Ray gun';
     what = 'The alien drops his ray gun when he is beamed up. Collect ' + RAY_NEED + ' and it is hers on every level: hold the denture button and she fires at every foe in front of her, twice as hard as her dentures. A foe it finishes turns to goo. Each upgrade needs ' + RAY_STEP + ' more ray guns collected and ' + RAY_COIN + ' coins, and makes it 20% harder and 0.4 s quicker to recharge.';
-    if (!rayOpen()){ lvT = 'Locked: ' + Math.min(n, RAY_NEED) + ' of ' + RAY_NEED + ' ray guns collected'; label = 'Locked'; }
+    if (rayUnlocked()) eqB = SETTINGS.get('ray') ? ['Switch off', 'rayoff'] : ['Switch on', 'rayon'];   // Roy's testing switch (DEV_TOOLS.md)
+    if (!rayUnlocked()){ lvT = 'Locked: ' + Math.min(n, RAY_NEED) + ' of ' + RAY_NEED + ' ray guns collected'; label = 'Locked'; }
     else if (lv >= UP_MAX){ lvT = 'Level 5 of 5. Recharges in ' + rayCd().toFixed(1) + ' s'; label = 'Maxed'; }
     else { lvT = (lv ? 'Level ' + lv + ' of ' + UP_MAX : 'Not upgraded yet') + '. ' + n + ' ray guns collected, level ' + (lv + 1) + ' needs ' + need;
       label = !rayHave(lv) ? 'Need ' + need + ' ray guns' : haul.penny < RAY_COIN ? 'Need ' + RAY_COIN + ' coins' : 'Upgrade: ' + RAY_COIN + ' coins'; attr = ['ray', 'ray']; can = rayHave(lv) && haul.penny >= RAY_COIN; }
@@ -5931,7 +5927,7 @@ if (shopEl) shopEl.addEventListener('click', e => {
   if (!b){ const r = t && t.closest ? t.closest('.srow[data-k]') : null; if (r) pickRow(r.dataset.k); return; }
   if (b.disabled) return;
   let got = null;
-  if (b.dataset.ray){ const lv = rayLv(); if (!rayOpen() || lv >= UP_MAX || !rayHave(lv) || haul.penny < RAY_COIN) return;
+  if (b.dataset.ray){ const lv = rayLv(); if (!rayUnlocked() || lv >= UP_MAX || !rayHave(lv) || haul.penny < RAY_COIN) return;
     setHaul('penny', haul.penny - RAY_COIN); UPG.set('ray', lv + 1); sfx('s_coin', { gap: 0, rate: 1.2 }); got = ['ray', 'Level ' + (lv + 1)]; }
   else if (b.dataset.q){ const k = b.dataset.q; if (UPG.hasQ(k) || haul.penny < Q_COST) return;
     setHaul('penny', haul.penny - Q_COST); UPG.buyQ(k); sfx('s_coin', { gap: 0, rate: 1.2 }); got = [k, 'No countdown']; }
@@ -5944,6 +5940,7 @@ if (shopEl) shopEl.addEventListener('click', e => {
   else if (b.dataset.wup){ const k = b.dataset.wup, lv = UPG.wl(k), cost = upCost(lv);
     if (!UPG.owns(k) || haul.penny < cost) return;
     setHaul('penny', haul.penny - cost); UPG.setWl(k, lv + 1); sfx('s_coin', { gap: 0, rate: 1.2 }); got = [k, lvWord(lv + 1)]; }
+  else if (b.dataset.eq === 'rayon' || b.dataset.eq === 'rayoff'){ SETTINGS.set('ray', b.dataset.eq === 'rayon'); sfx('s_tap', { gap: 0.1, flat: 1 }); }
   else if (b.dataset.eq === 'bomb' || b.dataset.eq === 'zim'){ const k = b.dataset.eq; if (!bombOn()) return; UPG.set('sp', k); got = [k, 'In hand']; }
   else if (b.dataset.eq){ const k = b.dataset.eq; if (!UPG.owns(k)) return; UPG.set('eq', k); sfx('s_tap', { gap: 0.1, flat: 1 }); got = [k, 'In hand']; }
   if (!gameOn) freshUpg();   // before the first fight: straight away. In a fight: from the next wave
