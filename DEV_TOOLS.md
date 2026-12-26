@@ -15,4 +15,4 @@ Every switch, shortcut and test button that is only there for Roy's testing. Eac
 11. Tap on Granny's picture fills her meter (for trying the zimmer strike and the bomb).
 12. The red "Granny frame … missing" note (a safety net for a frame error that couldn't be reproduced): keep the fallback, drop the note.
 
-Also before release, not developer tools: change the "Pleasureland" arcade sign and the emblem on the caped stag lad, and fill in COFFEE_URL.
+Also before release, not developer tools: fill in COFFEE_URL. (Roy 26 Dec: the Pleasureland sign and the coin stay as they are.)
