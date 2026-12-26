@@ -1966,7 +1966,7 @@ const INTRO = (() => {
   // the countryside opens with its own story pictures (Roy 22 Dec). Until his pictures come (c4intro-1 to 5), each panel
   // shows a stand-in from what's already here (fb), picked to fit its caption
   if (LEVEL === 4) P.splice(0, P.length,   // the six panels agreed with Roy, his pictures (22 Dec); fb: a stand-in if one is missing
-    { m: 'c4intro-1', fb: 'level-3', z: [[.5, .5, 1], [.5, .4, 1.08]], t: 'Skinny talked. He only needed a little bit of encouragement.', cap: 'tr', cw: .34 },
+    { m: 'c4intro-1', v: 1, rate: 1, once: 1, t: 'Skinny talked. He only needed a little bit of encouragement.', cap: 'tr', cw: .34 },   // Roy's animation (26 Dec): she steps out of the dark behind him. Plays once
     { m: 'c4intro-2', fb: 'level-3', z: [[.5, .5, 1], [.55, .45, 1.08]], t: 'A suspiciously oversized cucumber, a car battery and a few wires.', cap: 'tr', cw: .25 },
     { m: 'c4intro-3', fb: 'level-4', z: [[0, .5, 1.08], [1, .5, 1.08]], t: 'The locket was chugging towards Crapshoot.', cap: 'tl', cw: .5 },
     { m: 'c4intro-4', v: 1, rate: 1, t: 'A secluded village north of Scuffolk.', cap: 'br', cw: .4 },
@@ -2004,7 +2004,7 @@ const INTRO = (() => {
       const ready = () => { if (fin) return; fin = true; ok(o); };
       if (p.v){
         media = document.createElement('video');
-        media.muted = true; media.defaultMuted = true; media.playsInline = true; media.loop = LEVEL === 4;   // Roy 24 Dec: the cutscenes' animations loop. Roy 26 Dec: not on the riverside's intro: each plays once and holds its last frame
+        media.muted = true; media.defaultMuted = true; media.playsInline = true; media.loop = LEVEL === 4 && !p.once;   // Roy 24 Dec: the cutscenes' animations loop. Roy 26 Dec: not on the riverside's intro: each plays once and holds its last frame
         media.setAttribute('muted', ''); media.setAttribute('playsinline', ''); media.setAttribute('webkit-playsinline', '');
         media.preload = 'auto';
         // it is set playing at once (phones load a muted clip only once it plays), then stopped at its first frame
