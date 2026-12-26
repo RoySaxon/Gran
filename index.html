@@ -521,10 +521,28 @@ body.boss #wave,body.boss #foes,body.boss #queue{display:none!important}
 .stag{flex:none;font:400 15px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.04em;color:#ffe28a;white-space:nowrap}
 .stag.no{color:rgba(255,255,255,.45)}
 .stag.eq{color:#9fe870}
-@media (orientation:portrait){#menu .mcard.upg{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px;padding:8px}.upg .sinfo b{font-size:17px}.upg .pips i{width:11px}}
+@media (orientation:portrait){#menu .mcard.upg{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px;padding:8px}.upg .sinfo b{font-size:17px}.upg .pips i{width:11px}
+  /* Roy 26 Dec: upright, the item list fits its column, so it only ever scrolls up and down: each row's price or count goes
+     under its name, long names and labels wrap, the pips wrap if there are many, and nothing is wider than the column */
+  .upg .ulist{overflow-x:hidden;touch-action:pan-y}
+  .upg .ulist *{max-width:100%}
+  .upg .srow{flex-wrap:wrap;gap:3px 7px;padding:7px 8px;min-width:0}
+  .upg .sinfo b{font-size:16px;overflow-wrap:anywhere}
+  .upg .sinfo span.sw{overflow-wrap:anywhere}
+  .upg .pips{flex-wrap:wrap;gap:3px}.upg .pips i{width:10px;height:7px}
+  .upg .stag{flex:1 1 100%;white-space:normal;font-size:13px;line-height:1.15}
+  .upg .qico{width:28px;height:28px}.upg .qspin{width:24px;font-size:24px}
+}
 .msoon{text-align:center;font:400 30px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.08em;color:#ffcf4a;margin:10px 0 6px;transform:rotate(-2deg)}
 /* info */
 .mstory p{font-style:italic}
+@media (orientation:landscape){
+  /* Roy 26 Dec: in landscape a tapped level's story sits in its own block on the left, and the tiles move over to the right */
+  #m-levels .mcard.split{width:min(980px, 100%);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:14px;align-items:start}
+  #m-levels .mcard.split .lstory{grid-column:1;grid-row:1 / span 2;margin:0;position:sticky;top:0}
+  #m-levels .mcard.split .lgrid{grid-column:2;grid-row:1;padding:10px 12px}
+  #m-levels .mcard.split .mnote{grid-column:2;grid-row:2}
+}
 .lstory{margin:12px 0 4px;padding:10px 14px 12px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,207,74,.35);text-align:left}
 .lstory h3{margin:0 0 6px}.lstory p{margin:6px 0;line-height:1.4}.lstory .lgo{color:#ffcf4a;font-weight:bold;margin-top:8px}.lstory a{color:#ffcf4a}
 .mcoffee{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;background:#ffdd00;color:#14090a;text-decoration:none;
@@ -1651,12 +1669,12 @@ const MENU = (() => {
     $('lv-story-demo').hidden = playable; $('lv-story-go').hidden = !playable;
     const lk = $('lv-story-lock'); if (lk) lk.hidden = !(L.n === 7 && !endlessOpen());
     const bw = $('lv-story-best'); if (bw){ bw.hidden = L.n !== 7 || !ENDLESS_BEST(); bw.textContent = 'Best so far: wave ' + ENDLESS_BEST(); }
-    lvStory.hidden = false;
-    try { lvStory.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_){}
+    lvStory.hidden = false; if (lvStory.parentElement) lvStory.parentElement.classList.add('split');
+    if (!(window.matchMedia && matchMedia('(orientation:landscape)').matches)){ try { lvStory.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_){} }
   }
   let lvPick = 0;
   function renderLevels(){
-    const g = $('lv-grid'); if (!g) return; lvPick = 0; if (lvStory) lvStory.hidden = true;
+    const g = $('lv-grid'); if (!g) return; lvPick = 0; if (lvStory){ lvStory.hidden = true; if (lvStory.parentElement) lvStory.parentElement.classList.remove('split'); }
     const p = $('lv-pop'); if (p) p.hidden = true;   // the thank-you note never greets you on the way back in
     g.innerHTML = LEVELS.map(L => '<button class="ltile" type="button" data-lv="' + L.n + '">'
       + (L.pic ? '<img src="' + L.pic + '" alt="" decoding="async">' : '<span class="lq">' + (L.bonus ? '\u221e' : L.n) + '</span>')
