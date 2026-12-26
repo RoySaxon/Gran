@@ -4752,8 +4752,10 @@ function bChoose(gap){
      swept off her feet; the bag can't stop it. Missed altogether, he walks off his rake and treads on it (J4)
    - the dung toss (J5): digs it out, sniffs it, throws it. Blocked, it splats on the bag and none of it lands on her
    He often tries the same thing twice running, never three times. His clips play by their own clock; f is the clip's frame */
-const JIM2 = { reach: 330, hiAt: 67, hiMiss: 81, loAt: 63, loMiss: 74, dungAt: 105, dazeEnd: 69,
-  speed: { hi: 1.15, lo: 1.15, spin: 1.05, tread: 1.35, dung: 1.25, daze: 1, dazeOut: 1.2 }, hiHurt: 2.4, loHurt: 2.2, dazeT: 2.4 };
+/* Roy 26 Dec, after trying it: tougher, quicker, and he chases her down. He walks at 1.8 times his old pace, closes to arm's
+   length before he swings, thinks for a moment only, takes 70% of what her blows did, and his blows land harder */
+const JIM2 = { reach: 360, close: 230, hiAt: 67, hiMiss: 81, loAt: 63, loMiss: 74, dungAt: 105, dazeEnd: 69, walk: 1.8, tough: 0.7,
+  think: [0.15, 0.4], speed: { hi: 1.4, lo: 1.4, spin: 1.15, tread: 1.5, dung: 1.45, daze: 1, dazeOut: 1.3 }, hiHurt: 3.2, loHurt: 2.9, dazeT: 2.0 };
 const JT2 = () => { const T = C4M.types.jimmy2; return T && (C4M.boss || []).every(i => imgs['c4m-' + i]) ? T : null; };
 function j2at(part, t){   // the picture of a part at t seconds into it, by the clip's own frame numbers
   const P = JT2()[part === 'dazeOut' ? 'daze' : part], F = P.f, sp = JIM2.speed[part] || 1;
@@ -4764,7 +4766,7 @@ function j2at(part, t){   // the picture of a part at t seconds into it, by the 
 function jimChoose(gap){
   const b = boss, H = b.jimLast || [];
   let pick;
-  if (gap > JIM2.reach + 40){ if (Math.random() < 0.55){ bPlay('walk'); return; } pick = 'dung'; }
+  if (gap > JIM2.close + 30){ if (gap < 650 || Math.random() < 0.8){ bPlay('walk'); return; } pick = 'dung'; }
   else {
     const two = H.length >= 2 && H[0] === H[1] ? H[0] : null;
     if (H[0] && H[0] !== two && Math.random() < 0.4) pick = H[0];   // the same again, as he's forgotten he just tried it
@@ -4804,7 +4806,7 @@ function jimFootStep(b, g, dt, gap, face, edge){
 }
 const pingN = (n, L) => { const p = Math.max(1, 2 * L - 2), m = n % p; return m < L ? m : p - m; };
 const LANCE = { fps: 14.4, hitFps: 12, dazeFps: 9, away: 0.9 };   // Roy 26 Dec: his charge clip 20% quicker than painted (12 a second), the impact at its own pace
-function bGuard(){ bPlay('guard'); boss.think = rnd(BOSS.think[0], BOSS.think[1]); }
+function bGuard(){ bPlay('guard'); boss.think = JIMB && jimOnFoot() && JT2() ? rnd(JIM2.think[0], JIM2.think[1]) + 0.2 : rnd(BOSS.think[0], BOSS.think[1]); }
 function bDaze(){ const b = boss; b.dazeLeft = BOSS.dazeHits; b.dazeT = BOSS.dazeTime; bPlay('bumpZ', true); }
 function bossStep(g, dt){
   const b = boss; if (!b) return;
@@ -4833,12 +4835,12 @@ function bossStep(g, dt){
     case 'walk': {
       b.face = face;
       b.stepT = (b.stepT || 0) - dt * sp; if (b.stepT <= 0){ b.stepT = 0.5; if (bossOnScreen()) sfx('s_step', { x: b.x, vol: 0.45, vary: 0.08, gap: 0.2 }); }
-      const nx = edge(b.x + face * b.walkDir * BOSS.walk * sp * dt), stuck = nx === b.x;
+      const nx = edge(b.x + face * b.walkDir * BOSS.walk * (JIMB && jimOnFoot() && JT2() ? JIM2.walk : 1) * sp * dt), stuck = nx === b.x;
       b.x = nx;
       // she keeps backing off: once she has stayed out of reach a while, he charges
       // (the time counts while he is still off screen too, but he only charges once she can see him coming)
       b.farT = gap >= chargeGap() ? (b.farT || 0) + dt : 0;
-      if (JIMB && jimOnFoot() && JT2() && gap <= JIM2.reach - 40 && bossOnScreen()){ bPlay('guard'); b.think = rnd(0.25, 0.6); break; }   // in range: he stops and has a think
+      if (JIMB && jimOnFoot() && JT2() && gap <= Math.max(JIM2.close, BOSS.near + 10) && bossOnScreen()){ bPlay('guard'); b.think = rnd(JIM2.think[0], JIM2.think[1]); break; }   // up close: he stops and has a (short) think
       if (b.smashNext && gap <= BOSS.near + 40 && bossOnScreen()){ b.smashNext = false; bPlay('slam'); }   // Jimmy stepping in for the overhead smash
       else if (gap <= BOSS.near && bossOnScreen()) bPlay('walkOut');
       else if (b.farT >= BOSS.chaseFar && bossOnScreen() && gap > BOSS.contact + 120) bPlay('chargeIn');
@@ -4964,7 +4966,7 @@ function hitBoss(n, opt = {}){
     return false;
   }
   const before = b.hp;
-  b.hp = Math.min(BOSS.hp, b.hp + n * (opt.mult || 1)); b.flash = BOSS.flash; b.hitT = performance.now(); comboHit();
+  b.hp = Math.min(BOSS.hp, b.hp + n * (opt.mult || 1) * (JIMB && jimOnFoot() && JT2() ? JIM2.tough : 1));   // on foot he takes 70% (Roy 26 Dec: tougher) b.flash = BOSS.flash; b.hitT = performance.now(); comboHit();
   if (n === 1) rage = Math.min(1, rage + RAGE_GIVE);
   freeze = Math.max(freeze, 0.05);
   if (b.hp >= BOSS.hp){ HAPTIC.go('boss'); b.dead = true; b.face = granny.x > b.x ? 1 : -1; bPlay('fall'); freeze = 0.15; shake = 0.35; shocks.length = 0; dropCoins(b.x, BOSS.coinsLast * coinMul()); return true; }
@@ -4999,7 +5001,7 @@ const JIM_CLIP = () => { const J = C4M.types.jimmy, F = J.fall;
     stagger: [F.slice(0, 10).concat(F.slice(0, 9).reverse()), 18], dung: [J.sweep, 16],   // the dung flicked off the end of his rake sweep
     // a blocked charge or the zimmer: down he goes, onto his back
     bump: [F.slice(10, J.lie + 1), 14], bumpZ: [F.slice(J.down, J.lie + 1), 14] }); };
-const JIM_FOOT_K = 0.8;
+const JIM_FOOT_K = 0.9;   // Roy 26 Dec: on foot a touch bigger again (was 0.8)
 const jimThrowT = () => (C4M.types.trevor && C4M.types.trevor.throw ? C4M.types.trevor.throw.length / 16 : 0);
 function drawJimmy(){
   const b = boss, im = imgs['c4-boss'], B = C4.boss, onFoot = b.hp >= BOSS.hp / 2 || b.dead;
@@ -5053,7 +5055,7 @@ function drawJimmy(){
   // riding: Roy's gallop clip of Jimmy on Trevor (22 Dec), one stride looped, quicker when Trevor runs
   const JW = onFoot ? JT && JT.walk : TV && TV.walk;
   if (JW && imgs['c4m-' + C4M.frames[JW[0]][0]] && (a === 'walk' || a === 'walkOut' || a === 'run')){
-    if (clip(JW[Math.floor(t * (a === 'run' && !onFoot ? 18 : 12)) % JW.length], X, face, 0, 0, 0, onFoot ? JF : 1)) return;
+    if (clip(JW[Math.floor(t * (a === 'run' && !onFoot ? 18 : onFoot && JT2() ? 12 * JIM2.walk * 0.8 : 12)) % JW.length], X, face, 0, 0, 0, onFoot ? JF : 1)) return;
   }
   // riding: Roy's lance charge (26 Dec). Started part way in so the lance comes level as they reach her; if the run goes on (straight
   // through her and away), its last strides go on round. Blocked: the impact, as painted, then dazed and reeling
