@@ -380,9 +380,9 @@ body.boss #lapc{display:none!important}
      the playthrough line takes its old place under Unleash */
   #mmain{--sr:calc(14px + env(safe-area-inset-right))}
   #mmain .mmenu{right:var(--sr);top:calc(var(--top) + (var(--uw) - var(--mw)) * 178 / 760 / 2)}
-  /* Roy 26 Dec: the list sits towards the left of the Menu button, not down its middle */
-  #mmain .mlist{right:calc(var(--sr) + var(--mw) * .3);top:calc(var(--top) + (var(--uw) + var(--mw)) * 178 / 760 / 2 + 10px)}
-  #mmain .mlist #m-endless.mb.sm{align-self:flex-start}
+  /* Roy 26 Dec: the list sits towards the right of the Menu button, not down its middle */
+  #mmain .mlist{right:calc(var(--sr) + var(--mw) * .04);top:calc(var(--top) + (var(--uw) + var(--mw)) * 178 / 760 / 2 + 10px)}
+  #mmain .mlist #m-endless.mb.sm{align-self:flex-end}
   #mmain .mtap{right:calc(18px + env(safe-area-inset-right));bottom:max(12px, env(safe-area-inset-bottom))}
   #mmain .mlap{left:calc(var(--sl) + 6px);top:calc(var(--top) + var(--uw) * 178 / 760 + 10px);bottom:auto}
 }
@@ -401,8 +401,8 @@ body.boss #lapc{display:none!important}
   #mmain .mb.big:active{transform:translateX(-50%) scale(.94)}
   #mmain{--mw:calc(var(--w) * .56)}
   #mmain .mmenu{left:calc(50% - var(--w) / 2);top:calc(var(--top) + var(--w) * .45)}
-  #mmain .mlist{left:calc(50% - var(--w) / 2);top:calc(var(--top) + var(--w) * .45 + var(--mw) * 178 / 760 + 8px)}
-  #mmain .mlist #m-endless.mb.sm{align-self:flex-start}
+  #mmain .mlist{left:calc(50% - var(--w) / 2 + var(--mw) * .3);top:calc(var(--top) + var(--w) * .45 + var(--mw) * 178 / 760 + 8px)}   /* towards the right of Menu (Roy 26 Dec) */
+  #mmain .mlist #m-endless.mb.sm{align-self:flex-end}
   #mmain .mtap{left:0;right:0;text-align:center;bottom:calc(max(18px, calc(env(safe-area-inset-bottom) + 10px)) + var(--w) * .86 * .234 + 10px)}
   #mmain .mlap{left:0;right:0;text-align:center;bottom:calc(max(18px, calc(env(safe-area-inset-bottom) + 10px)) + var(--w) * .86 * .234 + 38px)}
 }
