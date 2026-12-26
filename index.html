@@ -3802,7 +3802,7 @@ let last = 0;
 const coveredStreet = () => !!(document.getElementById('bpage') || document.getElementById('intro'));
 const streetHidden = () => { const m = document.getElementById('menu'); return !!(document.getElementById('bpage') || document.getElementById('intro') || (m && !m.hidden)); };
 let paused = false, gameOn = false;   // gameOn: the street has come up, after the intro
-function tick(now){
+function tick(now){ bodyBusy = 0;
   /* Roy 26 Dec (lag and a hot phone): never more than 60 pictures a second. A ProMotion screen can ask for 120, which is twice
      the work for nothing the eye can follow in a brawler */
   if (last && now - last < 15){ requestAnimationFrame(tick); return; }
@@ -5056,7 +5056,7 @@ function drawShocks(){
 }
 // sheets for the fight: the street's goons are let go to make room for him, and loaded back for another go
 // in the country: the foes' clip sheets make way for Jimmy's and Trevor's (the street's goons and the Bruiser never load there)
-const C4M_V = '?v=25e';   // the clip sheets change whenever clips are added; a new tag stops a phone mixing old sheets with the new table
+const C4M_V = '?v=27d';   // the clip sheets change whenever clips are added; a new tag stops a phone mixing old sheets with the new table
 const C4M_ALL = Array.from({ length: 1 + Math.max(...C4M.frames.map(q => q[0])) }, (_, i) => i), C4M_FOES = C4M_ALL.filter(i => !(C4M.boss || []).includes(i));
 const GOON_LIST = LEVEL === 4 && !ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [].concat(ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [],
   Array.from({ length: GV.sheets }, (_, i) => ['goonv' + i, 'vA2-' + i + '.webp']), Array.from({ length: GV3.sheets }, (_, i) => ['goonw' + i, 'vB2-' + i + '.webp']),
@@ -5097,8 +5097,75 @@ const SMEAR_DRIP = [[0.1, 0.56, 0.014, 0.05], [0.13, 0.36, 0.014, 0.06], [0.03, 
    it, each turned and sized differently, stuck to her head, shoulder, chest and gown. They are painted onto her figure only, so
    they follow every frame of every move with any weapon, and fade together as it wears off */
 const SMEAR_PATS = [[0.07, 0.88, 0.12, -0.5], [0.13, 0.68, 0.16, 0.35], [-0.05, 0.6, 0.12, 1.2], [0.1, 0.45, 0.15, -0.9], [0.02, 0.76, 0.09, 2.1], [0.17, 0.82, 0.08, 0.9]];
-function smearOn(c, x, y, H, face, a, seed){
+/* Roy 26 Dec, his six painted splats (dung-splats.webp, keyed from his sheet): the pats looked stuck on a moving figure.
+   Each splat now rides a spot on her body as it is in that very frame. Every frame of hers is measured once (a 40x60
+   copy of it, read for where she is solid in eight bands from the top of her hair to her feet), and each splat keeps
+   its band and its place across her body, front or back. So it follows her head when she ducks, her chest when she
+   leans, the gown when she kicks; it turns with the line of her body there, widens and narrows with her, and is drawn
+   on her figure only, so it never hangs off the edge. The gown ones swing a little and lag behind sharp moves, and the
+   dripping ones run slowly down as it wears off. With any weapon: the bands are measured on her middle, not the reach */
+const SPLAT_R = [[0, 0, 240, 228], [242, 0, 240, 198], [484, 0, 240, 201], [726, 0, 234, 240], [962, 0, 240, 235], [1204, 0, 240, 199]];
+//               sprite, band (0 hair .. 1 feet), across (-1 back .. 1 front), size (of her height), turn, sway, drip
+const SPLATS = [[0, 0.06, 0.1, 0.17, -0.4, 0, 1], [3, 0.37, 0.3, 0.19, 0.5, 0, 0], [4, 0.47, 0.1, 0.2, 0.1, 0, 1],
+  [1, 0.4, -0.55, 0.21, -2.6, 0, 0], [5, 0.64, 0.3, 0.22, 0.2, 1, 0], [2, 0.82, -0.2, 0.15, 1.1, 1, 1]];
+const BODY = new Map(), BODY_N = 8;
+let bodyCv = null, bodyCx = null, bodyBusy = 0;
+function bodyOf(f, F){   // [top, bottom, [centre, half width] per band], in her frame's own units, or null till measured
+  const got = BODY.get(f); if (got) return got;
+  if (bodyBusy > 1) return null; bodyBusy++;   // at most two new frames measured per screen
+  try {
+    const img = imgs[GIMG(f)]; if (!img || !img.width) return null;
+    if (!bodyCv){ bodyCv = document.createElement('canvas'); bodyCv.width = 40; bodyCv.height = 60; bodyCx = bodyCv.getContext('2d', { willReadFrequently: true }); }
+    const W = 40, Hh = 60, gr = GRf(f); bodyCx.clearRect(0, 0, W, Hh);
+    bodyCx.drawImage(img, F[1], F[2], F[3] * gr, F[4] * gr, 0, 0, W, Hh);
+    const d = bodyCx.getImageData(0, 0, W, Hh).data, rows = [];
+    for (let y = 0; y < Hh; y++){ const xs = []; for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 90) xs.push(x); rows.push(xs); }
+    let y0 = rows.findIndex(r => r.length), y1 = Hh - 1; while (y1 > 0 && !rows[y1].length) y1--;
+    if (y0 < 0) return null;
+    const ux = F[3] / W, uy = F[4] / Hh, bands = [];
+    for (let i = 0; i < BODY_N; i++){
+      const a = Math.floor(y0 + (y1 - y0 + 1) * i / BODY_N), b = Math.max(a + 1, Math.floor(y0 + (y1 - y0 + 1) * (i + 1) / BODY_N));
+      const xs = []; for (let y = a; y < b; y++) for (const x of rows[y]) xs.push(x);
+      xs.sort((p, q) => p - q);
+      if (!xs.length){ bands.push(bands.length ? bands[bands.length - 1] : [F[5] + F[3] / 2, F[3] / 6]); continue; }
+      const q = p => xs[Math.min(xs.length - 1, Math.floor(xs.length * p))];   // her middle, not a rapier or a swung bag at full reach
+      const lo = q(0.2), hi = q(0.8);
+      bands.push([F[5] + ((lo + hi) / 2 + 0.5) * ux, Math.max(4, (hi - lo + 1) * ux * 0.62)]);
+    }
+    const out = [F[6] + y0 * uy, F[6] + (y1 + 1) * uy, bands]; BODY.set(f, out); return out;
+  } catch (_){ return null; }
+}
+function smearOn(c, x, y, H, face, a, seed, f, F, k, lean, g){
   c.setTransform(1, 0, 0, 1, 0, 0);
+  const sp = imgs['dung-splats'], B = sp && F && g && bodyOf(f, F);
+  if (sp && (B || (g && g.splat))){
+    const L = B || g.splat.B, now = performance.now() / 1000, wear = Math.max(0, Math.min(1, 1 - a));   // 0 fresh .. 1 nearly gone
+    if (B) g.splat = { B, f };
+    const top = L[0], bot = L[1], bands = L[2], ht = bot - top;
+    if (!g.splatS || g.splatS.seed !== seed) g.splatS = { seed, p: SPLATS.map(() => null) };
+    c.globalAlpha = Math.min(1, a * 1.6);
+    for (let i = 0; i < SPLATS.length; i++){
+      const P = SPLATS[i], R = SPLAT_R[P[0]], v = P[1] + Math.sin(seed * 41 + i * 2.7) * 0.025;
+      const bi = Math.max(0, Math.min(BODY_N - 1, Math.floor(v * BODY_N))), bn = bands[bi];
+      const up = bands[Math.max(0, bi - 1)], dn = bands[Math.min(BODY_N - 1, bi + 1)];
+      // its spot in her frame's units: in its band, so far across her, front or back
+      let fx = bn[0] + (P[2] + Math.sin(seed * 29 + i) * 0.12) * bn[1], fy = top + v * ht;
+      if (P[6]) fy += wear * ht * 0.035;                                   // running down as it wears off
+      const tilt = Math.atan2(dn[0] - up[0], Math.max(1, ht * 2 / BODY_N)); // the line of her body at that height
+      const wide = Math.max(0.78, Math.min(1.3, bn[1] / (ht * 0.11)));     // wider where she is wider
+      const tall = Math.max(0.85, Math.min(1.15, ht / 300));
+      // a little give: each splat eases to its new spot rather than jumping with her frames, and the gown swings
+      const S = g.splatS.p, q = S[i], tx = fx, ty = fy;
+      if (q){ q[2] = (tx - q[0]); q[0] += (tx - q[0]) * 0.6; q[1] += (ty - q[1]) * 0.6; } else S[i] = [tx, ty, 0];
+      const Q = S[i], swing = P[5] ? Math.sin(now * 5.2 + i * 1.7) * 0.09 - Math.max(-0.25, Math.min(0.25, Q[2] * 0.02)) : 0;
+      // to the layer: the same mapping as her frame (feet at x, y; her lean leaning it), turned to face her way
+      const sx = x + face * k * (Q[0] + lean * Q[1]), sy = y + k * Q[1];
+      const size = P[3] * H * (0.9 + 0.2 * ((seed * 7 + i * 0.37) % 1)), w = size * wide, h = size * R[3] / R[2] * tall * (P[6] ? 1 + wear * 0.22 : 1);
+      c.save(); c.translate(sx, sy); c.rotate(face * (tilt + swing) + P[4] * face + Math.sin(seed * 13 + i) * 0.35); c.scale(face, 1);
+      c.drawImage(sp, R[0], R[1], R[2], R[3], -w / 2, -h * (P[6] ? 0.3 : 0.5), w, h); c.restore();
+    }
+    c.globalAlpha = 1; return;
+  }
   const im = imgs['c4-shots'], r = C4.shots && C4.shots.mud;
   if (im && r){ c.globalAlpha = Math.min(1, a * 1.3);
     for (let i = 0; i < SMEAR_PATS.length; i++){ const p = SMEAR_PATS[i], jx = Math.sin(seed * 97 + i * 3.1) * 0.015 * H, jy = Math.sin(seed * 53 + i * 5.7) * 0.015 * H;
@@ -5186,7 +5253,7 @@ function drawGrannyAs(){
   lit((c, ox, oy2) => {
     c.setTransform(face * k, 0, face * k * lean, k, X - ox, groundY - oy2);
     c.drawImage(imgs[GIMG(f)], F[1], F[2], F[3] * GRf(f), F[4] * GRf(f), F[5], F[6], F[3], F[4]);
-  }, groundY - GG.height * k, groundY, frameBox(F, face, k, X, groundY), herSoot(), '', g.smear > 0 && g.mode !== 'dungc' ? (c, ox, oy2) => smearOn(c, X - ox, groundY - oy2, GG.height * k, face, g.smear, g.smearSeed || 0) : null);
+  }, groundY - GG.height * k, groundY, frameBox(F, face, k, X, groundY), herSoot(), '', g.smear > 0 && g.mode !== 'dungc' ? (c, ox, oy2) => smearOn(c, X - ox, groundY - oy2, GG.height * k, face, g.smear, g.smearSeed || 0, f, F, k, lean, g) : null);
   const xf = g.xf;
   if (xf && xf.t > 0 && GF(xf.f) && imgs[GIMG(xf.f)]){
     const G = GF(xf.f), X2 = ((xf.x - camX) * s + jigX) * dpr;
@@ -6699,7 +6766,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   .then(r => { const tryWarm = () => { if (!gameOn || document.getElementById('intro') || document.getElementById('bpage')) return setTimeout(tryWarm, 10000);
     try { (navigator.serviceWorker.controller || r.active).postMessage('warm'); } catch (_){} }; setTimeout(tryWarm, 30000); }).catch(() => {});
 const gameReady = INTRO.go.then(() => Promise.all((LEVEL === 4 ? ['bird', 'pickups', 'teeth', 'zimmer'] : ['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer']).concat(   // Roy 25 Dec (freezes): the riverside's own pictures only on the riverside
-LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4-shots', 'c4-inn', 'c4-zap', 'c4-fence'].filter(n => ENDLESS ? (n !== 'c4-geese' && n !== 'c4-inn') : n !== 'c4-fence').concat(C4M_FOES.map(i => 'c4m-' + i)) : []).map(n => load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (n.startsWith('c4m-') ? C4M_V : (ENDLESS && ESRC[n] ? '?v=e2' : '')))).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
+LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4-shots', 'c4-inn', 'c4-zap', 'c4-fence', 'dung-splats'].filter(n => ENDLESS ? (n !== 'c4-geese' && n !== 'c4-inn') : n !== 'c4-fence').concat(C4M_FOES.map(i => 'c4m-' + i)) : []).map(n => load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (n.startsWith('c4m-') ? C4M_V : (ENDLESS && ESRC[n] ? '?v=e2' : '')))).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
     .concat(Array.from({ length: GG2.sheets }, (_, i) => load('grannyB' + i, 'gB3-' + i + '.webp')))
     .concat(Array.from({ length: GG3.sheets }, (_, i) => load('grannyC' + i, 'gC2-' + i + '.webp')))
     .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV3.sheets }, (_, i) => load('goonw' + i, 'vB2-' + i + '.webp')))
