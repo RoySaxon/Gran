@@ -156,6 +156,7 @@ body.boss #hearts,body.endless #hearts{display:flex}   /* Roy 25 Dec: three hear
 #combo.hot{color:#ff9a2e}#combo.fire{color:#ff4a3a}
 #combo.pop b{animation:pop .3s ease-out}
 #combo i{display:block;font-style:normal;font-size:15px;color:#fff}
+#combo{font-size:13px}#combo b{font-size:36px!important}#combo i{font-size:12px}   /* Roy 26 Dec: on the ray gun's row, a size down */
 #slow{pointer-events:auto;min-height:40px;font:inherit;color:#fff;cursor:pointer}
 /* Roy 20 Dec: pause is a small round button just above the action buttons */
 #pbtn{position:fixed;right:calc(48px + env(safe-area-inset-right));bottom:calc(226px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:50%;z-index:3;background:rgba(20,10,40,.62);border:2px solid rgba(255,255,255,.45);pointer-events:auto;touch-action:manipulation;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.45)}
@@ -550,6 +551,15 @@ body.boss #lapc{display:none!important}
   #m-levels .mcard.split .lgrid{grid-column:2;grid-row:1;padding:10px 12px}
   #m-levels .mcard.split .mnote{grid-column:2;grid-row:2}
 }
+/* Roy 26 Dec: the Enemies screen, under a brass button in Info */
+#menu .mcard .einfo{display:block;width:min(260px, 70%);margin:0 auto 14px;--fs:22px}
+.etabs{display:flex;gap:8px;margin:0 0 12px}.etabs .mb{flex:1 1 0;--fs:min(4.6vw, 19px);opacity:.6}.etabs .mb.on{opacity:1}
+.ecard{display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,207,74,.3)}
+.ecard canvas,.ecard .epic{flex:none;width:110px;height:120px;border-radius:10px;background:radial-gradient(ellipse at 50% 85%,rgba(255,207,74,.18),rgba(0,0,0,0) 70%),rgba(0,0,0,.25)}
+.ecard .epic{background-size:cover;background-position:50% 20%}
+.ecard h4{margin:0 0 4px;font:400 20px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.05em;color:#ffcf4a}
+.ecard p{margin:0 0 4px!important;font-size:13.5px;line-height:1.35}.ecard .ejab{font-style:italic;color:#ffe9a8}.ecard .enames{font-size:12px;color:#d9c9f2}
+.ecard.boss{border-color:#ff7a4a}.enote{font-size:13.5px;margin:0 0 12px!important}
 .lstory{margin:12px 0 4px;padding:10px 14px 12px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,207,74,.35);text-align:left}
 .lstory h3{margin:0 0 6px}.lstory p{margin:6px 0;line-height:1.4}.lstory .lgo{color:#ffcf4a;font-weight:bold;margin-top:8px}.lstory a{color:#ffcf4a}
 .mcoffee{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;background:#ffdd00;color:#14090a;text-decoration:none;
@@ -698,15 +708,18 @@ body.boss #lapc{display:none!important}
 <div class="mrow"><span class="ic"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="rgba(20,10,40,.5)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/><path d="M14 30l7-6v12z" fill="#ffcf4a"/><path d="M46 30l-7-6v12z" fill="#ffcf4a"/><circle cx="30" cy="30" r="11" fill="#d9c8ff" stroke="#9a7ad6" stroke-width="2"/></svg></span><p><b>Walk.</b> Push the stick left or right.</p></div>
 <div class="mrow"><span class="ic"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="rgba(20,10,40,.5)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/><path d="M30 12l-6 7h12z" fill="#ffcf4a"/><circle cx="30" cy="21" r="11" fill="#d9c8ff" stroke="#9a7ad6" stroke-width="2"/></svg></span><p><b>Jump kick.</b> Flick the stick up. It also clears the Bruiser's shockwave.</p></div>
 <div class="mrow"><span class="ic"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="rgba(20,10,40,.5)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/><path d="M30 48l-6-7h12z" fill="#ffcf4a"/><circle cx="30" cy="39" r="11" fill="#d9c8ff" stroke="#9a7ad6" stroke-width="2"/></svg></span><p><b>Sweep kick.</b> Flick the stick down. A spinning low kick that hits both sides.</p></div>
-<div class="mrow"><span class="ic"><span class="kb sw">Swing</span></span><p><b>Bag swing.</b> Tap Swing. Keep tapping for a combo. With a weapon from Upgrades in her hand, the button reads Jab, Flail or Stab instead.</p></div>
-<div class="mrow"><span class="ic"><span class="kb sw full">Swing</span></span><p><b>Zimmer strike.</b> When the rage meter is full, the attack button turns into the gold zimmer coin: hold it through the 3, 2, 1. It flattens everyone on screen.</p></div>
-<div class="mrow"><span class="ic"><span class="kb bl">Block</span></span><p><b>Block.</b> Hold Block to put the bag up. Against the Bruiser she raises the zimmer, the only thing that stops his charge.</p></div>
-<div class="mrow"><span class="ic"><span class="kb te">Teeth</span></span><p><b>Teeth.</b> Throws her dentures. Each throw uses one of the teeth she has collected.</p></div>
-<div class="mrow"><span class="ic"><i class="mpick" style="width:26.3px;background-position:0px 0"></i></span><p><b>Pick-ups.</b> Walk over pennies, bagels and teeth to collect them. Eat bagels in the break between waves to heal.</p></div>
-<div class="mrow"><span class="ic"><span class="kb sw" style="font:400 20px/1 'Bangers','Impact',system-ui,sans-serif">x6</span></span><p><b>Combo.</b> Every hit she lands without being hurt adds to the combo. Over 5 hits, a goon she finishes off drops an extra coin. Over 10, two extra.</p></div>
+<div class="mrow"><span class="ic"><span class="kb sw">Swing</span></span><p><b>Attack.</b> Tap the attack button to swing her bag, and keep tapping for a combo. A weapon from Upgrades takes the bag's place, and the button shows what she's holding.</p></div>
+<div class="mrow"><span class="ic"><span class="kb sw full">Swing</span></span><p><b>Zimmer strike.</b> When the rage meter is full, the attack button turns gold. Hold it through the 3, 2, 1 and she flattens everyone on screen. Once the Tzar Bomba is unlocked, the same hold calls it in instead.</p></div>
+<div class="mrow"><span class="ic"><span class="kb bl">Block</span></span><p><b>Block.</b> Hold Block to put the bag up. Against a boss she raises the zimmer, the only thing that stops a charge.</p></div>
+<div class="mrow"><span class="ic"><span class="kb te">Teeth</span></span><p><b>Dentures.</b> Tap to throw her dentures. Each throw uses one of the teeth she has collected.</p></div>
+<div class="mrow"><span class="ic"><span class="bico qico rico" aria-hidden="true"></span></span><p><b>Ray gun.</b> Once she has collected 10 ray guns from the alien, hold the denture button and she fires a beam across the screen in front of her. Each shot uses a battery, and the gun needs a few seconds to recharge. The gun and its batteries show under her bars.</p></div>
+<div class="mrow"><span class="ic"><i class="mpick" style="width:26.3px;background-position:0px 0"></i></span><p><b>Pick-ups.</b> Walk over them to collect them: pennies, bagels and teeth from the goons, batteries once she has the ray gun, and a ray gun from the alien. If she has lost a heart, the alien drops one back. Eat bagels in the break between waves to heal.</p></div>
+<div class="mrow"><span class="ic"><span class="kb sw" style="font:400 20px/1 'Bangers','Impact',system-ui,sans-serif">x6</span></span><p><b>Combo.</b> Every hit she lands without being hurt adds to the combo, shown next to the ray gun. Over 5 hits, a goon she finishes off drops an extra coin. Over 10, two extra.</p></div>
+<div class="mrow"><span class="ic"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 50 C10 36 6 24 14 16 C20 10 27 13 30 19 C33 13 40 10 46 16 C54 24 50 36 30 50Z" fill="#ff2e4d" stroke="#fff" stroke-width="2.5"/></svg></span><p><b>Hearts.</b> In a boss fight and all through Endless Hordes she has three hearts. Each time she goes down she loses one and gets straight back up at full health. The last heart ends the fight.</p></div>
 <div class="mrow"><span class="ic"><span class="kb te" style="font-size:11px">Again</span></span><p><b>Go again.</b> Beat the Bruiser and Go again starts the next playthrough. You keep what you collected, each wave has two more goons, they hit harder and move faster, the Bruiser gets tougher, and coins come down twice as thick. Lose and only your coins stay with you. Against the Bruiser she has three hearts. Each time he puts her down she loses one, gets straight back up at full health and flickers for two seconds while nothing can touch her, and the fight carries on. Lose the third heart and you’re back to wave 1 and playthrough 1. Lose to the goons and Go again starts from wave 1.</p></div>
 </div></section>
 <section class="mscr sub" id="m-info"><button class="mb back" type="button" data-go="back">Back</button><h2>Info</h2><div class="mcard">
+<button class="mb einfo" type="button" data-go="enemies">Enemies</button>
 <h3>The story so far</h3>
 <div class="mstory"><p>Dark times had descended upon the streets of London. Dark times indeed, when a chubby old lady ran into trouble on her regular trip to the local supermarket.</p>
 <p>Sergei the Bruiser and his lot had ruled the high street for months. Nobody dared say a word. Until the day his boys nicked her locket, the one thing she’d never let go of.</p>
@@ -717,6 +730,10 @@ body.boss #lapc{display:none!important}
 <h3>Support the granny</h3>
 <p>This demo is free to play. Enjoyed it? You can buy me a coffee. It unlocks nothing except my everlasting gratitude.</p>
 <a class="mcoffee" id="coffee" href="#" target="_blank" rel="noopener">&#9749; Buy me a coffee</a>
+</div></section>
+<section class="mscr sub" id="m-enemies"><button class="mb back" type="button" data-go="back">Back</button><h2>Enemies</h2><div class="mcard">
+<div class="etabs" id="en-tabs"><button class="mb sm" type="button" data-et="1">Riverside</button><button class="mb sm" type="button" data-et="4">Countryside</button><button class="mb sm" type="button" data-et="7">Endless</button></div>
+<div id="en-list"></div>
 </div></section>
 <section class="mscr sub" id="m-levels"><button class="mb back" type="button" data-go="back">Back</button><h2>Levels</h2><div class="mcard">
 <div class="lgrid" id="lv-grid"></div>
@@ -1647,6 +1664,7 @@ const MENU = (() => {
   let subBack = null;   // Settings or Upgrades opened from the pause menu: Back goes back to the game, still paused
   // Controls, Upgrades and Collectibles open from Info (Roy, 16 Dec), so their Back goes to Info; the rest go to the main menu
   const PARENT = {};   // Roy 24 Dec: every screen opens from the Menu column, so Back always goes to the main menu let cur = 'main';
+  PARENT.enemies = 'info';   // Roy 26 Dec: Enemies opens from Info, so its Back goes there
   function go(name){
     if (name === 'back') name = subBack ? 'main' : (PARENT[cur] || 'main');
     if (name === 'main' && subBack){ const f = subBack; subBack = null; el.hidden = true; el.classList.remove('sub'); return f(); }
@@ -1659,8 +1677,83 @@ const MENU = (() => {
     if (name === 'upgrades') renderShop();
     if (name === 'badges') renderBadges();
     if (name === 'levels') renderLevels();
+    if (name === 'enemies') ENEMIES.open(); else ENEMIES.close();
     const card = el.querySelector('.mscr.on .mcard'); if (card) card.scrollTop = 0;
   }
+  // Roy 26 Dec: the Enemies screen. Every foe by level, the bosses too, each with a few words and a jab. A foe whose pictures
+  // are already loaded on this page walks and swings in place; the rest show their portrait, so nothing extra is loaded
+  const ENEMIES = (() => {
+    // the lists of names are read when the screen opens: the rosters are set up further down the page
+    let G = null;
+    function build(){
+    const R4 = ROSTER4.him.concat(ROSTER4.her, ROSTER4.third), names = (R, t) => R.filter(e => e[1] === t).map(e => e[0]);
+    const R1 = ROSTER;
+    G = {
+      1: [
+        { ty: 'him', name: 'Street lads', pic: 'face-bazza.webp', list: R1.him.map(e => e[0]), what: 'Sergei\u2019s crew. Fists, kicks and a lot of swagger.', jab: 'Thinks a tracksuit counts as armour.' },
+        { ty: 'her', name: 'Sergei\u2019s girls', pic: 'face-chantelle.webp', list: R1.her.map(e => e[0]), what: 'Quick on their feet and quicker with a slap.', jab: 'Can start a fight in an empty room.' },
+        { ty: 'third', name: 'Can men', pic: 'face-tash.webp', list: (R1.third || []).map(e => e[0]), what: 'Hang back and lob cans at her chest. Block them or jump them. Never more than two about at once.', jab: 'Never met a can he couldn\u2019t throw, or finish first.' },
+        { boss: true, name: 'Sergei the Bruiser', pic: 'bru-1.webp', what: 'The riverside boss. Punch combos, a ground slam that sends a shockwave along the pavement, and a charge only the raised zimmer can stop.', jab: 'Carries a grudge the way other men carry a wallet.' }],
+      4: [
+        { ty: 'c4poacher', name: 'Poachers', pic: 'face-c4-poacher.webp', list: names(R4, 'poacher'), what: 'Tough farmhands with a sack and a mean jab.', jab: 'Sets traps for rabbits and keeps stepping in them.' },
+        { ty: 'c4stag', name: 'Stag lads', pic: 'face-c4-stag.webp', list: names(R4, 'stag'), what: 'Still in last night\u2019s fancy dress, still swinging.', jab: 'Last night\u2019s antlers, this morning\u2019s regrets.' },
+        { ty: 'c4morris', name: 'Morris dancers', pic: 'face-c4-morris.webp', list: names(R4, 'morris'), what: 'Dance in sticks first, bells jangling.', jab: 'Bells on, hankies out, no mercy.' },
+        { ty: 'c4quad', name: 'Quad yobs', pic: 'face-c4-quad.webp', list: names(R4, 'quad'), what: 'Fire pebbles, apples and mud from a catapult that now and then snaps back in their own faces.', jab: 'Four wheels, one brain cell, unlimited pebbles.' },
+        { ty: 'c4eggwife', name: 'Farmers\u2019 wives', pic: 'face-c4-eggwife.webp', list: names(R4, 'eggwife'), what: 'Throw eggs from a distance. A broken egg stays a moment where it lands.', jab: 'Her eggs are free range, and so is her aim.' },
+        { ty: 'c4sheep1', name: 'Rams', pic: 'face-c4-sheep1.webp', list: names(R4, 'sheep1'), what: 'Charge from a run-up, butt hard and spring back out of reach. Often skip clear of her blows.', jab: 'All horn, no manners.' },
+        { ty: 'c4sheep3', name: 'Bell sheep', pic: 'face-c4-sheep3.webp', list: names(R4, 'sheep3'), what: 'Charge like the rams and ring the whole way.', jab: 'You\u2019ll hear her coming. You still won\u2019t get out of the way.' },
+        { ty: 'c4goose3', name: 'Geese', pic: 'face-c4-goose3.webp', list: names(R4, 'goose3'), what: 'Go down easily but bite twice as hard, pecking in pairs.', jab: 'Flat cap, short fuse, no sense of personal space.' },
+        { ty: 'c4alien', name: 'Kev from Kepler', pic: 'face-c4-alien.webp', what: 'Turns up once every four waves. Ray gun at range, a probe up close, and his stray shots turn other foes into goo. Beamed up when he\u2019s beaten, leaving his ray gun behind.', jab: 'Came in peace, left in a beam.' },
+        { boss: true, name: 'Jimmy Le\u2019 Dimwuit and Trevor', pic: 'jim-1.webp', what: 'The countryside boss. Trevor tosses, charges and stamps until he bucks Jimmy off. Then Jimmy comes at her with a rake and a handful of dung.', jab: 'Jimmy has the rake. Trevor has the brains.' }]
+    };
+    G[7] = [{ note: 'Endless Hordes throws everyone from the riverside and the countryside at her, Kev included once every four waves, with the odd boss dropping in.' }].concat(G[1].filter(e => !e.boss), G[4].filter(e => !e.boss));
+    }
+    let tab = LEVEL === 4 ? (ENDLESS ? 7 : 4) : 1, raf = 0, cans = [];
+    const list = $('en-list'), tabs = $('en-tabs');
+    const ready = T => { try { const fs = (T.walk || []).concat((T.SEQ && T.SEQ.jab) || []); return fs.length && fs.every(f => imgs[T.IMG(f)] && T.F(f)); } catch (_){ return false; } };
+    // the pictures this tab's foes need, loaded while the screen is open and let go again when it closes (unless a game is on,
+    // which needs them anyway). Only this page's own sheets: another level's foes show their portraits
+    let mine = [], asked = '';
+    function sheetsFor(t){
+      const want = new Set(); for (const e of G[t]) if (e.ty && TYPES[e.ty]) typeSheets(TYPES[e.ty]).forEach(n => want.add(n));
+      const src = new Map([['goonv0', 'vA2-0.webp'], ['goonw0', 'vB2-0.webp'], ['fgoon0', 'fA2-0.webp'], ['cgoon0', 'cA-0.webp']].concat(GOON_LIST)); if (LEVEL === 4) src.set('c4-foes', 'c4-foes.webp');
+      return [...want].filter(n => !imgs[n] && src.has(n)).map(n => [n, src.get(n)]);
+    }
+    function letGo(){ if (mine.length && !gameOn){ freeList(mine); } mine = []; asked = ''; }
+    // its own small loader: the game's waits for the title to finish, and this screen opens from the menu before that
+    const peek = (n, src) => new Promise(ok => { if (imgs[n]) return ok(); const i = new Image();
+      i.onload = () => { const keep = b => { if (!imgs[n]){ imgs[n] = b; mine.push([n, src]); } else if (b !== i && b.close) b.close(); ok(); };
+        if (window.createImageBitmap) createImageBitmap(i).then(b => { keep(b.width ? b : i); if (b.width) i.src = ''; }, () => keep(i)); else keep(i); };
+      i.onerror = () => ok(); i.src = src; });
+    function render(){
+      if (!list) return; if (!G) build();
+      const need = sheetsFor(tab), key = tab + ':' + need.map(p => p[0]).join();
+      if (need.length && asked !== key){ asked = key; Promise.all(need.map(([n, src]) => peek(n, src))).then(() => { if (raf) render(); }, () => {}); }
+      for (const b of tabs.querySelectorAll('[data-et]')) b.classList.toggle('on', +b.dataset.et === tab);
+      cans = [];
+      list.innerHTML = G[tab].map((e, i) => e.note ? '<p class="enote">' + e.note + '</p>'
+        : '<div class="ecard' + (e.boss ? ' boss' : '') + '">' + (e.ty && typeof TYPES !== 'undefined' && TYPES[e.ty] && ready(TYPES[e.ty]) ? '<canvas data-i="' + i + '" width="220" height="240"></canvas>' : '<span class="epic" style="background-image:url(' + e.pic + ')"></span>')
+          + '<div><h4>' + e.name + '</h4><p>' + e.what + '</p><p class="ejab">' + e.jab + '</p>' + (e.list && e.list.length ? '<p class="enames">' + e.list.join(', ') + '</p>' : '') + '</div></div>').join('');
+      for (const c of list.querySelectorAll('canvas')) cans.push({ c, e: G[tab][+c.dataset.i], t: Math.random() * 2 });
+    }
+    // each one walks on the spot for two seconds, swings once, and starts again
+    function frame(ts){
+      raf = requestAnimationFrame(frame);
+      const now = ts / 1000;
+      for (const k of cans){
+        const T = TYPES[k.e.ty], cx2 = k.c.getContext('2d'), W = k.c.width, H = k.c.height;
+        const jab = (T.SEQ && T.SEQ.jab) || [], walk = T.walk || [], cyc = 2 + jab.length / 24, t = (now + k.t) % cyc;
+        const f = t < 2 ? walk[Math.floor(t * 24) % walk.length] : jab[Math.min(jab.length - 1, Math.floor((t - 2) * 24))];
+        const F = T.F(f), im = imgs[T.IMG(f)]; cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, W, H); if (!F || !im) continue;
+        const sc = H * 0.86 / ((T.height || 300) * (T.K || 1)), K = (T.K || 1) * sc, r = T.r || VR;
+        cx2.setTransform(K, 0, 0, K, W / 2, H - 10);
+        if (T.pose){ const P = T.pose(f), pv = P.pv * F[4]; cx2.translate(P.dx, P.dy - pv); if (P.rot) cx2.rotate(P.rot); cx2.scale(P.sx, P.sy); cx2.translate(0, pv); }
+        cx2.drawImage(im, F[1], F[2], F[3] * r, F[4] * r, F[5], F[6], F[3], F[4]);
+      }
+    }
+    if (tabs) tabs.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-et]'); if (!b) return; e.stopPropagation(); if (+b.dataset.et !== tab){ letGo(); tab = +b.dataset.et; render(); } });
+    return { open(){ if (!raf) raf = requestAnimationFrame(frame); render(); }, close(){ if (raf) cancelAnimationFrame(raf); raf = 0; cans = []; letGo(); } };
+  })();
   // Levels (Roy 16 Dec): six tiles in two columns of three. The first tap on a tile enlarges it, the second plays level 1;
   // the others are for the full version, so the second tap on one of them shows the thanks-for-playing note
   const LEVELS = [{ n: 1, pic: 'level-1.webp', name: 'Riverside' }, { n: 2, pic: 'level-2.webp', name: 'The Tube' }, { n: 3, pic: 'level-3.webp', name: 'King\u2019s Cross' },
@@ -4141,17 +4234,32 @@ let rayWas = '';
 function rayHud(){
   const on = rayOpen() && gameOn && !over;
   if (on && !imgs.grannyE11) fetchSheet('grannyE11');
-  if (!on){ if (rayWas !== 'off'){ rayEl.style.display = 'none'; rayWas = 'off'; } return; }
-  const r = gCard.getBoundingClientRect(), n = rayAmmo(), p = Math.max(0, Math.min(1, (performance.now() / 1000 - rayAt) / rayCd())), ready = p >= 1 && n > 0;
-  const ct = rayEl.querySelector('s'), txt = '\u00d7' + n; if (ct.textContent !== txt){ ct.textContent = txt; ct.classList.toggle('none', n < 1); }
+  const r = gCard.getBoundingClientRect(), up = !!(window.matchMedia && matchMedia('(orientation:portrait)').matches);
   // Roy 25 Dec: under her health and zimmer bars, top left. Roy 26 Dec: upright, the coin row and Slow-mo sit under her card,
-  // so the gun goes under those instead, clear of them
-  let below = r.bottom;
-  if (window.matchMedia && matchMedia('(orientation:portrait)').matches) for (const id of ['loot', 'slow']){ const e = document.getElementById(id); if (e && e.offsetParent !== null){ const q = e.getBoundingClientRect(); if (q.left < r.right && q.height) below = Math.max(below, q.bottom); } }
-  rayEl.style.display = 'block'; rayEl.style.left = (r.left + 4) + 'px'; rayEl.style.top = (below + 6) + 'px';
+  // so the gun goes on Slow-mo's row, just right of it
+  let gx = r.left + 4, gy = r.bottom + 6;
+  if (up){ const sl = document.getElementById('slow'); if (sl && sl.offsetParent !== null){ const q = sl.getBoundingClientRect(); gx = q.right + 10; gy = q.top + (q.height - 72) / 2; } }
+  if (!on){ if (rayWas !== 'off'){ rayEl.style.display = 'none'; rayWas = 'off'; } comboAt(gx, gy, gx, up); return; }
+  const n = rayAmmo(), p = Math.max(0, Math.min(1, (performance.now() / 1000 - rayAt) / rayCd())), ready = p >= 1 && n > 0;
+  const ct = rayEl.querySelector('s'), txt = '\u00d7' + n; if (ct.textContent !== txt){ ct.textContent = txt; ct.classList.toggle('none', n < 1); }
+  rayEl.style.display = 'block'; rayEl.style.left = gx + 'px'; rayEl.style.top = gy + 'px';
   const st = ready ? 'ready' : 'cd';
   if (rayWas !== st){ rayWas = st; rayEl.classList.toggle('ready', ready); }
   rayEl.querySelector('u').style.width = (p * 100).toFixed(1) + '%';
+  const cr = ct.getBoundingClientRect(); comboAt(gx, gy, Math.max(gx + 104, cr.right), up);
+}
+// Roy 26 Dec: the combo counter sits on the ray gun's row, between the gun and its battery count and the wave counter.
+// Upright the wave counter has a row of its own under this one, so the combo simply follows the battery count
+let comboWas = '';
+function comboAt(gx, gy, after, up){
+  if (!comboEl) return;
+  let left, tf;
+  if (up){ left = after + 14; tf = 'none'; }
+  else { const qn = document.getElementById('qn'), q = qn && qn.offsetParent !== null ? qn.getBoundingClientRect() : null;
+    const end = q && q.width ? q.left : innerWidth - 20; left = (after + end) / 2; tf = 'translateX(-50%)'; }
+  const key = Math.round(left) + ',' + Math.round(gy) + tf;
+  if (key === comboWas) return; comboWas = key;
+  Object.assign(comboEl.style, { left: left + 'px', top: (gy + 4) + 'px', right: 'auto', transform: tf, textAlign: up ? 'left' : 'center' });
 }
 // the alien, out: drops a shower of coins and is beamed up, his cap left spinning by his ray gun
 function alienGone(o){
