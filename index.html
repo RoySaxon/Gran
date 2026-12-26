@@ -3643,6 +3643,24 @@ function drawTeeth(){
       cx.restore(); }
   }
 }
+// the strike's standing wave: in landscape its arms stopped short of the screen's edges (Roy 26 Dec, upright they
+// already ran off). The part close to her, with the flames round her, is drawn as painted; only the arms beyond it are
+// lengthened sideways, each side on its own, by one amount for the whole strike (taken from the frames where the arms
+// reach furthest), so they still grow outwards as painted and at full length run just past the edge. Never squashed
+let WAVE_REACH = null;
+function wideWave(img, W, X, face, k){
+  const K = GG3.wideK, L = W[5], R = W[5] + W[3] * K, IN = 200;   // frame pixels; IN keeps the flames round her as they are
+  if (!WAVE_REACH){ let l = 0, r = 0; for (const w of Object.values(GG3.wide)){ l = Math.min(l, w[5]); r = Math.max(r, w[5] + w[3] * K); } WAVE_REACH = [l, r]; }
+  const fwd = face > 0 ? cv.width - X : X, bwd = face > 0 ? X : cv.width - X;   // device pixels from her to each edge
+  const far = (d, m) => Math.max(1, Math.min(3, (d * 1.1 / k - IN) / (m - IN)));
+  const sf = far(fwd, WAVE_REACH[1]), sb = far(bwd, -WAVE_REACH[0]);
+  const piece = (x0, x1, to0, to1) => { if (x1 - x0 < 0.5) return; const u0 = (x0 - L) / K * GR3, u1 = (x1 - L) / K * GR3;   // sheet pixels
+    cx.drawImage(img, W[1] + u0, W[2], u1 - u0, W[4] * GR3, to0, W[6], to1 - to0 + 0.6, W[4] * K); };
+  const a = Math.max(L, Math.min(R, -IN)), b = Math.max(L, Math.min(R, IN));
+  piece(L, a, -IN - (-IN - L) * sb, -IN - (-IN - a) * sb);   // the arm behind her, lengthened
+  piece(a, b, a, b);                                          // the flames round her, as painted
+  piece(b, R, IN + (b - IN) * sf, IN + (R - IN) * sf);        // the arm in front, lengthened
+}
 function drawZimmer(){
   const im = imgs.zimmer, el = zimEl();
   if (CLIPPED || !im || el < 0 || el > ZIM_DONE - 1) return;
@@ -5159,7 +5177,7 @@ function drawGrannyAs(){
     // the strike clip, lit by its own lightning: drawn straight, its wide low-res layer of lightning underneath
     const W = GG3.wide[f], img = zimImg(UPG.now('zim')) || imgs[GIMG(f)];
     cx.setTransform(face * k, 0, 0, k, X, groundY);
-    if (W) cx.drawImage(img, W[1], W[2], W[3] * GR3, W[4] * GR3, W[5], W[6], W[3] * GG3.wideK, W[4] * GG3.wideK);
+    if (W) wideWave(img, W, X, face, k);
     cx.drawImage(img, F[1], F[2], F[3] * GR3, F[4] * GR3, F[5], F[6], F[3] * GG3.midK, F[4] * GG3.midK);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return;
