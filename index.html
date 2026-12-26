@@ -380,7 +380,9 @@ body.boss #lapc{display:none!important}
      the playthrough line takes its old place under Unleash */
   #mmain{--sr:calc(14px + env(safe-area-inset-right))}
   #mmain .mmenu{right:var(--sr);top:calc(var(--top) + (var(--uw) - var(--mw)) * 178 / 760 / 2)}
-  #mmain .mlist{right:calc(var(--sr) + var(--mw) * .17);top:calc(var(--top) + (var(--uw) + var(--mw)) * 178 / 760 / 2 + 10px)}
+  /* Roy 26 Dec: the list sits towards the left of the Menu button, not down its middle */
+  #mmain .mlist{right:calc(var(--sr) + var(--mw) * .3);top:calc(var(--top) + (var(--uw) + var(--mw)) * 178 / 760 / 2 + 10px)}
+  #mmain .mlist #m-endless.mb.sm{align-self:flex-start}
   #mmain .mtap{right:calc(18px + env(safe-area-inset-right));bottom:max(12px, env(safe-area-inset-bottom))}
   #mmain .mlap{left:calc(var(--sl) + 6px);top:calc(var(--top) + var(--uw) * 178 / 760 + 10px);bottom:auto}
 }
@@ -712,6 +714,7 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
 <label for="set-sfx">Sound effects</label><input id="set-sfx" type="range" min="0" max="100" step="5"><output id="set-sfx-v"></output>
 <label>Screen shake</label><button class="mtog" id="set-shake" type="button" aria-pressed="true">On</button>
 <label>Vibration</label><button class="mtog" id="set-vib" type="button" aria-pressed="true">On</button>
+<label class="rayset" hidden>Ray gun</label><button class="mtog rayset" id="set-ray" type="button" aria-pressed="true" hidden>On</button>
 </div>
 <p class="mnote">Sound in the game's pause menu still turns all sound off and on. Settings are kept on this phone.</p>
 <button class="mb mlap1" type="button" id="m-lap1">Back to playthrough 1</button>
@@ -1106,7 +1109,7 @@ addEventListener('unhandledrejection', e => fault('Error: ' + ((e.reason && e.re
 // ---- what the player sets on the menu (music and effects volume, screen shake), kept on this phone,
 // and the running total of everything she has ever picked up, for the Upgrades screen
 const SETTINGS = (() => {
-  const s = { music: 100, sfx: 100, shake: true, vib: true }, hooks = [];
+  const s = { music: 100, sfx: 100, shake: true, vib: true, ray: true }, hooks = [];
   try { const v = JSON.parse(localStorage.getItem('gvh-settings') || '{}'); for (const k in s) if (typeof v[k] === typeof s[k]) s[k] = v[k]; } catch (_){}
   return {
     get: k => s[k],
@@ -1676,6 +1679,11 @@ const MENU = (() => {
   const showTog = () => { if (!tog) return; const v = SETTINGS.get('shake'); tog.setAttribute('aria-pressed', v); tog.textContent = v ? 'On' : 'Off'; };
   showTog();
   if (tog) tog.addEventListener('click', () => { SETTINGS.set('shake', !SETTINGS.get('shake')); showTog(); sfx('s_tap', { gap: 0.1, flat: 1 }); });
+  const rtog = $('set-ray');
+  const showRay = () => { if (!rtog) return; const v = SETTINGS.get('ray'); rtog.setAttribute('aria-pressed', v); rtog.textContent = v ? 'On' : 'Off';
+    let un = false; try { un = rayUnlocked(); } catch (_){} for (const el of document.querySelectorAll('.rayset')) el.hidden = !un; };
+  if (rtog){ rtog.addEventListener('click', () => { SETTINGS.set('ray', !SETTINGS.get('ray')); showRay(); sfx('s_tap', { gap: 0.1, flat: 1 }); });
+    new MutationObserver(showRay).observe(rtog.closest('section') || document.body, { attributes: true, attributeFilter: ['class', 'hidden'] }); setTimeout(showRay, 0); }
   const vtog = $('set-vib');
   const showVib = () => { if (!vtog) return; const v = SETTINGS.get('vib'); vtog.setAttribute('aria-pressed', v); vtog.textContent = v ? 'On' : 'Off'; };
   showVib();
@@ -3364,6 +3372,9 @@ function bombLand(){
   if (boss && !boss.dead && boss.x > camX - 120 && boss.x < camX + viewW + 120 && hitBoss(BOSS.zimmer * zimTop() * BOMB.kZim, { daze: true })) hits++;
 }
 function bombStep(dt){
+  // Roy 26 Dec (on the riverside she made the call with a drawn stand-in phone): the call waits, up to four seconds, until her
+  // own clip of it is in, so it always looks the same as on the other levels
+  if (zim.bt === 0 && !bombClips() && (zim.wait = (zim.wait || 0) + dt) < 4) return;
   const t0 = zim.bt, t = zim.bt += dt;
   if (t0 < BOMB.drop && t >= BOMB.drop) sfx('bomb_whistle', { gap: 0 });
   if (t0 < BOMB.land && t >= BOMB.land) bombLand();
@@ -3381,7 +3392,7 @@ function drawBomb(){
   const g = granny, d = g.dir || 1, X = v => sx(v), Y = v => sy(v);
   cx.save(); cx.lineJoin = 'round'; cx.lineCap = 'round';
   const clip = bombFrame() >= 0;
-  if (t < BOMB.land && !clip){
+  if (t < BOMB.land && !clip && (zim.wait || 0) >= 4){   // the drawn stand-in only if her clip never came
     const up = Math.min(1, t / 0.25);
     // her other arm straight out, the palm up and flat: stop
     const shX = g.x + d * 16, shY = FEET.granny - 208, hx = g.x + d * (16 + 84 * up), hy = shY - 6 * up;
@@ -4239,7 +4250,9 @@ const RAY_TEST = true, RAY_NEED = 10, RAY_CD = 5, RAY_TAP = 0.15, RAY_STEP = 5, 
 const RAYC = { base: 21000, n: 60, fire: 19, back: 44, fps: 30, muzzle: [71, -174] };   // Roy's second clip (GR1b), the bag taken out of her hand
 // Roy 25 Dec: with the test switch on he counts as having collected 35, so all five upgrades need only coins
 const rayCount = () => { try { return +localStorage.getItem('gvh-rayguns') || 0; } catch (_){ return 0; } };
-const rayOpen = () => RAY_TEST || rayCount() >= RAY_NEED;
+const rayUnlocked = () => RAY_TEST || rayCount() >= RAY_NEED;
+// Roy 26 Dec: the gun, its battery count and the batteries foes drop only show up once it's unlocked and switched on (Settings)
+const rayOpen = () => rayUnlocked() && SETTINGS.get('ray');
 // Roy 26 Dec: batteries are its ammunition. Once it's unlocked, a foe she puts out drops one now and then; each battery is one
 // shot. She starts with a few, and can carry so many. The count sits beside the gun icon, top left
 const AMMO = { start: 5, drop: 0.15, max: 20 };   // Roy 26 Dec: drops halved, about one knockout in seven
@@ -4430,7 +4443,7 @@ function canFly(dt){
       c.live = false;
       const r = grannyHurt(c.o, { dmg: ST(c.o).hurt, how: 'can', x: c.x - Math.sign(c.vx) * 200 });
       // Roy 22 Dec: caught by her sweep while she's down low in the spin, an egg or a stone flies straight back at whoever threw it
-      if (r === 'air' && c.shot && granny.kind === 'kick' && goonStanding(c.o) && c.o.mode !== 'dead'){
+      if (r === 'air' && granny.kind === 'kick' && goonStanding(c.o) && c.o.mode !== 'dead'){   // Roy 26 Dec: the can man's cans too
         const o = c.o, t = 0.45, tx = o.x, ty = FEET.goon - o.t.top * 0.6;
         c.back = true; c.dmg = ST(o).hurt; c.vx = (tx - c.x) / t; c.vy = (ty - c.y - 0.5 * CAN.gravity * t * t) / t;
         spark = { x: c.x, y: c.y, t: 0 }; sfx('s_can_ping', { vary: 0.08, gap: 0 }); shake = Math.max(shake, 0.06);
@@ -6628,8 +6641,12 @@ slowBtn.addEventListener('click', () => { slow = !slow; slowBtn.setAttribute('ar
 
 // Roy 25 Dec: the game's files are kept on the phone (sw.js), so nothing waits on the signal and it plays offline. A few
 // seconds after opening, the rest are fetched quietly in the background, two at a time; after that only changed files
+/* Roy 26 Dec (intros and music slow to start): the download of every file for offline play waits until a fight has been going
+   for half a minute, instead of starting eight seconds in, in the middle of the intro, where it took the signal from the intro's
+   videos and the music */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
-  .then(r => setTimeout(() => { try { (navigator.serviceWorker.controller || r.active).postMessage('warm'); } catch (_){} }, 8000)).catch(() => {});
+  .then(r => { const tryWarm = () => { if (!gameOn || document.getElementById('intro') || document.getElementById('bpage')) return setTimeout(tryWarm, 10000);
+    try { (navigator.serviceWorker.controller || r.active).postMessage('warm'); } catch (_){} }; setTimeout(tryWarm, 30000); }).catch(() => {});
 const gameReady = INTRO.go.then(() => Promise.all((LEVEL === 4 ? ['bird', 'pickups', 'teeth', 'zimmer'] : ['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer']).concat(   // Roy 25 Dec (freezes): the riverside's own pictures only on the riverside
 LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4-shots', 'c4-inn', 'c4-zap', 'c4-fence'].filter(n => ENDLESS ? (n !== 'c4-geese' && n !== 'c4-inn') : n !== 'c4-fence').concat(C4M_FOES.map(i => 'c4m-' + i)) : []).map(n => load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (n.startsWith('c4m-') ? C4M_V : (ENDLESS && ESRC[n] ? '?v=e2' : '')))).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
     .concat(Array.from({ length: GG2.sheets }, (_, i) => load('grannyB' + i, 'gB3-' + i + '.webp')))

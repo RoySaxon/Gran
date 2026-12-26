@@ -38,14 +38,23 @@ function ranged(r, range, size, type){
     return new Response(b.slice(a, z + 1), { status: 206, headers: { 'Content-Range': 'bytes ' + a + '-' + z + '/' + n, 'Content-Length': String(z - a + 1), 'Content-Type': r.headers.get('Content-Type') || type || '', 'Accept-Ranges': 'bytes' } });
   });
 }
-async function asset(req, p){
+// Roy 26 Dec (intros and music slow to start): a file not kept yet goes straight to the page from the network, so a video or a
+// track starts playing at once; it is checked and kept afterwards, in the background. Before, the page waited for the whole file
+// to be fetched and checked first, which held up the intros' videos and the music
+async function asset(req, p, ev){
   const h = (await getList(false))[p];
   if (!h) return fetch(req);   // not a listed file: straight through
-  const c = await caches.open('gvh-files');
-  let r = await c.match(keyOf(p, h));
-  if (!r){ try { r = await fetchKeep(req.url, p, h, c); } catch (e){ return fetch(req); } }
-  const range = req.headers.get('range');
-  return range && r.status === 200 ? ranged(r, range) : r;
+  const c = await caches.open('gvh-files'), range = req.headers.get('range');
+  const r = await c.match(keyOf(p, h));
+  if (r) return range && r.status === 200 ? ranged(r, range) : r;
+  if (ev) ev.waitUntil(keepLater(p, h));
+  return fetch(req);
+}
+const keeping = new Set();
+async function keepLater(p, h){
+  if (keeping.has(p)) return; keeping.add(p);
+  try { await new Promise(ok => setTimeout(ok, 4000)); const c = await caches.open('gvh-files'); if (!(await c.match(keyOf(p, h)))) await fetchKeep(BASE + p.split('/').map(encodeURIComponent).join('/'), p, h, c); }
+  catch (_){} finally { keeping.delete(p); }
 }
 async function page(req){
   const c = await caches.open('gvh-pages');
@@ -59,8 +68,9 @@ function warm(){
     const have = new Set();
     for (const k of await c.keys()){ const u = new URL(k.url), id = u.pathname + u.search; if (want.has(id)) have.add(id); else await c.delete(k); }
     const todo = [...want].filter(([k]) => !have.has(k));
-    for (let i = 0; i < todo.length; i += 2)
-      await Promise.all(todo.slice(i, i + 2).map(([, [p, h]]) => fetchKeep(BASE + p.split('/').map(encodeURIComponent).join('/'), p, h, c).catch(() => {})));
+    for (const [, [p, h]] of todo){   // one at a time, so the game's own fetches always come first
+      if (keeping.has(p)) continue;
+      await fetchKeep(BASE + p.split('/').map(encodeURIComponent).join('/'), p, h, c).catch(() => {}); }
   })().finally(() => { warming = null; }));
 }
 self.addEventListener('install', () => self.skipWaiting());
@@ -71,5 +81,5 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url); if (u.origin !== location.origin) return;
   const p = rel(u); if (p === null || p === 'sw.js' || p === LIST) return;
   if (req.mode === 'navigate' || p === '' || p === 'index.html'){ e.respondWith(page(req)); return; }
-  e.respondWith(asset(req, p));
+  e.respondWith(asset(req, p, e));
 });
