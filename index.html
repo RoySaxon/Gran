@@ -4547,6 +4547,9 @@ function tryHit(kind){
     }
     const d = kind === 'kick' ? Math.abs(o.x - granny.x) : (o.x - granny.x) * granny.dir;   // the spin sweeps all round her
     if (d < -10 || d > reach) continue;
+    // Roy 26 Dec: the riverside girls hop clear over her low spin kick, and the stag lad ducks under her jump kick
+    if (kind === 'kick' && o.t === TYPES.her && !(o.mode === 'clip' && o.clip === 'fall')){ o.hop = { t0: performance.now() }; sfx('s_whoosh', { x: o.x, vol: 0.5, gap: 0.1 }); continue; }
+    if (kind === 'jump' && o.t === TYPES.c4stag && !(o.mode === 'clip' && o.clip === 'fall')){ o.duck = { t0: performance.now() }; continue; }
     const was = o.hp;
     any = true; goon = o; hitGoon(o, kind, 1, mult, kind === 'swing' && w.floor);
     if ((was < o.t.down && o.hp >= o.t.down) || (was < o.t.die && o.hp >= o.t.die)) felled++;
@@ -5155,7 +5158,7 @@ function drawShocks(){
 // in the country: the foes' clip sheets make way for Jimmy's and Trevor's (the street's goons and the Bruiser never load there)
 const C4M_V = '?v=27d';   // the clip sheets change whenever clips are added; a new tag stops a phone mixing old sheets with the new table
 const C4M_ALL = Array.from({ length: 1 + Math.max(...C4M.frames.map(q => q[0])) }, (_, i) => i), C4M_FOES = C4M_ALL.filter(i => !(C4M.boss || []).includes(i));
-const GOON_LIST = LEVEL === 4 && !ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [].concat(ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [],
+const GOON_LIST = LEVEL === 4 && !ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [].concat(ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + 'e.webp' + C4M_V]) : [],   /* Roy 26 Dec: on the scrapyard the country folk come from copies graded for its dusk */
   Array.from({ length: GV.sheets }, (_, i) => ['goonv' + i, 'vA2-' + i + '.webp']), Array.from({ length: GV3.sheets }, (_, i) => ['goonw' + i, 'vB2-' + i + '.webp']),
   Array.from({ length: FV.sheets }, (_, i) => ['fgoon' + i, 'fA2-' + i + '.webp']), Array.from({ length: CV.sheets }, (_, i) => ['cgoon' + i, 'cA-' + i + '.webp']));
 const BOSS_LISTS = { jimmy: (C4M.boss || []).map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]), sergei: Array.from({ length: BV2.sheets }, (_, i) => ['bru' + i, 'bA-' + i + '.webp']) };
@@ -5368,8 +5371,10 @@ function goonPaint(c, f, face, x, ox, oy2, dy){
   c.setTransform(face * k, 0, 0, k, ((x - camX) * s + jigX) * dpr - ox, (oy + (FEET.goon + dy) * s) * dpr - oy2);
   const im = imgs[goon.t.IMG(f)], r = goon.t.r || VR; if (!im) return;
   if (goon.t.pose){ const P = goon.t.pose(f), pv = P.pv * F[4]; c.translate(P.dx, P.dy - pv); if (P.rot) c.rotate(P.rot); c.scale(P.sx, P.sy); c.translate(0, pv); }
+  if (goon.squat > 0){ const q = goon.squat; c.transform(1, 0, -0.12 * q, 1, 0, 0); c.scale(1 + 0.1 * q, 1 - 0.34 * q); }   // ducking: down low, leaning in
   c.drawImage(im, F[1], F[2], F[3] * r, F[4] * r, F[5], F[6], F[3], F[4]);
 }
+const HOP = { t: 0.55, h: 150, duck: 0.6 };   // the girls' hop (seconds, height) and the stag lad's duck
 function drawGoon(){
   const o = goon;
   if (o.mode === 'gone') return;
@@ -5382,7 +5387,11 @@ function drawGoon(){
   const fa = F[7][0] * face * k, fb = F[7][1] * face * k;
   shadow(X + (fa + fb) / 2, groundY + F[9] * k * 0.8, Math.abs(fb - fa) / 2 + 20 * SZ * s * dpr);
   const bx = o.t.pose ? (R => [X - R, groundY - R, X + R, groundY + R * 0.3])(Math.max(F[3], F[4]) * k * 1.15) : frameBox(F, face, k, X, groundY);
-  lit((c, ox, oy2) => goonPaint(c, f, face, o.x, ox, oy2, o.dy), groundY - o.t.height * k, groundY, bx);
+  const now = performance.now(), hop = o.hop ? (now - o.hop.t0) / 1000 / HOP.t : 1, duck = o.duck ? (now - o.duck.t0) / 1000 / HOP.duck : 1;
+  if (hop >= 1) o.hop = null; if (duck >= 1) o.duck = null;
+  const up = hop < 1 ? 4 * hop * (1 - hop) * HOP.h : 0;   // up and down again, a parabola
+  o.squat = duck < 1 ? Math.sin(Math.PI * Math.min(1, duck * 1.4)) : 0;
+  lit((c, ox, oy2) => goonPaint(c, f, face, o.x, ox, oy2, o.dy - up), groundY - (o.t.height + up) * k, groundY, up ? [bx[0], bx[1] - up * k, bx[2], bx[3]] : bx);
   const xf = o.xf;
   if (xf && xf.t > 0 && o.mode !== 'dead'){
     const G = o.t.F(xf.f), X2 = ((xf.x - camX) * s + jigX) * dpr, gy2 = (oy + (FEET.goon + xf.dy) * s) * dpr;
