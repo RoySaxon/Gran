@@ -3996,7 +3996,7 @@ function throwCan(o){
   if (o.t.shot === 'zap'){   // the alien's ray gun: a bolt straight along at chest height, that can catch anyone in its way
     const T = o.t, x0 = o.x + o.face * T.tip(), y0 = FEET.goon + o.dy - T.tipY;
     cans.push({ o, x: x0, y: y0, vx: o.face * ZAP.speed, vy: 0, a: 0, live: true, bounces: 0, fade: 1, shot: 'zap', zap: true, passed: new Set() });
-    zapSound(o.x); return; }
+    sfx('s_whoosh', { x: o.x, rate: 1.9, vol: 0.9, gap: 0 }); sfx('s_tap', { x: o.x, rate: 2.2, vol: 1.2, gap: 0 }); return; }
   sfx('can_throw', { x: o.x, vary: 0.06 });
   const T = o.t, x0 = o.x + o.face * T.tip(), y0 = FEET.goon + o.dy - T.tipY;
   const tx = granny.x, ty = FEET.granny - 170, t = Math.max(0.25, Math.min(1.4, Math.abs(tx - x0) / CAN.vx));
@@ -4119,29 +4119,21 @@ function rayCallout(n){
   const need = rayNeed(lv), have = Math.min(RAY_STEP, n - (need - RAY_STEP));
   return have >= RAY_STEP ? { text: 'RAY GUN|level ' + (lv + 1) + ' ready on Upgrades', t: 0 } : { text: 'RAY GUN|' + have + ' / ' + RAY_STEP + ' to level ' + (lv + 1), t: 0 };
 }
+// Roy 26 Dec: back to the ray gun as it was on ?v=25t: one beam across the screen in front of her, its own zap sound,
+// every foe in front hit at once, nobody behind her
 function rayFire(){
   if (over || !gameOn) return;
   const g = granny, dir = g.dir || 1, viewW = vw / s, lo = camX - 20, hi = camX + viewW + 20, y = FEET.granny + RAYC.muzzle[1] * KG;
   const mult = 2 * upK('teeth') * (1 + RAY_PER * Math.min(UP_MAX, UPG.now('ray') || 0));
-  rayAt = performance.now() / 1000; setAmmo(rayAmmo() - 1);
-  // Roy 26 Dec: the same bolt as Kev's, growing then crackling, flying across the screen, only bigger and quicker. It goes
-  // through everyone in front of her, each hit as it reaches him, with Kev's sounds: the zap, a hit fizz, and the goo's squelch
-  rayShot = { x: g.x + dir * RAYC.muzzle[0] * KG, dir, t: 0, lo, hi, y, mult, hit: new Set() };
-  shake = Math.max(shake, 0.22); g.jig = 0.2; HAPTIC.go('heavy'); zapSound(g.x);
-}
-function zapSound(x){ sfx('ray_zap', { x, gap: 0 }); sfx('s_whoosh', { x, rate: 1.9, vol: 0.9, gap: 0 }); }
-const RAY_SPEED = 1900;
-function rayShotStep(dt){
-  const R = rayShot; if (!R) return; R.t += dt; R.x += R.dir * RAY_SPEED * dt;
+  rayAt = performance.now() / 1000; setAmmo(rayAmmo() - 1); rayShot = { x0: g.x + dir * RAYC.muzzle[0] * KG, dir, t: 0, x1: dir > 0 ? hi : lo, y };
+  shake = Math.max(shake, 0.22); g.jig = 0.2; sfx('ray_zap', { x: g.x, gap: 0 }); HAPTIC.go('heavy');
   for (const q of goons){
-    if (R.hit.has(q) || ['gone', 'dead', 'beam', 'goo'].includes(q.mode) || (R.x - q.x) * R.dir < 0) continue;
-    R.hit.add(q); if (q.x < R.lo || q.x > R.hi) continue;
-    const keep = goon; goon = q; hitGoon(q, 'swing', 1, R.mult, true); goon = keep;
-    zapFx.push({ x: q.x, y: R.y, t: 0 }); sfx('s_splat_small', { x: q.x, rate: 1.6, gap: 0 });
-    if (q.hp >= q.t.die){ q.mode = 'goo'; q.bt = 0; sfx('s_splat_big', { x: q.x, rate: 0.8, gap: 0 }); sfx('sat_squelch', { x: q.x, at: 0.2, gap: 0 }); }
+    if (['gone', 'dead', 'beam', 'goo'].includes(q.mode) || (q.x - g.x) * dir <= 0 || q.x < lo || q.x > hi) continue;
+    const keep = goon; goon = q; hitGoon(q, 'swing', 1, mult, true); goon = keep;
+    zapFx.push({ x: q.x, y: FEET.goon - (q.t.top || 300) * 0.5, t: 0 });
+    if (q.hp >= q.t.die){ q.mode = 'goo'; q.bt = 0; sfx('s_splat_big', { x: q.x, rate: 0.8, gap: 0 }); }
   }
-  if (boss && !boss.dead && !R.hit.has(boss) && (R.x - boss.x) * R.dir >= 0){ R.hit.add(boss); if (boss.x > R.lo && boss.x < R.hi && hitBoss(1, { mult: R.mult, noParry: true })){ zapFx.push({ x: boss.x, y: R.y, t: 0 }); sfx('s_splat_small', { x: boss.x, rate: 1.6, gap: 0 }); } }
-  if (R.x < R.lo - 150 || R.x > R.hi + 150) rayShot = null;
+  if (boss && !boss.dead && (boss.x - g.x) * dir > 0 && boss.x > lo && boss.x < hi && hitBoss(1, { mult, noParry: true })) zapFx.push({ x: boss.x, y: FEET_BOSS - 220, t: 0 });
 }
 // the ray gun's button: a gun icon over the denture button, grey with a filling bar while it recharges, in colour when ready
 const rayEl = document.createElement('div'); rayEl.id = 'ray'; rayEl.innerHTML = '<i></i><s></s><b><u></u></b>'; if (document.body) document.body.appendChild(rayEl);
@@ -4196,7 +4188,7 @@ function dungFly(c, i, dt){
   if (c.x < -200 || c.x > BG_W + 200) cans.splice(i, 1);
 }
 function canFly(dt){
-  rayPickStep(dt); heartPickStep(dt); rayShotStep(dt); batteryStep(dt);
+  rayPickStep(dt); heartPickStep(dt); if (rayShot && (rayShot.t += dt) > 0.4) rayShot = null; batteryStep(dt);
   // held past a tap: she draws the ray gun, as soon as she is free (mid-move or staggered, she draws once it's over)
   if (tossHold >= 0 && performance.now() - tossHold >= RAY_TAP * 1000 && (rayStart() || over || !rayOpen())) tossHold = -1;
   if (rayPend && granny.mode !== 'ray'){ rayPend = false; rayAt = -99; }   // knocked out of her draw before the shot: nothing spent
@@ -4248,9 +4240,11 @@ function drawCans(){
   for (const p of rayPicks){ if (p.t < p.at || !RAYIMG.complete || !RAYIMG.naturalWidth) continue; const k = 0.55 * s, w = RAYIMG.naturalWidth * k, h = RAYIMG.naturalHeight * k, X = (p.x - camX) * s + jigX, Y = oy + (FEET.goon + 4) * s;
     cx.save(); cx.globalAlpha = Math.min(1, (p.t - p.at) * 3) * (p.t > p.at + 12 ? Math.max(0, (p.at + 15 - p.t) / 3) : 1); cx.drawImage(RAYIMG, X - w / 2, Y - h, w, h);
     const gl = 0.25 + 0.2 * Math.sin(p.t * 6); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = 'rgba(120,255,140,' + gl.toFixed(2) + ')'; cx.beginPath(); cx.ellipse(X, Y - h / 2, w * 0.6, h * 0.8, 0, 0, Math.PI * 2); cx.fill(); cx.restore(); }
-  // her ray: Kev's bolt, growing then crackling, a size bigger
-  if (rayShot && imgs['c4-zap']){ const R = rayShot, fr = R.t < 0.12 ? C4.zap.bolt[Math.min(3, Math.floor(R.t / 0.04))] : C4.zap.bolt[2 + (Math.floor(R.t * 30) % 2)], k = 0.42 * s;
-    cx.save(); cx.translate((R.x - camX) * s + jigX, oy + R.y * s); cx.scale(R.dir, 1); cx.drawImage(imgs['c4-zap'], fr[0], fr[1], fr[2], fr[3], -fr[2] * k * 0.75, -fr[3] * k / 2, fr[2] * k, fr[3] * k); cx.restore(); }
+  // her ray: Roy's bolt laid end to end to the edge of the screen, fading out
+  if (rayShot && imgs['c4-zap']){ const R = rayShot, fr = C4.zap.bolt[3], k = 0.4 * s, seg = fr[2] * k * 0.8, X0 = (R.x0 - camX) * s + jigX, X1 = (R.x1 - camX) * s + jigX, Y = oy + R.y * s;
+    cx.save(); cx.globalAlpha = Math.max(0, 1 - R.t / 0.4); cx.translate(X0, Y); cx.scale(R.dir, 1);
+    for (let x = 0; x < Math.abs(X1 - X0); x += seg) cx.drawImage(imgs['c4-zap'], fr[0], fr[1], fr[2], fr[3], x, -fr[3] * k / 2, fr[2] * k, fr[3] * k);
+    cx.restore(); }
   drawBatteries();
   // the bolts' impact bursts, a quarter of a second each
   for (let i = zapFx.length - 1; i >= 0; i--){ const e = zapFx[i]; e.t += 1 / 60; if (e.t > 0.27 || !imgs['c4-zap']){ zapFx.splice(i, 1); continue; }
