@@ -2222,9 +2222,14 @@ function newWave(i){
     return LEVEL === 4 ? { k, name: e[0], pic: face4(e[0], e[1]), ty: 'c4' + e[1] } : { k, name: e[0], pic: e[1] }; }), next: 0, down: 0 };
 }
 // Roy 25 Dec, the alien: now and then one turns up in a wave from wave 2 on, in the countryside and in Endless Hordes
-const ALIENS = ['Little Grey Gary', 'Zorp the Lost', 'Kev from Kepler'], ALIEN_CHANCE = 0.25;
+const ALIENS = ['Little Grey Gary', 'Zorp the Lost', 'Kev from Kepler'];
+// Roy 26 Dec: he turns up in exactly one wave of every four, never at random: waves 1 to 4 are one block, 5 to 8 the next
+// and so on, and one wave in each block is picked for him as the block begins (never the very first wave of a run)
+const KEV_PLAN = {};
+function kevWave(i){ const b = Math.floor(i / 4); if (KEV_PLAN[b] === undefined) KEV_PLAN[b] = b * 4 + (b === 0 ? 1 + Math.floor(Math.random() * 3) : Math.floor(Math.random() * 4)); return KEV_PLAN[b] === i; }
 function alienMaybe(list, i){
-  if (i < 1 || !TYPES.c4alien || Math.random() >= ALIEN_CHANCE || list.length < 3) return list;
+  if (i === 0) for (const k in KEV_PLAN) delete KEV_PLAN[k];   // a fresh run: a fresh plan
+  if (!TYPES.c4alien || !kevWave(i) || list.length < 2) return list;
   const at = 1 + Math.floor(Math.random() * (list.length - 1));
   list[at] = { k: 'third', name: ALIENS[Math.floor(Math.random() * ALIENS.length)], pic: 'face-c4-alien.webp', ty: 'c4alien' };
   return list;
@@ -4147,7 +4152,11 @@ function rayHud(){
   if (!on){ if (rayWas !== 'off'){ rayEl.style.display = 'none'; rayWas = 'off'; } return; }
   const r = gCard.getBoundingClientRect(), n = rayAmmo(), p = Math.max(0, Math.min(1, (performance.now() / 1000 - rayAt) / rayCd())), ready = p >= 1 && n > 0;
   const ct = rayEl.querySelector('s'), txt = '\u00d7' + n; if (ct.textContent !== txt){ ct.textContent = txt; ct.classList.toggle('none', n < 1); }
-  rayEl.style.display = 'block'; rayEl.style.left = (r.left + 4) + 'px'; rayEl.style.top = (r.bottom + 6) + 'px';   // Roy 25 Dec: under her health and zimmer bars, top left
+  // Roy 25 Dec: under her health and zimmer bars, top left. Roy 26 Dec: upright, the coin row and Slow-mo sit under her card,
+  // so the gun goes under those instead, clear of them
+  let below = r.bottom;
+  if (window.matchMedia && matchMedia('(orientation:portrait)').matches) for (const id of ['loot', 'slow']){ const e = document.getElementById(id); if (e && e.offsetParent !== null){ const q = e.getBoundingClientRect(); if (q.left < r.right && q.height) below = Math.max(below, q.bottom); } }
+  rayEl.style.display = 'block'; rayEl.style.left = (r.left + 4) + 'px'; rayEl.style.top = (below + 6) + 'px';
   const st = ready ? 'ready' : 'cd';
   if (rayWas !== st){ rayWas = st; rayEl.classList.toggle('ready', ready); }
   rayEl.querySelector('u').style.width = (p * 100).toFixed(1) + '%';
