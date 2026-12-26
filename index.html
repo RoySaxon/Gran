@@ -555,11 +555,11 @@ body.boss #lapc{display:none!important}
 #menu .mcard .einfo{display:block;width:min(260px, 70%);margin:0 auto 14px;--fs:22px}
 .etabs{display:flex;gap:8px;margin:0 0 12px}.etabs .mb{flex:1 1 0;--fs:min(4.6vw, 19px);opacity:.6}.etabs .mb.on{opacity:1}
 .ecard{display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,207,74,.3)}
-.ecard canvas,.ecard .epic{flex:none;width:110px;height:120px;border-radius:10px;background:radial-gradient(ellipse at 50% 85%,rgba(255,207,74,.18),rgba(0,0,0,0) 70%),rgba(0,0,0,.25)}
+.ecard canvas,.ecard .epic{flex:none;width:110px;height:120px;border-radius:10px;background:none}.ecard canvas[data-i]{background:50% 20%/cover no-repeat}
 .ecard .epic{background-size:cover;background-position:50% 20%}
 .ecard h4{margin:0 0 4px;font:400 20px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.05em;color:#ffcf4a}
 .ecard p{margin:0 0 4px!important;font-size:13.5px;line-height:1.35}.ecard .ejab{font-style:italic;color:#ffe9a8}.ecard .enames{font-size:12px;color:#d9c9f2}
-.ecard.boss{border-color:#ff7a4a}.ecard .estory{font-size:13px;color:#f1e8ff}.ecard canvas.ebc{background-color:rgba(0,0,0,.25)}.enote{font-size:13.5px;margin:0 0 12px!important}
+.ecard.boss{border-color:#ff7a4a}.ecard .estory{font-size:13px;color:#f1e8ff}.enote{font-size:13.5px;margin:0 0 12px!important}
 .lstory{margin:12px 0 4px;padding:10px 14px 12px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,207,74,.35);text-align:left}
 .lstory h3{margin:0 0 6px}.lstory p{margin:6px 0;line-height:1.4}.lstory .lgo{color:#ffcf4a;font-weight:bold;margin-top:8px}.lstory a{color:#ffcf4a}
 .mcoffee{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;background:#ffdd00;color:#14090a;text-decoration:none;
@@ -1071,8 +1071,8 @@ const ROSTER4 = {
 const FACE4 = {}; for (const k in ROSTER4) for (const e of ROSTER4[k]) if (e[2]) FACE4[e[0]] = e[2];
 const face4 = (name, t) => FACE4[name] ? 'face-c4p-' + FACE4[name] + '.webp' : 'face-c4-' + t + '.webp';   // his own face, or his kind's
 // the alien has no still on the foes' sheet: his size is taken from his first walk frame
-if (LEVEL === 4 && !C4.foes.alien && C4M.types.alien){ const q = C4M.frames[C4M.types.alien.walk[0]], sc = q[7] || C4M.SC; C4.foes.alien = [0, 0, q[3] / sc, q[4] / sc, -q[5] / sc]; }
-if (LEVEL === 4) for (const k in PUP) if (C4.foes[k]) TYPES['c4' + k] = puppet(k);
+if (!C4.foes.alien && C4M.types.alien){ const q = C4M.frames[C4M.types.alien.walk[0]], sc = q[7] || C4M.SC; C4.foes.alien = [0, 0, q[3] / sc, q[4] / sc, -q[5] / sc]; }
+for (const k in PUP) if (C4.foes[k]) TYPES['c4' + k] = puppet(k);   // on every page, so the Enemies screen can animate the countryside lot too; only level 4 and Endless put them in waves
 
 const cv = document.getElementById('game'), cx = cv.getContext('2d');
 const imgs = {};
@@ -1309,7 +1309,7 @@ const BADGE_STORY = {
   alien: 'Irina kept the flat cap the alien left spinning in the field. She has worn it to the allotment twice since, and her marrows have never been bigger. She has decided not to ask why.',   // Roy 26 Dec: reworked, nothing from the Endless story or Kev\u2019s card
   end10: 'Ten waves, and Irina has only just taken her coat off. For forty years she walked ten laps of the park before breakfast, counting each one out loud, and she still counts out loud now. The chancers have learned to dread the word eleven.',   // Roy 26 Dec: reworked, no spiv
   end25: 'Twenty-five, duck and dive. Irina knows every bingo call by heart, and the chancers of Blackpool have done a lot of diving tonight and not nearly enough ducking.',
-  end50: 'Fifty waves. Dawn breaks over the scrapyard, and the only things still upright are Irina and her zimmer. She plants it on top of the heap like a flag, checks her watch and wonders whether the caf\u00e9 on the front does a full English yet.',   // Roy 26 Dec: rewritten, nothing the other stories use
+  end50: 'Fifty waves. Dawn breaks over the scrapyard, and the only things still upright are Irina and her zimmer. When she decided to retire at the age of 42, the KGB thought it best not to try to convince her otherwise. The chancers of Blackpool have just found out why.',   // Roy 26 Dec: his retirement line goes here
   tsar: 'Irina never raises her voice. She raises a phone. The number lives on the back of a 1961 bus ticket, and the man who answers still calls her Comrade and has never once asked what it\u2019s for. She asked for something modest. Moscow doesn\u2019t do modest.'
 };
 let badgeOpen = null;   // the badge whose story is showing
@@ -1715,6 +1715,21 @@ const MENU = (() => {
       .concat(G[1].filter(e => e.boss), G[4].filter(e => e.boss), G[4].filter(e => e.ty === 'c4alien'), G[1].filter(e => !e.boss), G[4].filter(e => !e.boss && e.ty !== 'c4alien'));
     }
     let tab = LEVEL === 4 ? (ENDLESS ? 7 : 4) : 1, raf = 0, cans = [];
+    let refH = 300;
+    /* the box a set of frames covers, worked out once its pictures are in: each frame's corners put through the same moves the
+       drawing makes. Returns null until every frame can be measured */
+    function boxOf(fs, get){ let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const f of fs){ const q = get(f); if (!q) return null;
+        for (const [x, y] of q.pts){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+      return x1 > x0 ? { x0, y0, x1, y1 } : null; }
+    function fitIn(W, H, bx, want){ const s = Math.min(want, (W - 10) / (bx.x1 - bx.x0), (H - 10) / (bx.y1 - bx.y0));
+      return { s, ox: W / 2 - s * (bx.x0 + bx.x1) / 2, oy: H - 5 - s * bx.y1 }; }
+    function foeCorners(T, f){ const F = T.F(f); if (!F || !imgs[T.IMG(f)]) return null; const K = T.K || 1, P = T.pose ? T.pose(f) : null, pts = [];
+      for (const [x, y] of [[F[5], F[6]], [F[5] + F[3], F[6]], [F[5], F[6] + F[4]], [F[5] + F[3], F[6] + F[4]]]){
+        let px = x, py = y;
+        if (P){ const pv = P.pv * F[4]; py += pv; px *= P.sx; py *= P.sy; if (P.rot){ const c = Math.cos(P.rot), n = Math.sin(P.rot); const qx = px * c - py * n; py = px * n + py * c; px = qx; } px += P.dx; py += P.dy - pv; }
+        pts.push([px * K, py * K]); }
+      return { pts }; }
     const list = $('en-list'), tabs = $('en-tabs');
     const ready = T => { try { const fs = (T.walk || []).concat((T.SEQ && T.SEQ.jab) || []); return fs.length && fs.every(f => imgs[T.IMG(f)] && T.F(f)); } catch (_){ return false; } };
     // the pictures this tab's foes need, loaded while the screen is open and let go again when it closes (unless a game is on,
@@ -1722,7 +1737,7 @@ const MENU = (() => {
     let mine = [], asked = '';
     function sheetsFor(t){
       const want = new Set(); for (const e of G[t]) if (e.ty && TYPES[e.ty]) typeSheets(TYPES[e.ty]).forEach(n => want.add(n));
-      const src = new Map([['goonv0', 'vA2-0.webp'], ['goonw0', 'vB2-0.webp'], ['fgoon0', 'fA2-0.webp'], ['cgoon0', 'cA-0.webp']].concat(GOON_LIST)); if (LEVEL === 4) src.set('c4-foes', 'c4-foes.webp');
+      const src = new Map([['goonv0', 'vA2-0.webp'], ['goonw0', 'vB2-0.webp'], ['fgoon0', 'fA2-0.webp'], ['cgoon0', 'cA-0.webp']].concat(GOON_LIST, C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]))); src.set('c4-foes', 'c4-foes.webp');
       return [...want].filter(n => !imgs[n] && src.has(n)).map(n => [n, src.get(n)]);
     }
     function letGo(){ if (mine.length && !gameOn){ freeList(mine); } mine = []; asked = ''; if (seen){ seen.disconnect(); seen = null; } for (const b of bobs) b.on = false; if (!gameOn) freeList(bmine); bmine = []; bobs = []; }
@@ -1738,9 +1753,13 @@ const MENU = (() => {
       for (const b of tabs.querySelectorAll('[data-et]')) b.classList.toggle('on', +b.dataset.et === tab);
       cans = [];
       list.innerHTML = G[tab].map((e, i) => e.note ? '<p class="enote">' + e.note + '</p>'
-        : '<div class="ecard' + (e.boss ? ' boss' : '') + '">' + (e.boss ? '<canvas class="ebc" data-b="' + i + '" width="220" height="240" style="background:url(' + e.pic + ') 50% 20%/cover"></canvas>' : '') + (e.boss ? '' : e.ty && typeof TYPES !== 'undefined' && TYPES[e.ty] && ready(TYPES[e.ty]) ? '<canvas data-i="' + i + '" width="220" height="240"></canvas>' : '<span class="epic" style="background-image:url(' + e.pic + ')"></span>')
+        : '<div class="ecard' + (e.boss ? ' boss' : '') + '">' + (e.boss ? '<canvas class="ebc" data-b="' + i + '" width="220" height="240" style="background:url(' + e.pic + ') 50% 20%/cover"></canvas>' : '') + (e.boss ? '' : e.ty && typeof TYPES !== 'undefined' && TYPES[e.ty] ? '<canvas data-i="' + i + '" width="220" height="240" style="background-image:url(' + e.pic + ')"></canvas>' : '<span class="epic" style="background-image:url(' + e.pic + ')"></span>')
           + '<div><h4>' + e.name + '</h4><p>' + e.what + '</p>' + (e.story ? '<p class="estory">' + e.story + '</p>' : '') + '<p class="ejab">' + e.jab + '</p>' + (e.list && e.list.length ? '<p class="enames">' + e.list.join(', ') + '</p>' : '') + '</div></div>').join('');
       for (const c of list.querySelectorAll('canvas[data-i]')) cans.push({ c, e: G[tab][+c.dataset.i], t: Math.random() * 2 });
+      /* Roy 26 Dec: every card like Jimmy and Trevor's, no box, the whole loop in view. One size for the tab's people, so the animals
+         and Kev come out smaller beside them, as they are in the game; anyone whose loop would still spill over is shrunk to fit */
+      refH = 0; for (const k of cans){ const T = TYPES[k.e.ty]; if (!/sheep|goose|alien/.test(k.e.ty)) refH = Math.max(refH, (T.height || 300) * (T.K || 1)); }
+      if (!refH) refH = 300;
       bossCards();
     }
     // Roy 26 Dec: the bosses move too. Their sheets are the heaviest, so each is loaded only while its card is on the screen and
@@ -1769,8 +1788,10 @@ const MENU = (() => {
       const cx2 = b.c.getContext('2d'), W = b.c.width, H = b.c.height, A = b.A, cyc = 2 + A.hit.length / A.fps, t = (now + b.t) % cyc;
       const f = t < 2 ? A.walk[Math.floor(t * A.fps) % A.walk.length] : A.hit[Math.min(A.hit.length - 1, Math.floor((t - 2) * A.fps))], r = A.fr(f), im = r && imgs[r.n];
       if (!im) return; b.c.style.backgroundImage = 'none';
-      const sc = H * 0.88 / b.hmax; cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, W, H);
-      cx2.setTransform(sc, 0, 0, sc, W / 2, H - 8); cx2.drawImage(im, r.x, r.y, r.w, r.h, r.ox, r.oy, r.dw, r.dh);
+      if (!b.fit){ const bx = boxOf(A.walk.concat(A.hit), g => { const q = A.fr(g); return q && imgs[q.n] ? { pts: [[q.ox, q.oy], [q.ox + q.dw, q.oy + q.dh]] } : null; });
+        if (!bx) return; b.fit = fitIn(W, H, bx, H * 0.88 / b.hmax); }
+      cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, W, H);
+      cx2.setTransform(b.fit.s, 0, 0, b.fit.s, b.fit.ox, b.fit.oy); cx2.drawImage(im, r.x, r.y, r.w, r.h, r.ox, r.oy, r.dw, r.dh);
     }
     // each one walks on the spot for two seconds, swings once, and starts again
     function frame(ts){
@@ -1781,9 +1802,11 @@ const MENU = (() => {
         const T = TYPES[k.e.ty], cx2 = k.c.getContext('2d'), W = k.c.width, H = k.c.height;
         const jab = (T.SEQ && T.SEQ.jab) || [], walk = T.walk || [], cyc = 2 + jab.length / 24, t = (now + k.t) % cyc;
         const f = t < 2 ? walk[Math.floor(t * 24) % walk.length] : jab[Math.min(jab.length - 1, Math.floor((t - 2) * 24))];
-        const F = T.F(f), im = imgs[T.IMG(f)]; cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, W, H); if (!F || !im) continue;
-        const sc = H * 0.86 / ((T.height || 300) * (T.K || 1)), K = (T.K || 1) * sc, r = T.r || VR;
-        cx2.setTransform(K, 0, 0, K, W / 2, H - 10);
+        const F = T.F(f), im = imgs[T.IMG(f)]; if (!F || !im) continue;
+        if (!k.fit){ const bx = boxOf(walk.concat(jab), g => foeCorners(T, g)); if (!bx) continue; k.fit = fitIn(W, H, bx, H * 0.86 / refH); k.c.style.backgroundImage = 'none'; }
+        cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.clearRect(0, 0, W, H);
+        const K = (T.K || 1) * k.fit.s, r = T.r || VR;
+        cx2.setTransform(K, 0, 0, K, k.fit.ox, k.fit.oy);
         if (T.pose){ const P = T.pose(f), pv = P.pv * F[4]; cx2.translate(P.dx, P.dy - pv); if (P.rot) cx2.rotate(P.rot); cx2.scale(P.sx, P.sy); cx2.translate(0, pv); }
         cx2.drawImage(im, F[1], F[2], F[3] * r, F[4] * r, F[5], F[6], F[3], F[4]);
       }
@@ -1805,7 +1828,7 @@ const MENU = (() => {
     4: 'Skinny talked. He only needed a little bit of encouragement, which involved a suspiciously oversized cucumber, a car battery and a few wires. The locket was chugging towards Crapshoot (population: mostly sheep), a secluded village north of Scuffolk. There should be a pile of dung visible from a distance. In a small cottage next to it, there’s one Jimmy Le’ Dimwuit. French ancestors. None of their brains.',   // Roy's own words (22 Dec)
     5: 'Jimmy cried, begged her to spare his cow Daisy, and told her everything: the thing with the big stones in a circle, tomorrow, 18:49. Whoever is waiting there knows exactly what’s hidden in her locket.',
     7: 'Irina won a weekend in Blackpool at the bingo. Sea air, a stick of rock, maybe a go on the donkeys. Then word got round the backstreets that the nan who flattened half of London was in town, and a scrapyard spiv put a bounty on her head. Now every chancer from here to Morecambe wants a crack at her. They keep coming. So does she.',   // Roy approved 25 Dec
-    6: 'Stonehenge was a matter of the heart. The man whom she had last seen upside down in a wheelie bin on the outskirts of Moscow was her old flame. When she decided to retire at the age of 42, the KGB thought it best not to try to convince her otherwise. He was still angry, though he was dressed better this time around. He gave the locket back because she did not ask nicely. But then MI6 turned up out of nowhere and nicked the lot, locket included. Now Granny has to grab it and find a way out.'   // Roy's own words (22 Dec)
+    6: 'Stonehenge was a matter of the heart. The man whom she had last seen upside down in a wheelie bin on the outskirts of Moscow was her old flame. He was still angry, though he was dressed better this time around. He gave the locket back because she did not ask nicely. But then MI6 turned up out of nowhere and nicked the lot, locket included. Now Granny has to grab it and find a way out.'   // Roy's own words (22 Dec)
   };
   const lvStory = $('lv-story'), lvSC = $('lv-story-coffee'); if (lvSC) lvSC.href = COFFEE_URL;
   function showStory(L){
