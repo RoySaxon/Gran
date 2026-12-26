@@ -2249,10 +2249,19 @@ function warmUp(){
 }
 
 let vw=0, vh=0, dpr=1, s=1, oy=0;
+/* Roy 26 Dec (lag and heat): the sharpness gives way when the phone falls behind. Every two seconds of play the pictures' pace
+   is checked: slower than about 52 a second and the canvas drops a step (down to 1.25 screen pixels per point, from 2); after
+   six seconds steady at full pace it goes back up a step */
+const DPR = { now: 2, min: 1.25, step: 0.25, n: 0, sum: 0, good: 0,
+  feel(ms){ if (ms > 100) return; this.n++; this.sum += ms; if (this.sum < 2000) return;
+    const avg = this.sum / this.n; this.n = this.sum = 0;
+    if (avg > 19.2 && this.now > this.min){ this.now = Math.max(this.min, this.now - this.step); this.good = 0; size(); }
+    else if (avg < 17.4 && this.now < 2 && ++this.good >= 3){ this.now = Math.min(2, this.now + this.step); this.good = 0; size(); }
+    else if (avg >= 17.4) this.good = 0; } };
 // the layers each figure is lit on
 const layer = document.createElement('canvas'), lx = layer.getContext('2d');
 function size(){
-  dpr = Math.min(window.devicePixelRatio || 1, 2);   // sharper than this costs a lot on a phone and shows nothing more: her frames are about this size
+  dpr = Math.min(window.devicePixelRatio || 1, 2, DPR.now);   // sharper than this costs a lot on a phone and shows nothing more: her frames are about this size
   // in a browser whose bars cover part of the page, only the part that shows counts: the canvas is sized to it
   const vv = window.visualViewport;
   vh = window.innerHeight || cv.clientHeight; if (vv && vv.height > 50 && !document.documentElement.classList.contains('sa')) vh = Math.min(vh, Math.round(vv.height));   // the Home Screen app keeps the full screen (20 Dec)
@@ -3742,6 +3751,7 @@ function tick(now){
   /* Roy 26 Dec (lag and a hot phone): never more than 60 pictures a second. A ProMotion screen can ask for 120, which is twice
      the work for nothing the eye can follow in a brawler */
   if (last && now - last < 15){ requestAnimationFrame(tick); return; }
+  if (last && !paused && !document.hidden && !coveredStreet() && !streetHidden()) DPR.feel(now - last);
   const dt0 = Math.min(0.05, (now - (last || now)) / 1000); last = now;
   if (paused){ requestAnimationFrame(tick); return; }   // everything stands still, and the picture stays as it was
   const dt = dt0 * (slow ? 0.3 : 1);
@@ -5022,10 +5032,14 @@ function lit(paint, topY, groundY, box, soot, tint, over){
   // more than once per figure: first the warm rim (her outline, less the same outline nudged down and back),
   // then the figure itself slipped in underneath it, then the dusk over the lot
   paint(lx, x0, y0);
+  // Roy 26 Dec (lag and heat): on the scrapyard the foes skip the warm rim and are painted once, keeping their dusk colour.
+  // Granny keeps hers
+  if (!(ENDLESS && !litVivid)){
   lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-in'; lx.globalAlpha = 0.7;
   lx.fillStyle = '#ffc27a'; lx.fillRect(0, 0, w, h); lx.globalAlpha = 1;
   lx.globalCompositeOperation = 'destination-out'; paint(lx, x0 + 0.45 * d, y0 - d);
   lx.globalCompositeOperation = 'destination-over'; paint(lx, x0, y0);
+  }
   lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-atop';
   if (soot > 0){ lx.fillStyle = 'rgba(30,24,26,' + soot + ')'; lx.fillRect(0, 0, w, h); }   // blackened by the bolt
   // Roy 25 Dec: on the scrapyard every foe is washed in its dusk light, here as it's drawn (copies of the whole sheets, made
