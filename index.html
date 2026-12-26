@@ -2413,7 +2413,7 @@ function newWave(i){
     return LEVEL === 4 ? { k, name: e[0], pic: face4(e[0], e[1]), ty: 'c4' + e[1] } : { k, name: e[0], pic: e[1] }; }), next: 0, down: 0 };
 }
 // Roy 25 Dec, the alien: now and then one turns up in a wave from wave 2 on, in the countryside and in Endless Hordes
-const ALIENS = ['Little Grey Gary', 'Zorp the Lost', 'Kev from Kepler'];
+const KEV_NAME = 'Kev from Kepler';   // Roy 26 Dec: there's only one Kev
 // Roy 26 Dec: he turns up in exactly one wave of every four, never at random: waves 1 to 4 are one block, 5 to 8 the next
 // and so on, and one wave in each block is picked for him as the block begins (never the very first wave of a run)
 const KEV_PLAN = {};
@@ -2422,7 +2422,7 @@ function alienMaybe(list, i){
   if (i === 0) for (const k in KEV_PLAN) delete KEV_PLAN[k];   // a fresh run: a fresh plan
   if (!TYPES.c4alien || !kevWave(i) || list.length < 2) return list;
   const at = 1 + Math.floor(Math.random() * (list.length - 1));
-  list[at] = { k: 'third', name: ALIENS[Math.floor(Math.random() * ALIENS.length)], pic: 'face-c4-alien.webp', ty: 'c4alien' };
+  list[at] = { k: 'third', name: KEV_NAME, pic: 'face-c4-alien.webp', ty: 'c4alien' };
   return list;
 }
 // an endless wave's foes, picked at random from everyone met so far, street and country alike, the throwers kept to its limit
