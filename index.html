@@ -653,6 +653,18 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
   #combo{top:calc(52px + env(safe-area-inset-top))}#combo b{font-size:30px}
   #qn{font-size:32px}.qf{width:44px;height:44px;border-radius:9px}
 }
+/* Roy 26 Dec: a loading screen when the game has to wait on its pictures: the menu's own picture without its buttons,
+   a Loading sign fading in and out, a progress bar and a line of nonsense */
+#loadscr{position:fixed;inset:0;z-index:40;display:none;background:#140a24 center/cover no-repeat;opacity:0;transition:opacity .3s}
+#loadscr.on{opacity:1}
+#loadscr::before{content:'';position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(10,4,20,0),rgba(10,4,20,.82))}
+#loadscr .lt{position:absolute;left:0;right:0;bottom:24%;text-align:center;font:400 42px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.08em;color:#ffcf4a;text-shadow:0 3px 0 #000,0 0 14px rgba(0,0,0,.8);animation:lsf 1.5s ease-in-out infinite alternate}
+@keyframes lsf{from{opacity:.2}to{opacity:1}}
+#loadscr .lb{position:absolute;left:22%;right:22%;bottom:calc(24% - 26px);height:12px;border-radius:7px;background:rgba(10,4,20,.8);border:2px solid rgba(255,255,255,.6);overflow:hidden}
+#loadscr .lb b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb21c,#ffe27a);transition:width .3s}
+#loadscr .ll{position:absolute;left:8%;right:8%;bottom:calc(24% - 66px);text-align:center;font:600 17px/1.3 'Baloo 2',system-ui,sans-serif;color:#fff;text-shadow:0 2px 3px #000;transition:opacity .35s}
+/* Roy 26 Dec: the wave counter, top left under her card (and above the ray gun when she has it) */
+#wavec{display:none;position:fixed;z-index:6;pointer-events:none;padding:3px 12px;border-radius:14px;background:rgba(20,10,40,.72);border:2px solid rgba(255,255,255,.45);font:700 17px/1.2 'Baloo 2',system-ui,sans-serif;color:#ffcf4a;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 </style>
 </head>
 <body>
@@ -2179,8 +2191,8 @@ const INTRO = (() => {
       if (!finish.held){
         finish.held = true;
         const t = document.getElementById('ititle');
-        finish.hint = setTimeout(() => { if (t && !done){ const s = document.createElement('p'); s.className = 'iready'; s.textContent = 'Get ready\u2026'; t.appendChild(s); } }, 3000);
-        const on = () => { clearTimeout(finish.hint); finish(fast); };
+        LOADING.show(500);   // Roy 26 Dec: the loading screen, in place of the quiet 'Get ready' line
+        const on = () => { LOADING.hide(); finish(fast); };
         readyP.then(on, on);
       }
       return;
@@ -2221,6 +2233,37 @@ const INTRO = (() => {
 })();
 
 let loaded = 0, toLoad = 0;
+const LOADING = (() => {
+  // Roy 26 Dec, his two lines first; the rest in the same spirit
+  const LINES = ['Loading the stones into the shopping bag', 'Freezing the turkey', 'Polishing the zimmer frame', 'Soaking the dentures',
+    'Ironing the doilies', 'Counting the pennies in the purse', 'Winding the wool into a ball', 'Charging the satellite phone',
+    'Putting the kettle on', 'Looking for her glasses. They were on her head', 'Tucking a tissue up her sleeve', 'Practising the war cry',
+    'Dusting off the rapier', 'Topping up the batteries', 'Checking the bus times', 'Hiding the biscuit tin', 'Sharpening the knitting needles'];
+  let el = null, timer = null, rot = null, prog = null, on = false, l0 = 0, order = [];
+  const pic = () => { const up = !!(window.matchMedia && matchMedia('(orientation:portrait)').matches);
+    return (ENDLESS ? 'titleE-' : LEVEL === 4 ? 'title4-' : 'title-') + (up ? 'port' : 'land') + '.webp'; };
+  function build(){
+    el = document.createElement('div'); el.id = 'loadscr';
+    el.innerHTML = '<div class="lt">Loading</div><div class="lb"><b></b></div><div class="ll"></div>'; document.body.appendChild(el);
+    window.addEventListener('resize', () => { if (on) el.style.backgroundImage = 'url(' + pic() + ')'; });
+  }
+  function line(){ const ll = el.querySelector('.ll'); if (!order.length) order = LINES.slice().sort(() => Math.random() - 0.5);
+    ll.style.opacity = 0; setTimeout(() => { ll.textContent = order.pop() + '\u2026'; ll.style.opacity = 1; }, 350); }
+  function open(){
+    if (!el) build(); on = true; l0 = loaded;
+    el.style.backgroundImage = 'url(' + pic() + ')'; el.style.display = 'block'; requestAnimationFrame(() => el.classList.add('on'));
+    el.querySelector('.lb b').style.width = '4%'; el.querySelector('.ll').textContent = ''; line();
+    rot = setInterval(line, 2600);
+    prog = setInterval(() => { const n = toLoad - l0, p = n > 0 ? (loaded - l0) / n : 0.9; el.querySelector('.lb b').style.width = (4 + 92 * Math.max(0, Math.min(1, p))).toFixed(1) + '%'; }, 200);
+  }
+  return {
+    // shown only if the wait goes on past the delay, so a quick load never flashes it up
+    show(delay = 600){ if (on || timer) return; timer = setTimeout(() => { timer = null; open(); }, delay); },
+    hide(){ clearTimeout(timer); timer = null; if (!on) return; on = false; clearInterval(rot); clearInterval(prog);
+      el.querySelector('.lb b').style.width = '100%'; setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!on) el.style.display = 'none'; }, 320); }, 200); },
+    get on(){ return on; }
+  };
+})();
 // Roy 23 Dec: her colours lifted in the country. Done once to each of her sheets as it comes in, one sheet at a time (it was a
 // filter on every frame, which a phone does slowly)
 const VIVID = LEVEL === 4 && (() => { try { return 'filter' in document.createElement('canvas').getContext('2d') && !!window.createImageBitmap; } catch (_){ return false; } })();
@@ -2380,7 +2423,7 @@ function lapped(w){
   for (const t of ['him', 'her', 'third']){ const q = t === 'him' || (t === 'her' && LEVEL !== 4) ? MELEE_K : 1; o[t] = { speed: w[t].speed * k * q, hurt: w[t].hurt * k }; }
   return o;
 }
-const BETWEEN = { pause: 1.2, cleared: 1.6 };   // the pause runs after the 'WAVE' call; 'cleared' is how long the Wave cleared card stays when there's nothing to eat
+const BETWEEN = { pause: 1.2, cleared: 1.6, quiet: 0.7 };   // the pause runs after the 'WAVE' call; 'cleared' is how long the Wave cleared card stays when there's nothing to eat
 const BAGEL_HEAL = 2;   // a tap on the bagel counter eats one and gives back this much, never above full
 const ST = o => W[o.kind] || W.him;   // this goon's stats in this wave
 // Roy's portraits: each face keeps its own name
@@ -2510,7 +2553,9 @@ function enlist(o){   // the next goon of the wave takes this slot
     for (; j < L.length; j++) if (L[j].k !== 'third' && !on.includes(L[j].name)){ [L[i], L[j]] = [L[j], L[i]]; break; }
     if (j >= L.length) return false;
   }
-  if (ENDLESS && SHEETS_READY && entrySheets(L[i]).some(n => !imgs[n])){ loadList(GOON_LIST.filter(([n]) => entrySheets(L[i]).includes(n))).catch(() => {}); return false; }   // his pictures aren't in yet: he waits
+  if (ENDLESS && SHEETS_READY && entrySheets(L[i]).some(n => !imgs[n])){   // his pictures aren't in yet: he waits (with the loading screen if the street is empty)
+    if (!goons.some(q => q !== o && goonStanding(q))) LOADING.show(900);
+    loadList(GOON_LIST.filter(([n]) => entrySheets(L[i]).includes(n))).then(() => LOADING.hide(), () => LOADING.hide()); return false; }
   const w = wave.list[wave.next++]; o.t = TYPES[w.ty] || TYPES[w.k]; o.kind = w.k; o.name = w.name; o.pic = w.pic; o.w = w;
   return true;
 }
@@ -4373,6 +4418,7 @@ function rayFire(){
   if (boss && !boss.dead && (boss.x - g.x) * dir > 0 && boss.x > lo && boss.x < hi && hitBoss(1, { mult, noParry: true })) zapFx.push({ x: boss.x, y: FEET_BOSS - 220, t: 0 });
 }
 // the ray gun's button: a gun icon over the denture button, grey with a filling bar while it recharges, in colour when ready
+const waveEl = document.createElement('div'); waveEl.id = 'wavec'; if (document.body) document.body.appendChild(waveEl);
 const rayEl = document.createElement('div'); rayEl.id = 'ray'; rayEl.innerHTML = '<i></i><s></s><b><u></u></b>'; if (document.body) document.body.appendChild(rayEl);
 let rayWas = '';
 function rayHud(){
@@ -4383,6 +4429,13 @@ function rayHud(){
   // so the gun goes on Slow-mo's row, just right of it
   let gx = r.left + 4, gy = r.bottom + 6;
   if (up){ const sl = document.getElementById('slow'); if (sl && sl.offsetParent !== null){ const q = sl.getBoundingClientRect(); gx = q.right + 10; gy = q.top + (q.height - 72) / 2; } }
+  // Roy 26 Dec, the wave counter: under her card, the ray gun under it (upright: on the gun's row, the gun after it)
+  const wOn = gameOn && !over && !document.body.classList.contains('boss'), wt = 'Wave ' + (waveNo + 1) + (ENDLESS ? '' : '/' + WAVES.length);
+  if (!wOn){ if (waveEl.style.display !== 'none') waveEl.style.display = 'none'; }
+  else { if (waveEl.textContent !== wt) waveEl.textContent = wt; waveEl.style.display = 'block';
+    const wh = waveEl.offsetHeight || 30, ww = waveEl.offsetWidth || 90;
+    if (up){ waveEl.style.left = gx + 'px'; waveEl.style.top = (gy + (72 - wh) / 2) + 'px'; gx += ww + 10; }
+    else { waveEl.style.left = gx + 'px'; waveEl.style.top = gy + 'px'; gy += wh + 6; } }
   if (!on){ if (rayWas !== 'off'){ rayEl.style.display = 'none'; rayWas = 'off'; } comboAt(gx, gy, gx, up); return; }
   const n = rayAmmo(), p = Math.max(0, Math.min(1, (performance.now() / 1000 - rayAt) / rayCd())), ready = p >= 1 && n > 0;
   const ct = rayEl.querySelector('s'), txt = '\u00d7' + n; if (ct.textContent !== txt){ ct.textContent = txt; ct.classList.toggle('none', n < 1); }
@@ -4702,7 +4755,7 @@ function bPlay(name, keep){
   const b = boss, before = bFrame(), x0 = b.x;
   const snd = B_SOUND[name]; if (snd) sfx(snd[0], { x: b.x, at: snd[1] || 0, gap: 0.3 });
   b.anim = name; b.seq = BSEQ[name]; b.ct = 0; b.done = {}; b.koFrom = null;
-  if (JIMB && ['hi', 'lo', 'spin', 'tread', 'dazeOut', 'ko'].includes(name) || (JIMB && name === 'dung' && jimOnFoot() && JT2())){ b.seq = BSEQ.guard; b.missed = b.countered = false; b.punch = b.slamAt = b.dungAt = null; return; }   // Jimmy's new moves run on their own clock
+  if (JIMB && ['hi', 'lo', 'spin', 'tread', 'dazeOut', 'ko'].includes(name) || (JIMB && name === 'stagger' && jimOnFoot() && JT2()) || (JIMB && name === 'dung' && jimOnFoot() && JT2())){ b.seq = BSEQ.guard; b.missed = b.countered = false; b.punch = b.slamAt = b.dungAt = null; return; }   // Jimmy's new moves run on their own clock
   // Roy 24 Dec, Jimmy and Trevor's own moves in place of the Bruiser's. Riding: Trevor's tusk toss (one blow that throws her back)
   // for the punches, his rear and stamp (a mud wave she jumps) for the slam, and his charge. On foot: Jimmy's low rake sweep
   // (she can jump it or block it), the overhead smash that only hits where the rake lands, and a rake poke lunge for the charge
@@ -4758,13 +4811,18 @@ function bChoose(gap){
    He often tries the same thing twice running, never three times. His clips play by their own clock; f is the clip's frame */
 /* Roy 26 Dec, after trying it: tougher, quicker, and he chases her down. He walks at 1.8 times his old pace, closes to arm's
    length before he swings, thinks for a moment only, takes 70% of what her blows did, and his blows land harder */
-const JIM2 = { reach: 360, close: 230, hiAt: 67, hiMiss: 81, loAt: 63, loMiss: 74, dungAt: 105, dazeEnd: 69, walk: 1.8, tough: 0.7,
-  think: [0.15, 0.4], fly: 190, speed: { hi: 1.4, lo: 1.4, spin: 1.15, tread: 1.5, dung: 1.45, daze: 1, dazeOut: 1.3, ko: 1.15, fall: 1.15 }, hiHurt: 3.2, loHurt: 2.9, dazeT: 2.0 };
+const JIM2 = { hurtFps: 16, reach: 360, close: 230, hiAt: 67, hiMiss: 81, loAt: 63, loMiss: 74, dungAt: 105, dazeEnd: 69, walk: 1.8, tough: 0.7,
+  think: [0.15, 0.4], fly: 190, after: 2, speed: { hi: 1.4, lo: 1.4, spin: 1.9, tread: 2.3, dung: 1.45, daze: 1, dazeOut: 1.9, ko: 1.15, fall: 1.15 }, hiHurt: 3.2, loHurt: 2.9, dazeT: 2.0 };   // Roy 26 Dec: spin, tread and dazeOut quicker: he took too long to recover from a botched move
+// Roy 26 Dec: his hurt on foot is the recoil at the start of his new knockout (frames 17-25), played there and back
+const jimHurt = () => { const K = JT2().ko, f = K.i.filter((_, n) => K.f[n] <= 25); return f.concat(f.slice(0, -1).reverse()); };
 const JT2 = () => { const T = C4M.types.jimmy2; return T && (C4M.boss || []).every(i => imgs['c4m-' + i]) ? T : null; };
 function j2at(part, t){   // the picture of a part at t seconds into it, by the clip's own frame numbers
   const P = JT2()[part === 'dazeOut' ? 'daze' : part === 'fall' ? 'ko' : part], F = P.f, sp = JIM2.speed[part] || 1;
   let lo = 0, hi = F.length - 1; if (part === 'dazeOut'){ lo = F.findIndex(f => f > JIM2.dazeEnd); if (lo < 0) lo = F.length - 1; }
-  const src = Math.min(part === 'fall' ? 62 : 1e9, F[lo] + t * 24 * sp); let k = lo; while (k < hi && F[k + 1] <= src) k++;
+  let src = Math.min(part === 'fall' ? 62 : 1e9, F[lo] + t * 24 * sp);
+  const at = part === 'hi' ? JIM2.hiAt + 4 : part === 'lo' ? JIM2.loAt + 6 : 0;   // once the blow is past, his follow-through and recovery go double speed
+  if (at && src > at) src = at + (src - at) * JIM2.after;
+  let k = lo; while (k < hi && F[k + 1] <= src) k++;
   return { i: P.i[k], src, done: src > F[hi] + 1 };
 }
 function jimChoose(gap){
@@ -4789,6 +4847,7 @@ function jimFootStep(b, g, dt, gap, face, edge){
     if (J.done){ b.koFrom = null; bGuard(); }
     return true;
   }
+  if (a === 'stagger'){ if (b.ct >= jimHurt().length / JIM2.hurtFps) bGuard(); return true; }
   if (!['hi', 'lo', 'spin', 'tread', 'dung', 'dazeOut'].includes(a) && !(a === 'daze' && b.standDaze)) return false;
   if (a === 'daze'){ b.dazeT -= dt; if (b.dazeT <= 0 || b.dazeLeft <= 0){ b.standDaze = false; bPlay('dazeOut'); } return true; }
   const J = j2at(a, b.ct), front = (g.x - b.x) * b.face > -20, near = gap < JIM2.reach && front;
@@ -5090,6 +5149,7 @@ function drawJimmy(){
       for (let i = 0; i < n; i++){ const an = t * 4 + i * Math.PI * 2 / n; star(X + face * hh * 0.05 + Math.cos(an) * hh * 0.18, top + hh * 0.04 + Math.sin(an) * hh * 0.045, hh * (0.03 + 0.01 * Math.sin(an)), t * 6 + i); } };
     if (['hi', 'lo', 'spin', 'tread', 'dung', 'dazeOut', 'ko', 'fall'].includes(a)){ const J = j2at(a, b.ct);
       if (clip(J.i, X, face, 0, 0, 0, JF)){ if (a === 'spin' && J.src >= 49 && J.src <= 72) stars(J.i, 3); return; } }
+    if (a === 'stagger'){ const H = jimHurt(); if (clip(H[Math.min(H.length - 1, Math.floor(b.ct * JIM2.hurtFps))], X, face, 0, 0, 0, JF)) return; }
     if (a === 'daze' && b.standDaze){   // Roy: his daze trimmed and played back and forth, with stars going round
       const P = T2.daze, n = P.f.filter(f => f <= JIM2.dazeEnd).length, fi = P.i[pingN(Math.floor(t * 7), n)];
       if (clip(fi, X, face, 0, 0, 0, JF)){ stars(fi, 4); return; } }
@@ -6616,11 +6676,11 @@ function bruiser(){
   BLACK.cut(() => {
     freeList(GOON_LIST);
     const ready = loadList(BOSS_LIST);
-    (LEVEL === 4 ? JIM.run : BRU.run)(() => ready.then(() => { warmUp(); startBoss(); }, e => {   // Jimmy's own page in the country
+    (LEVEL === 4 ? JIM.run : BRU.run)(() => { LOADING.show(300); return ready.then(() => { LOADING.hide(); warmUp(); startBoss(); }, e => { LOADING.hide();   // Jimmy's own page in the country
       endEl.querySelector('h2').textContent = 'The Bruiser didn\u2019t load';
       endEl.querySelector('p').textContent = 'His pictures did not load (' + ((e && e.message) || e) + '). Try reopening the page.';
       againBtn.hidden = true; { const ec = document.getElementById('end-coffee'); if (ec) ec.hidden = true; } endEl.hidden = false;
-    }));
+    }); });
   }, { music: 'bintro' });
 }
 // his fight starts: he walks in from the side of her with more street; her health carries over from the waves
@@ -6654,11 +6714,11 @@ function waveCleared(){
   if (ENDLESS){ const n = waveNo + 1; if (n > ENDLESS_BEST()){ try { localStorage.setItem('gvh-endless-best', String(n)); } catch (_){} showLap(true); }
     for (const [m, k] of [[10, 'end10'], [25, 'end25'], [50, 'end50']]) if (n >= m) BADGE.earn(k); }
   gHP = Math.min(G_HP, gHP + W.refill); showGranny(false);
-  brkOn = true; sfx('s_break'); brkEl.querySelector('h2').textContent = 'Wave ' + (waveNo + 1) + ' cleared';
+  // Roy 26 Dec: no 'wave cleared' announcement: the next wave's call is enough. The break shows only to offer a bagel
+  brkOn = true; brkEl.querySelector('h2').textContent = '';
   const eat = haul.bagel > 0 && gHP < G_HP;
   brkEl.classList.toggle('eat', eat);
-  brkShow(); brkEl.hidden = false;
-  if (!eat) setTimeout(carryOn, BETWEEN.cleared * 1000);
+  if (eat){ sfx('s_break'); brkShow(); brkEl.hidden = false; } else setTimeout(carryOn, BETWEEN.quiet * 1000);
 }
 function brkShow(){
   const bar = brkEl.querySelector('.hp b'), n = brkEl.querySelector('.n');
