@@ -6669,10 +6669,11 @@ function COMIC(P, closing, opt = {}){
   return { run, get live(){ return live; } };
 }
 const BRU = COMIC([
-    { m: 'bru-1', t: 'Then the street went quiet.', box: 1, x: 0.03, y: 0.03, w: 0.34 },
-    { m: 'bru-3', t: 'Sergei. You have grown.', x: 0.64, y: 0.03, w: 0.33 },
-    { m: 'bru-2', t: 'Long time no see, Irina.|Ready to meet your late husband?', x: 0.02, y: 0.03, w: 0.42 },
-    { m: 'bru-4', t: 'HA HA HA! Want your locket? Come and get it!', shout: 1, x: 0.42, y: 0.03, w: 0.54 }
+    // Roy 27 Dec, his words; Sergei speaks first now
+    { m: 'bru-1', t: 'The street went quiet as the Bruiser approached.', box: 1, x: 0.03, y: 0.03, w: 0.38 },
+    { m: 'bru-2', t: 'Long time no see, Irina. Are you ready to meet your late husband?', x: 0.02, y: 0.03, w: 0.42 },
+    { m: 'bru-3', t: 'Seryozhenka. You have grown. Where\u2019s my locket?', x: 0.62, y: 0.03, w: 0.35 },
+    { m: 'bru-4', t: 'HA HA HA! Come get it, nan!', shout: 1, x: 0.42, y: 0.03, w: 0.54 }
   ], null, { hold: t => 1200 + 25 * t.length, delay: [400, 1000], slide: 1.2, cut: { music: 'fight', xf: 0 }, tap: 'Tap to teach them a lesson' });
 // Jimmy's outro (Roy 21 Dec, his five panels and the lines he approved)
 const OUT4 = COMIC([
