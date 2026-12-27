@@ -1794,7 +1794,7 @@ const MENU = (() => {
     G[1].push({ ty: 'chris', name: 'Big lads', list: CHRIS_NAMES, pic: 'face-big-chris.webp', what: 'From wave 3. Twice as tough and slower. Her bag bounces off his belly until a sweep kick knocks him off balance; a jump kick to the head always lands. Lashes with a chain, and his belly barge can only be stopped with the zimmer held up as a shield.', jab: 'Ten stone of belly and a chain to match.' });
     const first = L => L.filter(e => e.boss).concat(L.filter(e => e.ty === 'c4alien'), L.filter(e => !e.boss && e.ty !== 'c4alien'));
     G[1] = first(G[1]); G[4] = first(G[4]);
-    G[7] = [{ note: 'Every foe from the riverside and the countryside, coming at her at random wave after wave. Kev and Wallace turn up now and then, and so can a boss.' }];   // Roy 27 Dec: no showcase here, just the note
+    G[7] = [{ note: 'Every foe from the riverside and the countryside, coming at her at random wave after wave.' }];   // Roy 27 Dec: no showcase here, just the note
     }
     let tab = LEVEL === 4 ? (ENDLESS ? 7 : 4) : 1, raf = 0, cans = [];
     let refH = 300;
