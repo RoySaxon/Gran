@@ -1790,8 +1790,8 @@ const MENU = (() => {
         { boss: 'jimmy', name: 'Jimmy Le\u2019 Dimwuit and Trevor', pic: 'jim-1.webp', what: 'The countryside boss. Trevor tosses, charges and stamps until he bucks Jimmy off. Then Jimmy comes at her with a rake and a handful of dung.', jab: 'Jimmy has the rake. Trevor has the brains.',
           story: 'Jimmy has lived in Crapshoot all his life and has never once found it on a map. Somebody paid him in foreign notes he can\u2019t pronounce to keep nosy visitors off the farm, and he took the job very seriously, mostly by shouting. Trevor, his boar, carries him into battle with the patience of a saint right up to the moment he doesn\u2019t, which is usually halfway through the fight. Of the two, Trevor is the one with a plan. It mostly involves corn.' }]
     };
-    G[1].push({ ty: 'punk', name: PUNK_NAME, pic: 'face-punk.webp', what: 'From wave 2. Ducks or covers up from every bag swing and the jump kick goes over his mohawk, so sweep him, throw teeth or catch him mid-attack. Headbutts or slashes with a broken bottle.', jab: 'Two chords, one bottle, no manners.' });
-    G[1].push({ ty: 'chris', name: CHRIS_NAME, pic: 'face-chris.webp', what: 'From wave 3. Twice as tough and slower. Her bag bounces off his belly until a sweep kick knocks him off balance; a jump kick to the head always lands. Lashes with a chain, and his belly barge can only be stopped with the zimmer held up as a shield.', jab: 'Ten stone of belly and a chain to match.' });
+    G[1].push({ ty: 'punk', name: 'Punks', list: PUNK_NAMES, pic: 'face-punk.webp', what: 'From wave 1. Ducks or covers up from every bag swing and the jump kick goes over his mohawk, so sweep him, throw teeth or catch him mid-attack. Headbutts or slashes with a broken bottle.', jab: 'Two chords, one bottle, no manners.' });
+    G[1].push({ ty: 'chris', name: 'Big lads', list: CHRIS_NAMES, pic: 'face-chris.webp', what: 'From wave 3. Twice as tough and slower. Her bag bounces off his belly until a sweep kick knocks him off balance; a jump kick to the head always lands. Lashes with a chain, and his belly barge can only be stopped with the zimmer held up as a shield.', jab: 'Ten stone of belly and a chain to match.' });
     const first = L => L.filter(e => e.boss).concat(L.filter(e => e.ty === 'c4alien'), L.filter(e => !e.boss && e.ty !== 'c4alien'));
     G[1] = first(G[1]); G[4] = first(G[4]);
     G[7] = [{ note: 'Endless Hordes throws everyone from the riverside and the countryside at her, Kev once in every four waves, and now and then a boss drops in.' }]
@@ -2506,11 +2506,15 @@ function newWave(i){
   const take = k => { if (!pool[k].length) pool[k] = shuffle(RO[k].slice()); return pool[k].pop(); };   // a short list starts over
   wave = { list: kinds.map(k => { const e = take(k);
     return LEVEL === 4 ? { k, name: e[0], pic: face4(e[0], e[1]), ty: 'c4' + e[1] } : { k, name: e[0], pic: e[1] }; }), next: 0, down: 0 };
-  if (LEVEL !== 4 && i >= 1 && TYPES.punk){ const j = wave.list.findIndex(e => e.k === 'him'); if (j >= 0) wave.list[j] = { k: 'him', name: PUNK_NAME, pic: 'face-punk.webp', ty: 'punk' }; }   // Roy 27 Dec: the punk from wave 2
-  if (LEVEL !== 4 && i >= 2 && TYPES.chris){ const j = wave.list.findIndex(e => e.k === 'him'); if (j >= 0) wave.list[j] = { k: 'him', name: CHRIS_NAME, pic: 'face-chris.webp', ty: 'chris' }; }   // Roy 27 Dec: the fat lad from wave 3
+  if (LEVEL !== 4 && TYPES.punk){ const j = wave.list.findIndex(e => e.k === 'him'); if (j >= 0) wave.list[j] = newLad('punk', pickOf(PUNK_NAMES)); }   // Roy 27 Dec: a punk in every wave, from wave 1
+  if (LEVEL !== 4 && i >= 2 && TYPES.chris){ const j = wave.list.findIndex(e => e.k === 'him' && !e.ty); if (j >= 0) wave.list[j] = newLad('chris', pickOf(CHRIS_NAMES)); }   // Roy 27 Dec: the fat lad from wave 3
 }
 // Roy 25 Dec, the alien: now and then one turns up in a wave from wave 2 on, in the countryside and in Endless Hordes
-const KEV_NAME = 'Kev from Kepler', CHRIS_NAME = 'Chunky Chris', PUNK_NAME = 'Mohawk Mick';   // (Chris's name not settled with Roy yet)   // Roy 26 Dec: there's only one Kev
+const KEV_NAME = 'Kev from Kepler', CHRIS_NAME = 'Chunky Chris', PUNK_NAME = 'Mohawk Mick';   // (the names are proposals, not settled with Roy yet)
+// Roy 27 Dec: six of each, each to get his own face from Roy's sheets; until then they share their kind's face
+const CHRIS_NAMES = ['Chunky Chris', 'Big Barry', 'Doughnut Dave', 'Tank', 'Belly Bob', 'Gravy Graham'], PUNK_NAMES = ['Mohawk Mick', 'Spiky Steve', 'Anarchy Andy', 'Rotten Ronnie', 'Snot Rag Stu', 'Dog Collar Del'];
+const newLad = (ty, n) => ({ k: 'him', name: n, pic: ty === 'punk' ? 'face-punk.webp' : 'face-chris.webp', ty });
+const pickOf = L => L[Math.floor(Math.random() * L.length)];   // Roy 26 Dec: there's only one Kev
 // Roy 26 Dec: he turns up in exactly one wave of every four, never at random: waves 1 to 4 are one block, 5 to 8 the next
 // and so on, and one wave in each block is picked for him as the block begins (never the very first wave of a run)
 const KEV_PLAN = {};
@@ -2546,8 +2550,8 @@ function waveListE(i){
   const W0 = WAVES[i], out = [], pool = [];
   for (const k of ['him', 'her']) for (const [n, p] of ROSTER[k]) pool.push({ k, name: n, pic: p });
   for (const [n, p] of (ROSTER.third || [])) pool.push({ k: 'third', name: n, pic: p });
-  if (TYPES.chris) pool.push({ k: 'him', name: CHRIS_NAME, pic: 'face-chris.webp', ty: 'chris' });
-  if (TYPES.punk) pool.push({ k: 'him', name: PUNK_NAME, pic: 'face-punk.webp', ty: 'punk' });
+  if (TYPES.chris) for (const n of CHRIS_NAMES) pool.push(newLad('chris', n));
+  if (TYPES.punk) for (const n of PUNK_NAMES) pool.push(newLad('punk', n));
   for (const k in ROSTER4) for (const [n, t] of ROSTER4[k]) pool.push({ k, name: n, pic: face4(n, t), ty: 'c4' + t });
   let r = 0, tries = 0;
   while (out.length < W0.n && tries++ < 5000){ const e = pool[Math.floor(Math.random() * pool.length)];
