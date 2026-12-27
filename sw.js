@@ -3,7 +3,7 @@
 // so a changed file is always fetched afresh and an old copy is never served. The page itself always comes from the network
 // first, with the kept copy only when there is no signal. Kept files sit in the phone's storage, not its memory.
 const LIST = 'files.json', BASE = new URL('./', self.location).pathname;
-let list = null, warming = null;
+let list = null, warming = null, fresh = null;   // fresh: the list being fetched as the page loads, which every file request waits for
 const rel = u => u.pathname.startsWith(BASE) ? decodeURIComponent(u.pathname.slice(BASE.length)) : null;
 const keyOf = (p, h) => BASE + p + '?h=' + h;
 async function getList(fresh){
@@ -42,7 +42,7 @@ function ranged(r, range, size, type){
 // track starts playing at once; it is checked and kept afterwards, in the background. Before, the page waited for the whole file
 // to be fetched and checked first, which held up the intros' videos and the music
 async function asset(req, p, ev){
-  const h = (await getList(false))[p];
+  const h = (await (fresh || getList(false)))[p];
   if (!h) return fetch(req);   // not a listed file: straight through
   const c = await caches.open('gvh-files'), range = req.headers.get('range');
   const r = await c.match(keyOf(p, h));
@@ -58,7 +58,11 @@ async function keepLater(p, h){
 }
 async function page(req){
   const c = await caches.open('gvh-pages');
-  try { const r = await fetch(req, { cache: 'no-cache' }); if (r.ok) c.put('index.html', r.clone()); getList(true); return r; }
+  // Roy 27 Dec (new foes invisible): the page asks for its pictures the moment it arrives, so the newest list is fetched first and
+  // every file request waits for it. Before, a request could still go by the last list and get a kept copy of a sheet that had
+  // since changed, which didn't match the new page
+  fresh = getList(true).finally(() => { fresh = null; });
+  try { const r = await fetch(req, { cache: 'no-cache' }); if (r.ok) c.put('index.html', r.clone()); await fresh; return r; }
   catch (e){ const r = await c.match('index.html'); if (r) return r; throw e; }
 }
 // fetch and keep every listed file not kept yet, two at a time, and drop copies of files that have since changed
