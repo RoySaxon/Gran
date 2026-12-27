@@ -1401,7 +1401,7 @@ const BADGE = (() => {
 // Roy 24 Dec: tracks sometimes started late on a weak signal. Music and sound files are kept on the phone once fetched, so each
 // one comes over the network only once. Each kind has its own store, named with its version; a new version clears the old
 const MUSIC_V = '1';
-const SFX_VER = '27g';   // bumped whenever Roy's own sounds replace old ones, so a phone fetches the new files and not what it kept   // bump when a track is replaced under the same file name
+const SFX_VER = '28c';   // bumped whenever Roy's own sounds replace old ones, so a phone fetches the new files and not what it kept   // bump when a track is replaced under the same file name
 function keepFetch(url, store){
   const net = () => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r; });
   if (!window.caches) return net();
@@ -1409,7 +1409,7 @@ function keepFetch(url, store){
 }
 try { if (window.caches) caches.keys().then(ks => { for (const k of ks) if (/^gran-(music|sfx)-/.test(k) && k !== 'gran-music-' + MUSIC_V && k !== 'gran-sfx-' + SFX_VER) caches.delete(k); }); } catch (_){}
 const SFX = (() => {
-  const NAMES = ['ray_charge', 'ray_zap', 'bomb_boom', 'bomb_whistle', 'sat_dial', 'sat_gab', 'sat_squelch', 'bag_hit', 'bag_swing', 'bat_swing', 'bru_punch1', 'bru_punch2', 'bru_punch3', 'can_throw', 'goon_knock', 'goon_land', 'goon_land2', 'goon_oof', 'goon_stars', 'her_gasp', 's_block', 's_break', 's_bump', 's_can_hit', 's_can_land', 's_can_ping', 's_clang', 's_clang2', 's_clang3', 's_coin', 's_eff1', 's_eff2', 's_eff3', 's_eff4', 's_heal', 's_hurt', 's_kick', 's_kick_swish', 's_lose', 's_munch', 's_ouch1', 's_ouch2', 's_ouch3', 's_ouch4', 's_punch', 's_punch2', 's_rage', 's_roar', 's_slam', 's_slap', 's_splat_big', 's_splat_small', 's_spin', 's_step', 's_tap', 's_teeth', 's_teeth_hit', 's_thud', 's_tooth', 's_wave', 's_whoosh', 's_whoosh_big', 's_win', 's_windup', 'shield_up', 'teeth_chatter', 'zim_strike', 's_warcry'];
+  const NAMES = ['s_tada', 'ray_charge', 'ray_zap', 'bomb_boom', 'bomb_whistle', 'sat_dial', 'sat_gab', 'sat_squelch', 'bag_hit', 'bag_swing', 'bat_swing', 'bru_punch1', 'bru_punch2', 'bru_punch3', 'can_throw', 'goon_knock', 'goon_land', 'goon_land2', 'goon_oof', 'goon_stars', 'her_gasp', 's_block', 's_break', 's_bump', 's_can_hit', 's_can_land', 's_can_ping', 's_clang', 's_clang2', 's_clang3', 's_coin', 's_eff1', 's_eff2', 's_eff3', 's_eff4', 's_heal', 's_hurt', 's_kick', 's_kick_swish', 's_lose', 's_munch', 's_ouch1', 's_ouch2', 's_ouch3', 's_ouch4', 's_punch', 's_punch2', 's_rage', 's_roar', 's_slam', 's_slap', 's_splat_big', 's_splat_small', 's_spin', 's_step', 's_tap', 's_teeth', 's_teeth_hit', 's_thud', 's_tooth', 's_wave', 's_whoosh', 's_whoosh_big', 's_win', 's_windup', 'shield_up', 'teeth_chatter', 'zim_strike', 's_warcry'];
   // how loud each one plays, against the rest (1 is as made)
   // Roy 24 Dec: the effects too loud against the music, so all of them sit 4.5 dB lower than before
   const FX_LEVEL = 0.6;
@@ -4510,7 +4510,7 @@ function walTooth(){ if (!WAL.tooth) return; const to = Math.max(60, Math.min(BG
 function walHit(n){
   if (!walUp()) return false;
   wal.hp = Math.max(0, wal.hp - n); wal.fl = 0.3; comboHit();
-  if (wal.hp <= 0){ wal.mode = 'down'; wal.ct = 0; wal.dead = true; dropCoins(wal.x, WAL.coins * coinMul()); walTooth(); sfx('s_thud', { x: wal.x, gap: 0 }); sfx('s_win', { vol: 0.7, gap: 0, at: 0.5 }); return true; }   // (the level's win sound stands in for a ta-da)
+  if (wal.hp <= 0){ wal.mode = 'down'; wal.ct = 0; wal.dead = true; dropCoins(wal.x, WAL.coins * coinMul()); walTooth(); sfx('s_thud', { x: wal.x, gap: 0 }); sfx('s_tada', { gap: 0, at: 0.4 }); return true; }   // Roy 27 Dec: his party horn
   if (wal.mode !== 'hurt' && wal.mode !== 'flee'){ wal.mode = 'hurt'; wal.ct = 0; walTooth(); }
   return true;
 }
