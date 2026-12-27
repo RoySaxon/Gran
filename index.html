@@ -130,6 +130,11 @@ body.boss #hearts,body.endless #hearts{display:flex}   /* Roy 25 Dec: three hear
 #end{position:fixed;inset:0;touch-action:manipulation;display:grid;place-items:center;background:rgba(20,8,40,.55);z-index:6}
 #end>div{text-align:center;background:rgba(20,10,40,.88);border:2px solid rgba(255,255,255,.4);border-radius:18px;padding:18px 26px}
 #end h2{font:800 30px/1.1 'Baloo 2',system-ui,sans-serif;color:#ffcf4a}
+/* Roy 27 Dec: after a win comic its choices come up over its last picture, not on a screen of their own */
+#end.oncomic{z-index:30;background:linear-gradient(rgba(20,8,40,0) 45%,rgba(20,8,40,.7));place-items:end center;padding-bottom:5vh}
+#end.oncomic h2,#end.oncomic p:not(.ecof){display:none}
+#end.oncomic>div{background:none;border:0;padding:0}
+#end.oncomic .ecof{background:rgba(20,10,40,.8);border-radius:12px;padding:6px 12px;margin:0 0 10px}
 #end p{margin:6px 0 14px}
 #end .ecof{margin:-6px 0 14px;color:#ffe9a8}#end .ecof a{color:#ffdd00;font-weight:700}
 /* Roy 24 Dec: the end card's choices in the menu's brass */
@@ -6462,6 +6467,8 @@ function endFight(won){
 }
 const endless = { shown: false };
 function loseCard(){
+  if (COMIC.closeLast) COMIC.closeLast();
+  endEl.classList.remove('oncomic');
   endless.shown = false; const goesLeft = LAP.tries - bossLost;
   endEl.querySelector('h2').textContent = 'Granny\u2019s had enough';
   endEl.querySelector('p').textContent = ENDLESS ? 'That was her last heart. She got to wave ' + (waveNo + 1) + '. Her best is wave ' + Math.max(ENDLESS_BEST(), waveNo + 1) + '. You keep your coins, but bagels and teeth are gone. Go again starts from wave 1.'
@@ -6482,8 +6489,11 @@ function winCard(){
   endEl.querySelector('p').textContent = (LEVEL === 4 ? 'Jimmy\u2019s down.' : 'The Bruiser\u2019s down.') + ' Coins ' + haul.penny + ', bagels ' + haul.bagel + ', teeth ' + haul.tooth + '. Go again for playthrough ' + (lap + 1) + ': more foes a wave, quicker and harder, a tougher boss, and bigger drops.' + (LEVEL === 4 ? '' : ' Or carry on to the countryside.');
   const ec = document.getElementById('end-coffee'); if (ec){ ec.hidden = LEVEL !== 4 || ENDLESS; const ea = document.getElementById('end-coffee-a'); if (ea) ea.href = COFFEE_URL; }   // Roy 26 Dec: after Jimmy, when she's happiest
   againBtn.hidden = false; nextBtn.hidden = false; nextBtn.disabled = LEVEL === 4; nextBtn.textContent = LEVEL === 4 ? 'Level 5 soon' : 'Next level';
+  endEl.classList.toggle('oncomic', !!COMIC.closeLast);   // over the win comic's last picture when it's still up
   endEl.hidden = false;
 }
+// a choice made over the win comic takes the comic away with it
+endEl.addEventListener('click', e => { if (e.target.closest && e.target.closest('button') && COMIC.closeLast){ COMIC.closeLast(); endEl.classList.remove('oncomic'); } }, true);
 const againBtn = document.getElementById('again'), nextBtn = document.getElementById('nextlv');
 // a comic page between fights: panels pop in one by one, each with its caption or speech bubble typed out.
 // Its pictures load only when it opens and are let go when it closes
@@ -6587,7 +6597,7 @@ function COMIC(P, closing, opt = {}){
     function typeOn(){
       const o = panels[k], t = o.parts[o.pi];
       if (typed >= t.length && o.pi + 1 < o.parts.length){ typeTo = setTimeout(() => nextPart(o), HOLD(t)); return; }
-      if (typed >= t.length){ tc = now(); if (k + 1 < panels.length || (closing && !endCard)) advTo = setTimeout(advance, HOLD(t)); else hint.classList.add('on'); return; }   // Roy 20 Dec: the panels run on by themselves; the last waits for a tap
+      if (typed >= t.length){ tc = now(); if (k + 1 < panels.length || (closing && !endCard) || (opt.choices && !chosen)) advTo = setTimeout(advance, opt.choices && k + 1 >= panels.length ? (fastEnd ? 200 : 1100) : HOLD(t)); else hint.classList.add('on'); return; }   // Roy 20 Dec: the panels run on by themselves; the last waits for a tap
       typed++;
       o.on.textContent = t.slice(0, typed); o.off.textContent = t.slice(typed);
       const ch = t[typed - 1];
@@ -6627,7 +6637,16 @@ function COMIC(P, closing, opt = {}){
     function advance(){
       if (done) return;
       clearTimeout(typeTo); clearTimeout(advTo);
-      if (k + 1 < panels.length) show(k + 1); else if (closing && !endCard) theEnd(); else finish(false);
+      if (k + 1 < panels.length) show(k + 1); else if (closing && !endCard) theEnd(); else if (opt.choices && !chosen) choiceEnd(); else finish(false);
+    }
+    // Roy 27 Dec: a win comic ends on its last picture with the choices over it (Main menu, Go again, Next level); the page
+    // stays until one is picked
+    let chosen = false, fastEnd = false;
+    function choiceEnd(){
+      chosen = true; done = true; clearTimeout(typeTo); clearTimeout(advTo); hint.classList.remove('on'); skip.style.display = 'none';
+      strip.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(.8)' }], { duration: 500, fill: 'forwards' });
+      COMIC.closeLast = () => { COMIC.closeLast = null; removeEventListener('resize', layout); for (const o of panels){ o.img.src = ''; o.img.removeAttribute('src'); } page.remove(); live = false; };
+      onDone();
     }
     // the last word, big over the page
     let endCard = null;
@@ -6650,7 +6669,7 @@ function COMIC(P, closing, opt = {}){
       };
       BLACK.cut(end, opt.cut || {});
     }
-    skip.addEventListener('click', e => { e.stopPropagation(); finish(true); });
+    skip.addEventListener('click', e => { e.stopPropagation(); if (opt.choices && !done){ fastEnd = true; clearTimeout(typeTo); clearTimeout(advTo); if (k < panels.length - 1) show(panels.length - 1); else choiceEnd(); return; } finish(true); });
     skip.addEventListener('pointerup', e => e.stopPropagation());
     page.addEventListener('pointerup', e => {
       if (done || k < 0 || e.target === skip || now() - shownAt < 450) return;
@@ -6682,7 +6701,7 @@ const OUT4 = COMIC([
   { m: 'jout-3', t: 'Where does it go?', x: 0.72, y: 0.78, w: 0.26 },
   { m: 'jout-4', t: 'The thing with the big stones in a circle. Tomorrow, 18:49.|Please don\u2019t take Daisy. Our wedding is on Friday!', x: 0.3, y: 0.02, w: 0.38, fz: .92 },
   { m: 'jout-5', t: 'Stonehenge it is, then.', x: 0.58, y: 0.03, w: 0.38 }
-], 'To be continued...', { page: true, delay: [900, 1000] });
+], null, { page: true, delay: [900, 1000], choices: true });   // Roy 27 Dec: no 'To be continued' sign: the choices come up over the last picture
 // Endless Hordes' own comics (Roy 25 Dec, his eight panels and the lines agreed with him): the opening, when a run starts from
 // the menu, and the closing when her last heart goes, with how far she got and her best on the end card
 const EINT = COMIC([
@@ -6707,7 +6726,7 @@ const OUTRO = COMIC([
   { m: 'out-1', t: 'Down goes Sergei.', box: 1, x: 0.03, y: 0.04, w: 0.32 },
   { m: 'out-2', t: 'Bus ticket... kebab... fluff.|WHERE is my locket?!', x: 0.03, y: 0.04, w: 0.5 },
   { m: 'out-3', t: 'Ha! Long gone, Irina. I handed it up the line.', x: 0.33, y: 0.03, w: 0.5 }
-], 'To be continued...', { page: true, delay: [900, 1000] });
+], null, { page: true, delay: [900, 1000], choices: true });   // Roy 27 Dec: no 'To be continued' sign: the choices come up over the last picture
 // the street is cleared: the Bruiser's page, then his fight. The goons' sheets are let go to make room for his,
 // which load while the page plays
 function bruiser(){
