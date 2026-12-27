@@ -1120,7 +1120,7 @@ const fault = (() => {
     if (el.childElementCount < 4){ const p = document.createElement('div'); p.textContent = String(msg).slice(0, 160); el.appendChild(p); }
   };
 })();
-addEventListener('error', e => fault('Error: ' + (e.message || 'a picture or script failed') + (e.lineno ? ' (line ' + e.lineno + ')' : '')));
+addEventListener('error', e => /ResizeObserver loop/.test(e.message || '') || fault('Error: ' + (e.message || 'a picture or script failed') + (e.lineno ? ' (line ' + e.lineno + ')' : '')));
 addEventListener('unhandledrejection', e => fault('Error: ' + ((e.reason && e.reason.message) || e.reason)));
 // ---- what the player sets on the menu (music and effects volume, screen shake), kept on this phone,
 // and the running total of everything she has ever picked up, for the Upgrades screen
@@ -2330,7 +2330,7 @@ function size(){
   // in a browser whose bars cover part of the page, only the part that shows counts: the canvas is sized to it
   const vv = window.visualViewport;
   vh = window.innerHeight || cv.clientHeight; if (vv && vv.height > 50 && !document.documentElement.classList.contains('sa')) vh = Math.min(vh, Math.round(vv.height));   // the Home Screen app keeps the full screen (20 Dec)
-  if (cv.style) cv.style.height = vh + 'px';
+  if (cv.style && cv.style.height !== vh + 'px') cv.style.height = vh + 'px';   // only when it changes, so the resize watcher isn't set off again
   vw = cv.clientWidth || window.innerWidth;
   cv.width = Math.round(vw*dpr); cv.height = Math.round(vh*dpr);
   { layer.width = cv.width; layer.height = cv.height; }   // sized once here, so they never grow mid-fight
@@ -2341,7 +2341,8 @@ function size(){
 }
 addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 200));
 if (window.visualViewport) visualViewport.addEventListener('resize', size);
-if (window.ResizeObserver) new ResizeObserver(size).observe(cv);
+// Roy 27 Dec: the watcher's call waits for the next frame, so resizing the canvas inside it can't start a loop the browser complains of
+if (window.ResizeObserver){ let rq = 0; new ResizeObserver(() => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; size(); }); }).observe(cv); }
 size();
 
 // mode: idle, walk, clip (a swing or the flinch)
