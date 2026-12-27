@@ -2680,7 +2680,7 @@ function grannyHurt0(o, opt = {}){
     const f = grannyFrame(), shield = g.kind === 'shield' || g.kind === 'jolt';
     // his charge is stopped by the zimmer held up as a shield, and nothing else; the slam's shockwave only by jumping
     if (how === 'charge'){ if (shield && !behind) return 'blocked'; }
-    else if (how !== 'slam' && how !== 'low' && how !== 'shot' && (g.kind === 'block' || g.kind === 'blockOut' || shield) && !behind){ g.jig = 0.2; return 'blocked'; }   // the bag shakes, and she doesn't flinch
+    else if (how !== 'slam' && how !== 'low' && how !== 'shot' && (g.kind === 'block' || g.kind === 'blockOut' || shield) && !behind){ g.jig = 0.2; blockTimed = g.kind === 'block' && blockFor() <= TBLOCK.win; return 'blocked'; }   // the bag shakes, and she doesn't flinch
     // in the air, or down low in the spin, the blow goes past her
     if (how !== 'charge' && how !== 'high' && how !== 'shot' && g.kind === 'jump' && f >= J_AIR[0] && f <= J_AIR[1]) return 'air';   // Roy 26 Dec: Jimmy's high swing catches her in the air
     if (how !== 'charge' && how !== 'slam' && how !== 'low' && how !== 'shot' && g.kind === 'kick' && f >= K_LOW[0] && f <= K_LOW[1]) return 'air';   // and his low sweep catches her low
@@ -3283,7 +3283,16 @@ function showCombo(pop){
   comboEl.classList.toggle('fire', combo > COMBO.two);
   if (pop){ comboEl.classList.remove('pop'); void comboEl.offsetWidth; comboEl.classList.add('pop'); }
 }
-function comboHit(){ combo++; comboT = 0; showCombo(true); if (combo > 100) BADGE.earn('combo'); }
+// Roy 27 Dec: a combo climbs twice as fast when she changes move (bag, kick, jump kick, teeth, ray gun, zimmer)
+let curMove = '', comboMove = '';
+function comboHit(){ combo += curMove && comboMove && curMove !== comboMove ? 2 : 1; comboMove = curMove; comboT = 0; showCombo(true); if (combo > 100) BADGE.earn('combo'); }
+// Roy 27 Dec: her block. Up just before a blow lands (TBLOCK.win seconds) it dazes the foe a moment (TBLOCK.daze), open to a free
+// hit, with a little zimmer meter; held up longer than TBLOCK.hold, the foes hammer away at it (their waits cut to TBLOCK.hammer)
+// so she's caught the moment she lowers it. Some foes block her bag swings now and then (BLOCKERS: the chance)
+const TBLOCK = { win: 0.3, daze: 1.3, hold: 0.7, hammer: 0.3, rage: 0.08 };
+let blockTimed = false;
+const blockFor = () => granny.mode === 'clip' && granny.kind === 'block' && granny.blockAt ? performance.now() / 1000 - granny.blockAt : 0;
+const BLOCKERS = () => new Map([[TYPES.him, 0.25], [TYPES.c4morris, 0.25], [TYPES.c4poacher, 0.25]].filter(([t]) => t));
 function comboBreak(){ if (combo){ combo = 0; comboT = 0; showCombo(); } }
 const comboBonus = () => combo > COMBO.two ? 2 : combo > COMBO.one ? 1 : 0;
 // a bagel eaten: a bite or three, a little health back
@@ -3327,11 +3336,11 @@ function teethStep(dt){
     if (p.leg === 'out'){
       p.x += p.d * TEETH_V * dt;
       // the first goon on his feet in their path takes them as an ordinary blow; teeth sent at a can man pass the rest by
-      if (p.target === wal){ if (!walShootable()) p.target = null; else if (Math.abs(wal.x - p.x) < WAL.half + 26){ walHit(upK('teeth')); hits++; shake = 0.1; sfx('s_teeth_hit', { x: p.x, vary: 0.08 }); spark = { x: p.x, y: FEET.granny - TEETH_Y, t: 0 }; p.leg = 'back'; continue; } }
+      if (p.target === wal){ if (!walShootable()) p.target = null; else if (Math.abs(wal.x - p.x) < WAL.half + 26){ curMove = 'teeth'; walHit(upK('teeth')); hits++; shake = 0.1; sfx('s_teeth_hit', { x: p.x, vary: 0.08 }); spark = { x: p.x, y: FEET.granny - TEETH_Y, t: 0 }; p.leg = 'back'; continue; } }
       else if (p.target && !goonStanding(p.target)) p.target = null;
       for (const o of goons){
         if (!goonStanding(o) || (p.target && o !== p.target) || Math.abs(o.x - p.x) > o.t.half + 26) continue;
-        const wasUp = o.hp < o.t.die; goon = o; hitGoon(o, 'swing', 1, upK('teeth')); hits++;
+        const wasUp = o.hp < o.t.die; goon = o; curMove = 'teeth'; hitGoon(o, 'swing', 1, upK('teeth')); hits++;
         if (o.t.ranged && wasUp && o.hp >= o.t.die) BADGE.add('cans'); shake = 0.1; sfx('s_teeth_hit', { x: p.x, vary: 0.08 });
         spark = { x: p.x, y: FEET.granny - TEETH_Y, t: 0 }; p.leg = 'back'; break;
       }
@@ -3548,7 +3557,7 @@ function zimStep(dt){
   const el = zimClock(now), viewW = vw / s, r = zimReach(el);
   if (el < ZIM_END) for (const o of goons){
     if (zim.hit.has(o) || !goonStanding(o) || Math.abs(o.x - zim.x0) > r || o.x < camX - 60 || o.x > camX + viewW + 60) continue;
-    zim.hit.add(o); goon = o; hitGoon(o, 'jump', o.t.die / 2 * upK('zim')); hits++;
+    zim.hit.add(o); goon = o; curMove = 'zim'; hitGoon(o, 'jump', o.t.die / 2 * upK('zim')); hits++;
     if ([...zim.hit].filter(q => q !== boss).length >= 3) BADGE.earn('zim3');
     spark = { x: o.x, y: FEET.goon - 150, t: 0 };
   }
@@ -3912,6 +3921,7 @@ function faceGranny(g, want){
 function startMove(kind){
   const g = granny, f = grannyFrame();
   if (kind === 'kick' || kind === 'jump') dodgeStart(kind);
+  if (kind === 'block' || kind === 'shield') granny.blockAt = performance.now() / 1000;
   if (kind === 'jump'){ sfx('s_kick_swish', { vary: 0.06, at: 0.25 / KICK_RATE }); grunt(0.2 / KICK_RATE); }
   else if (kind === 'kick') grunt(), sfx('s_spin', { vary: 0.05, at: Math.max(0, B + 62 - K_FROM(f)) / (GG2.fps * KICK_RATE) });   // the whirl as she goes round
   else if (kind === 'shield') sfx('shield_up');
@@ -4089,6 +4099,7 @@ function goonStep(g, dt){
   if (dodgeStep(goon)) return;
   const o = goon;
   o.modeT = (o.modeT || 0) + dt; if (o.xf && (o.xf.t -= dt) <= 0) o.xf = null;
+  if (o.daze > 0) o.daze -= dt; if (o.tell > 0) o.tell -= dt; if (o.blk > 0) o.blk -= dt;
   if (o.mode === 'gone'){ o.gone -= dt; if (o.gone <= 0){ if (wave.next < wave.list.length) respawn(); else o.gone = 1e9; } return; }
   if (o.mode === 'dead'){ o.gone += dt; if (o.gone >= 1.4){ o.mode = 'gone'; o.gone = 1.2; } return; }
   if (o.mode === 'beam' || o.mode === 'goo'){ o.bt += dt; if (o.bt >= (o.mode === 'beam' ? BEAM_T : GOO_T)){ o.mode = 'gone'; o.gone = 1.2; } return; }   // beamed up, or a pile of goo
@@ -4114,7 +4125,9 @@ function goonStep(g, dt){
       if ((r === true || r === 'blocked') && T.selfHurt) o.hp = Math.max(o.hp, Math.min(T.die * 0.9, +(o.hp + T.selfHurt / n).toFixed(3)));
       if (r === true){ shake = 0.08; spark = { x: o.x + o.face * T.tip(), y: FEET.goon - T.tipY, t: 0 }; }
       // her block knocks him back on his heels for a moment, with no harm done to him (Roy 16 Dec)
-      else if (r === 'blocked' && T.SEQ.startle){ playClip('startle', 'guard'); return; }
+      else if (r === 'blocked' && blockTimed && !T.ranged){ blockTimed = false; o.daze = TBLOCK.daze; o.jabT = TBLOCK.daze + 0.4; rage = Math.min(1, rage + TBLOCK.rage);
+        sfx('goon_stars', { x: o.x, gap: 0 }); spark = { x: o.x + o.face * T.tip(), y: FEET.goon - T.tipY, t: 0 }; if (T.SEQ.startle){ playClip('startle', 'guard'); return; } }
+      else if (r === 'blocked' && T.SEQ.startle && blockFor() < TBLOCK.hold){ playClip('startle', 'guard'); return; }
     }
     if (o.ct * T.fps >= L.length){
       if (o.then === 'dead'){ if (T.alien){ alienGone(o); return; } o.mode = 'dead'; o.gone = 0; return; }
@@ -4126,7 +4139,8 @@ function goonStep(g, dt){
         // the fall runs straight on into his guard; the jab starts and ends in it, so it needs no shift
         goonSwitch(() => { o.mode = 'guard'; o.gt = guardAt(T.GUARD_AT[was]); o.leave = null; }, (was !== 'jab' || T.jabKeep) && (was !== 'fall' || T.fallKeep));
         if (FALLS.includes(was)) o.pause = 0.6;
-        o.jabT = (T.ranged ? rnd(CAN.every[0], CAN.every[1]) : T.jabGap || 0.9 + Math.random() * 0.8) * W.gap / ST(o).speed * (T.alien ? KEV.gap : 1);
+        o.jabT = (T.ranged ? rnd(CAN.every[0], CAN.every[1]) : T.jabGap || 0.9 + Math.random() * 0.8) * W.gap / ST(o).speed * (T.alien ? KEV.gap : 1) * (!T.ranged && blockFor() >= TBLOCK.hold ? TBLOCK.hammer : 1);
+        if (o.daze > 0) o.jabT = Math.max(o.jabT, o.daze + 0.3);
         // a sheep up off its back after ramming her backs away for another run at her
         if (was === 'flip'){ o.pause = 0.25; goonBack(o, 1.1); }
         // the sheep butts and springs straight back, then comes in again
@@ -4184,7 +4198,7 @@ function goonStep(g, dt){
   else o.leave = null;
   if (o.leave && o.t.LEAVE_GUARD[o.leave].includes(goonFrame())){
     if (o.leave === 'walk') goonSwitch(() => { o.mode = 'walk'; o.phase = (o.t.walk.indexOf(o.t.walkFrom) + 0.5) / o.t.walk.length; });
-    else { o.punched = false; o.punched2 = false; lastJabber = o; playClip('jab', 'guard'); sfx(o.t === TYPES.her ? (Math.random() < 0.6 ? 'bat_swing' : 's_whoosh_big') : 's_whoosh', { vary: 0.08, at: 0.15, vol: 0.8 }); }
+    else { o.punched = false; o.punched2 = false; lastJabber = o; o.tell = 0.45; playClip('jab', 'guard'); sfx(o.t === TYPES.her ? (Math.random() < 0.6 ? 'bat_swing' : 's_whoosh_big') : 's_whoosh', { vary: 0.08, at: 0.15, vol: 0.8 }); }
     o.leave = null; return;
   }
   o.gt += dt;   // moved on after the check, so the frame he leaves from is the one on screen
@@ -4279,7 +4293,7 @@ function canMan(g, o, dt){
   if (o.t.probeAt && gap < 185 && granny.safe <= 0 && !(granny.mode === 'clip' && granny.kind === 'hurt') && (o.probeT || 0) <= 0){ o.pk = 0; o.probeT = KEV.probe; playClip('probe', 'guard'); sfx('s_whoosh', { x: o.x, vary: 0.1, rate: 1.3 }); return; }
   o.probeT = Math.max(0, (o.probeT || 0) - dt);
   if ((gap < CAN.near * (settled ? 0.5 : 0.8) && !cornered) || (gap > CAN.far + 80 && !settled) || o.x < camX + 30 || o.x > camX + viewW - 30){ playClip('lower', 'walk'); return; }
-  if (o.jabT <= 0 && granny.safe <= 0 && !(granny.mode === 'clip' && granny.kind === 'hurt') && canToss(o)){ o.punched = false; playClip(o.t.SEQ.backfire && Math.random() < 0.22 ? 'backfire' : 'jab', 'guard'); return; }
+  if (o.jabT <= 0 && granny.safe <= 0 && !(granny.mode === 'clip' && granny.kind === 'hurt') && canToss(o)){ o.tell = 0.45; o.punched = false; playClip(o.t.SEQ.backfire && Math.random() < 0.22 ? 'backfire' : 'jab', 'guard'); return; }
   o.gt += dt;
 }
 const cans = [];
@@ -4420,7 +4434,7 @@ function rayFire(){
   if (over || !gameOn) return;
   const g = granny, dir = g.dir || 1, viewW = vw / s, lo = camX - 20, hi = camX + viewW + 20, y = FEET.granny + RAYC.muzzle[1] * KG;
   const mult = 2 * upK('teeth') * (1 + RAY_PER * Math.min(UP_MAX, UPG.now('ray') || 0));
-  rayAt = performance.now() / 1000; setAmmo(rayAmmo() - 1); rayShot = { x0: g.x + dir * RAYC.muzzle[0] * KG, dir, t: 0, x1: dir > 0 ? hi : lo, y };
+  rayAt = performance.now() / 1000; setAmmo(rayAmmo() - 1); curMove = 'ray'; rayShot = { x0: g.x + dir * RAYC.muzzle[0] * KG, dir, t: 0, x1: dir > 0 ? hi : lo, y };
   shake = Math.max(shake, 0.22); g.jig = 0.2; sfx('ray_zap', { x: g.x, gap: 0 }); HAPTIC.go('heavy');
   for (const q of goons){
     if (['gone', 'dead', 'beam', 'goo'].includes(q.mode) || (q.x - g.x) * dir <= 0 || q.x < lo || q.x > hi) continue;
@@ -4714,6 +4728,7 @@ function drawCans(){
 }
 // the bag lands at the impact moment: the goon is hit if he is in front of her and the bag reaches him
 function tryHit(kind){
+  curMove = kind;
   // the bag or the foot lands on every goon on his feet within its reach, in the direction she faces
   // a weapon reaches as far as its far end does in Roy's clip on the frame it lands, and never less than the bag
   const w = WEAP(), mult = kind === 'swing' ? w.dmg * weapK(w) : upK('kick'), c = kind === 'swing' ? W_CLIP[weapKey(w)] : null;
@@ -4735,6 +4750,10 @@ function tryHit(kind){
     if (o.dodge && DODGE_T[o.dodge.k].move === kind) continue;   // dodging this very move
     if (!imgs[DODGE_IMG] && kind === 'kick' && o.t === TYPES.her && !(o.mode === 'clip' && o.clip === 'fall')){ o.hop = { t0: performance.now() }; sfx('s_whoosh', { x: o.x, vol: 0.5, gap: 0.1 }); continue; }
     if (!imgs[DODGE_IMG] && kind === 'jump' && o.t === TYPES.c4stag && !(o.mode === 'clip' && o.clip === 'fall')){ o.duck = { t0: performance.now() }; continue; }
+    // Roy 27 Dec: some foes turn a bag or weapon swing aside now and then, on their guard and facing her (not while dazed)
+    const bc = kind === 'swing' && BLOCKERS().get(o.t);
+    if (bc && (o.mode === 'guard' || o.mode === 'walk') && !(o.daze > 0) && (granny.x - o.x) * o.face > 0 && Math.random() < bc){
+      o.blk = 0.45; granny.jig = 0.2; sfx('s_clang', { x: o.x, vary: 0.08, gap: 0 }); spark = { x: (o.x + granny.x) / 2, y: FEET.goon - (o.t.top || 300) * 0.6, t: 0 }; continue; }
     const was = o.hp;
     any = true; goon = o; hitGoon(o, kind, 1, mult, kind === 'swing' && w.floor);
     if ((was < o.t.down && o.hp >= o.t.down) || (was < o.t.die && o.hp >= o.t.die)) felled++;
@@ -5701,6 +5720,20 @@ function ohBar(x, y, w, h, frac, c0, c1, flash, glow){
 }
 // eased towards where it should be, so a cut between two clips never makes it jump
 function ohEase(o, key, to, dt){ if (!Number.isFinite(o[key])) o[key] = to; else o[key] += (to - o[key]) * Math.min(1, dt * 14); return o[key]; }
+// Roy 27 Dec: a warning '!' as a foe winds up, 'BLOCK' when he turns her swing aside, and stars while she's dazed him
+function ohSigns(o, X, Y, u){
+  const now = performance.now() / 1000;
+  cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.lineJoin = 'round';
+  if (o.tell > 0){ const k = Math.min(1, o.tell / 0.15); cx.font = '900 ' + (22 * u * (1 + 0.3 * (1 - k))).toFixed(1) + "px 'Baloo 2',system-ui,sans-serif";
+    cx.globalAlpha = Math.min(1, o.tell / 0.12); cx.lineWidth = 4 * u; cx.strokeStyle = 'rgba(10,4,20,.9)'; cx.strokeText('!', X, Y); cx.fillStyle = '#ffd23a'; cx.fillText('!', X, Y); }
+  if (o.blk > 0){ cx.globalAlpha = Math.min(1, o.blk / 0.15); cx.font = '800 ' + (13 * u).toFixed(1) + "px 'Baloo 2',system-ui,sans-serif";
+    cx.lineWidth = 3 * u; cx.strokeStyle = 'rgba(10,4,20,.9)'; cx.strokeText('BLOCK', X, Y - (0.45 - o.blk) * 30 * u); cx.fillStyle = '#9fd8ff'; cx.fillText('BLOCK', X, Y - (0.45 - o.blk) * 30 * u); }
+  if (o.daze > 0){ cx.globalAlpha = Math.min(1, o.daze / 0.25); cx.fillStyle = '#ffe14a'; cx.strokeStyle = 'rgba(10,4,20,.85)'; cx.lineWidth = 1.5 * u;
+    for (let i = 0; i < 3; i++){ const a = now * 5 + i * 2.09, px = X + Math.cos(a) * 24 * u, py = Y + 6 * u + Math.sin(a) * 6 * u, r = 6 * u;
+      cx.beginPath(); for (let k = 0; k < 10; k++){ const rr = k % 2 ? r * 0.45 : r, aa = -Math.PI / 2 + k * Math.PI / 5; cx.lineTo(px + Math.cos(aa) * rr, py + Math.sin(aa) * rr); }
+      cx.closePath(); cx.fill(); cx.stroke(); } }
+  cx.restore();
+}
 function drawOverheads(dt){
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const u = Math.max(0.8, Math.min(1.25, s * 1.75)), viewW = vw / s;
@@ -5719,6 +5752,7 @@ function drawOverheads(dt){
     cx.lineJoin = 'round'; cx.lineWidth = 3 * u; cx.strokeStyle = 'rgba(10,4,20,.85)'; cx.strokeText(o.name, X, by - 4 * u);
     cx.fillStyle = o.ohFl > 0 ? '#ffcf4a' : '#fff'; cx.fillText(o.name, X, by - 4 * u); cx.restore();
     ohBar(x0, by, bw, bh, left, '#ff9a4a', '#e0362a', o.ohFl, false);
+    ohSigns(o, X, by - 18 * u, u);
   }
   // Granny: her bars, in their segments, as in the corner
   const g = granny;
