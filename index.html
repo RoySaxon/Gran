@@ -961,7 +961,8 @@ const WANT = 250;        // the gap he stops at: close enough for his jab to rea
 
 // ---- two kinds of goon: he takes six hits, she takes four; each has her or his own clips, cuts and timings ----
 const FV = FGOONVID, CV = CANVID;
-const KF = 330 / FV.height;   // street pixels per pixel of her frames: a little shorter than him, hair and all
+const GIRL_K = 0.8;   // Roy 27 Dec: the girls about a fifth smaller
+const KF = GIRL_K * 330 / FV.height;   // street pixels per pixel of her frames: shorter than him, hair and all
 const range2 = (a, b) => a <= b ? range(a, b) : range(b, a).reverse();
 const TYPES = {
   him: { F: VF, IMG: VIMG, K: KV, height: GV.height, fps: GV.fps, walk: GV.walk, guard: GV.guard, lieEnd: GV.lieEnd,
@@ -979,8 +980,8 @@ const TYPES = {
     LIE: { die: 181, kickedDie: 1180, sweepDie: 1055 },
     LEAVE_GUARD: { jab: range(1005, 1030), walk: [1011, 1012] }, NEXT: {}, walkFrom: 24,
     speed: () => SPEED.goon * 1.1, step: () => SPEED.goon * 1.1 * 24 / FV.fps,
-    canRaise: k => k >= 22, jabLands: f => f >= 48, tip: () => (FV.frames[49][5] + FV.frames[49][3]) * KF * 0.92, tipY: 190,
-    jabKeep: true, fallKeep: true, down: 2, die: 4, top: 315, half: 36 },
+    canRaise: k => k >= 22, jabLands: f => f >= 48, tip: () => (FV.frames[49][5] + FV.frames[49][3]) * KF * 0.92, tipY: 190 * GIRL_K,
+    jabKeep: true, fallKeep: true, down: 2, die: 4, top: 315 * GIRL_K, half: 36 },
   // the can man: keeps his distance and lobs cans. His first clip is his walk, guard and throw, the second his falls.
   // His frames are measured in street pixels already
   third: { F: f => CV.frames[f], IMG: f => 'cgoon' + CV.frames[f][0], K: 1, r: CV.r, height: 345, fps: CV.fps,
