@@ -1030,13 +1030,13 @@ function pupPose(f, h, kind, ranged){
   else { P.rot = -Math.PI / 2 * p; P.dy = -Math.sin(Math.PI * Math.min(1, t / 8)) * h * 0.06 * (t <= 8); }
   return P;
 }
-function puppet(key){
-  const D = PUP[key], R = C4.foes[key], [sx0, sy0, w, h, fx] = R, ranged = !!D.ranged, beast = D.kind !== 'man' && D.kind !== 'quad';
-  const CL = C4M.types[key], SC = C4M.SC, K = CL ? D.K / SC : D.K, H = CL ? h * SC : h;
+function puppet(key, M = C4M, pre = 'c4m-', D0 = null){
+  const D = D0 || PUP[key], R = C4.foes[key], [sx0, sy0, w, h, fx] = R, ranged = !!D.ranged, beast = D.kind !== 'man' && D.kind !== 'quad';
+  const CL = M.types[key], SC = M.SC, K = CL ? D.K / SC : D.K, H = CL ? h * SC : h;
   const F0 = ['c4-foes', sx0, sy0, w, h, -fx, -h, [-w * 0.28, w * 0.28], 0, 0];
   // a clip frame: its sheet, its place there, and where it sits against the feet
-  const CF = i => { const q = C4M.frames[i]; return ['c4m-' + q[0], q[1], q[2], q[3], q[4], q[5], q[6], [-q[3] * 0.25, q[3] * 0.25], 0, 0]; };
-  const part = { 1: 'walk', 2: 'raise', 3: 'jab', 4: 'guard', 5: 'backfire', 6: 'fall', 7: 'probe', 8: 'hit', 9: 'cap' };
+  const CF = i => { const q = M.frames[i]; return [pre + q[0], q[1], q[2], q[3], q[4], q[5], q[6], [-q[3] * 0.25, q[3] * 0.25], 0, 0]; };
+  const part = { 1: 'walk', 2: 'raise', 3: 'jab', 4: 'guard', 5: 'backfire', 6: 'fall', 7: 'probe', 8: 'hit', 9: 'cap', 10: 'hurt', 11: 'barge', 12: 'bounce', 13: 'ko' };
   // the still poses stand on his stance frame where he has one (Roy 22 Dec: the Morris dancer stopped with a leg in the air), else on a walk frame
   const base = CL && CL.guard ? CF(CL.guard[0]) : CL && CL.walk ? CF(CL.walk[0]) : F0;   // the stand-in poses use a frame of the clips themselves, so sizes match
   const F = f => { if (f >= 1000){ const L = CL && CL[part[Math.floor(f / 1000)]]; if (!L || !L.length) return base; return CF(L[Math.min(L.length - 1, f % 1000)]); } return base; };   // a foe with no clip for that move (the alien has no stagger) stands on his base frame
@@ -1107,6 +1107,23 @@ const FACE4 = {}; for (const k in ROSTER4) for (const e of ROSTER4[k]) if (e[2])
 const face4 = (name, t) => FACE4[name] ? 'face-c4p-' + FACE4[name] + '.webp' : 'face-c4-' + t + '.webp';   // his own face, or his kind's
 // the alien has no still on the foes' sheet: his size is taken from his first walk frame
 if (!C4.foes.alien && C4M.types.alien){ const q = C4M.frames[C4M.types.alien.walk[0]], sc = q[7] || C4M.SC; C4.foes.alien = [0, 0, q[3] / sc, q[4] / sc, -q[5] / sc]; }
+// Roy 27 Dec: Chunky Chris (name not settled), the fat lad from the cover, with his chain. His clips are cut from Roy's two
+// move-set videos (CHRISM, packed into chris-0.webp). Twice a lad's health and slower; bag swings bounce off his belly until a
+// sweep kick knocks him off balance (CHRIS.wobble seconds); the jump kick, teeth and ray gun always land. His chain lash is
+// his jab, half as hard again; his belly barge runs at her and knocks her flat, and only the zimmer held up as a shield
+// stops it (her block turns into the shield while he barges), when he bounces off
+const CHRISM = {"SC":0.6,"frames":[[0,0,0,91,202,-50.4,-201.0],[0,93,0,86,204,-36.0,-203.4],[0,181,0,113,203,-44.4,-202.2],[0,296,0,145,200,-55.2,-199.8],[0,443,0,142,198,-55.2,-198.6],[0,587,0,124,196,-51.6,-197.4],[0,713,0,89,197,-37.2,-199.8],[0,804,0,84,199,-43.2,-203.4],[0,890,0,116,199,-51.6,-203.4],[0,1008,0,156,202,-84.0,-202.2],[0,1166,0,162,199,-99.6,-199.8],[0,1330,0,143,198,-92.4,-197.4],[0,1475,0,115,198,-75.6,-197.4],[0,1592,0,74,205,-38.4,-204.6],[0,1668,0,74,205,-38.4,-204.6],[0,1744,0,74,205,-38.4,-204.6],[0,1820,0,74,205,-38.4,-204.6],[0,1896,0,74,205,-38.4,-204.6],[0,1972,0,91,205,-37.2,-204.6],[0,2065,0,114,205,-37.2,-204.6],[0,2181,0,130,205,-39.6,-204.6],[0,2313,0,114,206,-39.6,-205.8],[0,2429,0,90,214,-42.0,-213.0],[0,2521,0,101,216,-66.0,-215.4],[0,2624,0,101,216,-66.0,-215.4],[0,2727,0,112,205,-75.6,-204.6],[0,2841,0,115,204,-79.2,-203.4],[0,2958,0,124,204,-86.4,-203.4],[0,3084,0,92,204,-36.0,-203.4],[0,3178,0,145,204,-36.0,-203.4],[0,3325,0,234,204,-36.0,-203.4],[0,3561,0,251,204,-36.0,-203.4],[0,3814,0,253,205,-38.4,-204.6],[0,0,218,253,205,-38.4,-204.6],[0,255,218,271,204,-90.0,-203.4],[0,528,218,250,204,-99.6,-203.4],[0,780,218,254,204,-94.8,-203.4],[0,1036,218,253,204,-93.6,-203.4],[0,1291,218,256,204,-91.2,-203.4],[0,1549,218,256,204,-91.2,-203.4],[0,1807,218,256,204,-91.2,-203.4],[0,2065,218,256,204,-91.2,-203.4],[0,2323,218,256,204,-91.2,-203.4],[0,2581,218,256,204,-91.2,-203.4],[0,2839,218,256,204,-91.2,-203.4],[0,3097,218,256,204,-91.2,-203.4],[0,3355,218,256,204,-91.2,-203.4],[0,3613,218,256,204,-91.2,-203.4],[0,0,425,253,204,-88.8,-203.4],[0,255,425,88,203,-36.0,-202.2],[0,345,425,145,208,-61.8,-208.2],[0,492,425,197,178,-86.4,-195.0],[0,691,425,204,127,-91.2,-202.2],[0,897,425,205,121,-92.4,-198.6],[0,1104,425,197,125,-96.0,-183.0],[0,1303,425,182,140,-96.0,-142.2],[0,1487,425,236,101,-121.2,-99.0],[0,1725,425,241,91,-115.2,-90.6],[0,1968,425,242,80,-120.0,-85.8],[0,2212,425,239,78,-121.2,-77.4],[0,2453,425,242,82,-120.0,-73.8],[0,2697,425,241,79,-118.8,-73.8],[0,2940,425,241,82,-118.8,-77.4],[0,3183,425,223,116,-116.4,-112.2],[0,3408,425,208,138,-117.6,-132.6],[0,3618,425,216,156,-118.8,-147.0],[0,3836,425,216,119,-115.2,-113.4],[0,0,635,211,114,-106.8,-106.2],[0,213,635,203,95,-98.4,-85.8],[0,418,635,187,97,-97.2,-87.0],[0,607,635,142,103,-76.8,-94.2],[0,751,635,142,110,-72.0,-101.4],[0,895,635,155,115,-84.0,-108.6],[0,1052,635,157,127,-94.8,-119.4],[0,1211,635,151,137,-98.4,-129.0],[0,1364,635,155,140,-99.6,-133.8],[0,1521,635,163,142,-102.0,-138.6],[0,1686,635,168,144,-103.2,-148.2],[0,1856,635,134,164,-66.0,-166.2],[0,1992,635,106,176,-44.4,-177.0],[0,2100,635,90,192,-42.0,-191.4],[0,2192,635,72,202,-38.4,-201.0],[0,2266,635,88,197,-36.0,-196.2],[0,2356,635,102,198,-54.0,-197.4],[0,2460,635,119,188,-69.6,-192.6],[0,2581,635,134,191,-68.4,-196.2],[0,2717,635,158,194,-75.6,-197.4],[0,2877,635,134,199,-69.6,-198.6],[0,3013,635,104,191,-54.0,-190.2],[0,3119,635,78,196,-36.0,-195.0],[0,3199,635,71,199,-37.2,-198.6],[0,3272,635,73,205,-38.4,-204.6],[0,3347,635,95,168,-48.0,-167.4],[0,3444,635,95,167,-48.0,-166.2],[0,3541,635,97,167,-45.6,-166.2],[0,3640,635,103,166,-40.8,-165.0],[0,3745,635,101,164,-37.2,-165.0],[0,3848,635,107,155,-46.8,-160.2],[0,0,842,141,167,-69.0,-171.0],[0,143,842,163,169,-84.0,-174.6],[0,308,842,166,164,-85.2,-177.0],[0,476,842,164,175,-86.4,-175.8],[0,642,842,136,169,-64.8,-168.6],[0,780,842,107,164,-50.4,-163.8],[0,889,842,140,174,-81.6,-174.6],[0,1031,842,168,172,-96.0,-177.0],[0,1201,842,163,170,-88.8,-177.0],[0,1366,842,137,166,-69.6,-169.8],[0,1505,842,137,166,-68.4,-169.8],[0,1644,842,163,170,-84.0,-175.8],[0,1809,842,166,164,-85.2,-178.2],[0,1977,842,163,175,-85.2,-175.8],[0,2142,842,116,168,-56.4,-167.4],[0,2260,842,142,174,-78.0,-174.6],[0,2404,842,172,173,-97.2,-177.0],[0,2578,842,163,169,-88.8,-175.2],[0,2743,842,139,161,-74.4,-165.6],[0,2884,842,146,158,-57.6,-165.0],[0,3032,842,157,173,-76.8,-180.6],[0,3191,842,178,187,-97.2,-195.0],[0,3371,842,180,205,-103.2,-207.0],[0,3553,842,118,205,-51.6,-204.6],[0,3673,842,115,204,-51.6,-203.4],[0,3790,842,127,202,-60.0,-201.0],[0,3919,842,151,197,-55.2,-197.4],[0,0,1049,143,209,-61.2,-215.4],[0,145,1049,155,206,-93.6,-208.2],[0,302,1049,168,199,-124.8,-203.4],[0,472,1049,173,203,-91.2,-207.0],[0,647,1049,133,191,-61.2,-193.8],[0,782,1049,113,198,-57.6,-197.4],[0,897,1049,112,198,-56.4,-197.4],[0,1011,1049,106,199,-54.0,-198.6],[0,1119,1049,102,210,-58.8,-209.4],[0,1223,1049,124,209,-62.4,-209.4],[0,1349,1049,142,192,-62.4,-192.6],[0,1493,1049,121,184,-49.2,-186.6],[0,1616,1049,107,178,-37.2,-178.2],[0,1725,1049,96,175,-34.8,-174.6],[0,1823,1049,84,194,-36.0,-193.8],[0,1909,1049,73,205,-37.2,-204.6],[0,1984,1049,90,191,-36.0,-190.2],[0,2076,1049,144,209,-60.0,-208.2],[0,2222,1049,198,178,-87.6,-195.0],[0,2422,1049,203,149,-90.0,-196.2],[0,2627,1049,208,120,-92.4,-201.0],[0,2837,1049,208,120,-93.6,-195.0],[0,3047,1049,197,131,-98.4,-173.4],[0,3246,1049,200,131,-103.2,-130.2],[0,3448,1049,245,92,-117.6,-89.4],[0,3695,1049,242,89,-117.6,-91.8],[0,0,1261,242,80,-122.4,-82.2],[0,244,1261,242,80,-120.0,-73.8],[0,488,1261,242,80,-120.0,-73.8]],"types":{"chris":{"walk":[0,1,2,3,4,5,6,7,8,9,10,11,12],"guard":[13,14,15,16,17],"raise":[17],"jab":[18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48],"fall":[49,49,50,50,51,51,52,52,53,53,54,54,55,55,56,56,57,57,58,58,59,59,60,60,61,61,62,62,63,63,64,64,65,65,66,66,67,67,68,68,69,69,70,70,71,71,72,72,73,73,74,74,75,75,76,76,77,77,78,78,79,79,80,80,81,81],"hurt":[82,82,83,83,84,84,85,85,86,86,87,87,88,88,89,89,90,90,91,91],"barge":[92,92,93,93,94,94,95,95,96,96,97,97,98,98,99,99,100,100,101,101,102,102,103,103,104,104,105,105,106,106,107,107,108,108,109,109,110,110,111,111,112,112,113,113,114,114,115,115,116,116,117,117,118,118,119,119,120,120],"bounce":[121,121,122,122,123,123,124,124,125,125,126,126,127,127,128,128,129,129,130,130,131,131,132,132,133,133,134,134,135,135,136,136,137,137,138,138,139,139,140,140],"ko":[141,141,142,142,143,143,144,144,145,145,146,146,147,147,148,148,149,149,150,150,151,151,152,152,153,153],"landI":13,"dieN":20}}};
+const CHRIS = { K: 1.0, speed: 0.75, die: 12, dmgK: 1.5, barge: 0.35, bargeFar: 560, bargeNear: 180, run: 2.6, runFrom: 12, runTo: 48, hitAt: 50, bargeHurt: 2, knock: 260, wobble: 3 };
+{ const q = CHRISM.frames[CHRISM.types.chris.guard[0]], sc = CHRISM.SC; C4.foes.chris = [0, 0, q[3] / sc, q[4] / sc, -q[5] / sc];
+  const T = TYPES.chris = puppet('chris', CHRISM, 'chris-', { kind: 'man', K: CHRIS.K, reach: 230 }), C = CHRISM.types.chris, rr = (n, L) => range(n, n + L.length - 1);
+  T.SEQ.startle = rr(10000, C.hurt); T.SEQ.barge = rr(11000, C.barge); T.SEQ.bounce = rr(12000, C.bounce);
+  T.SEQ.die = T.SEQ.kickedDie = T.SEQ.sweepDie = rr(13000, C.ko); const lie = 13000 + C.ko.length - 1; T.LIE = { die: lie, kickedDie: lie, sweepDie: lie }; T.lieEnd = lie;
+  T.GUARD_AT.barge = T.GUARD_AT.bounce = T.guard[0];
+  T.chris = true; T.die = CHRIS.die; T.down = CHRIS.die / 2; T.dmgK = CHRIS.dmgK;
+  T.speed = () => SPEED.goon * CHRIS.speed; T.step = () => SPEED.goon * CHRIS.speed * T.walk.length / 24; }
+// her shield frames are on the sheets the boss fights load: fetched for a wave with Chris in it, and the shield only comes up once they're in
+const GD_LIST = () => Array.from({ length: GG4.sheets }, (_, i) => ['grannyD' + i, 'gD-' + i + '.webp']);
+const bargeNear = () => goons.some(q => q.t && q.t.chris && q.mode === 'clip' && q.clip === 'barge' && Math.abs(q.x - granny.x) < 800) && GD_LIST().every(([n]) => imgs[n]);
 for (const k in PUP) if (C4.foes[k]) TYPES['c4' + k] = puppet(k);   // on every page, so the Enemies screen can animate the countryside lot too; only level 4 and Endless put them in waves
 
 const cv = document.getElementById('game'), cx = cv.getContext('2d');
@@ -1749,6 +1766,7 @@ const MENU = (() => {
         { boss: 'jimmy', name: 'Jimmy Le\u2019 Dimwuit and Trevor', pic: 'jim-1.webp', what: 'The countryside boss. Trevor tosses, charges and stamps until he bucks Jimmy off. Then Jimmy comes at her with a rake and a handful of dung.', jab: 'Jimmy has the rake. Trevor has the brains.',
           story: 'Jimmy has lived in Crapshoot all his life and has never once found it on a map. Somebody paid him in foreign notes he can\u2019t pronounce to keep nosy visitors off the farm, and he took the job very seriously, mostly by shouting. Trevor, his boar, carries him into battle with the patience of a saint right up to the moment he doesn\u2019t, which is usually halfway through the fight. Of the two, Trevor is the one with a plan. It mostly involves corn.' }]
     };
+    G[1].push({ ty: 'chris', name: CHRIS_NAME, pic: 'face-chris.webp', what: 'From wave 3. Twice as tough and slower. Her bag bounces off his belly until a sweep kick knocks him off balance; a jump kick to the head always lands. Lashes with a chain, and his belly barge can only be stopped with the zimmer held up as a shield.', jab: 'Ten stone of belly and a chain to match.' });
     const first = L => L.filter(e => e.boss).concat(L.filter(e => e.ty === 'c4alien'), L.filter(e => !e.boss && e.ty !== 'c4alien'));
     G[1] = first(G[1]); G[4] = first(G[4]);
     G[7] = [{ note: 'Endless Hordes throws everyone from the riverside and the countryside at her, Kev once in every four waves, and now and then a boss drops in.' }]
@@ -2443,6 +2461,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.fl
 let wave, waveNo = 0, W = lapped(WAVES[0]), gHP = G_HP, koT = -1, endT = -1, over = false;
 function newWave(i){
   waveNo = i; W = lapped(WAVES[i]); walWave(i);
+  setTimeout(() => { if (wave && wave.list && wave.list.some(e => e.ty === 'chris')) loadList(GD_LIST()).catch(() => {}); }, 0);
   if (newWave.ready){ freshUpg(); RUN.save({ wave: i, boss: 0, hp: +gHP.toFixed(3) }); }
   // during the last wave, the Bruiser's pictures and music are fetched quietly so his page and fight come in without a wait
   if (i === WAVES.length - 1 && !ENDLESS && !newWave.warm && window.fetch){
@@ -2462,9 +2481,10 @@ function newWave(i){
   const take = k => { if (!pool[k].length) pool[k] = shuffle(RO[k].slice()); return pool[k].pop(); };   // a short list starts over
   wave = { list: kinds.map(k => { const e = take(k);
     return LEVEL === 4 ? { k, name: e[0], pic: face4(e[0], e[1]), ty: 'c4' + e[1] } : { k, name: e[0], pic: e[1] }; }), next: 0, down: 0 };
+  if (LEVEL !== 4 && i >= 2 && TYPES.chris){ const j = wave.list.findIndex(e => e.k === 'him'); if (j >= 0) wave.list[j] = { k: 'him', name: CHRIS_NAME, pic: 'face-chris.webp', ty: 'chris' }; }   // Roy 27 Dec: the fat lad from wave 3
 }
 // Roy 25 Dec, the alien: now and then one turns up in a wave from wave 2 on, in the countryside and in Endless Hordes
-const KEV_NAME = 'Kev from Kepler';   // Roy 26 Dec: there's only one Kev
+const KEV_NAME = 'Kev from Kepler', CHRIS_NAME = 'Chunky Chris';   // (Chris's name not settled with Roy yet)   // Roy 26 Dec: there's only one Kev
 // Roy 26 Dec: he turns up in exactly one wave of every four, never at random: waves 1 to 4 are one block, 5 to 8 the next
 // and so on, and one wave in each block is picked for him as the block begins (never the very first wave of a run)
 const KEV_PLAN = {};
@@ -2500,6 +2520,7 @@ function waveListE(i){
   const W0 = WAVES[i], out = [], pool = [];
   for (const k of ['him', 'her']) for (const [n, p] of ROSTER[k]) pool.push({ k, name: n, pic: p });
   for (const [n, p] of (ROSTER.third || [])) pool.push({ k: 'third', name: n, pic: p });
+  if (TYPES.chris) pool.push({ k: 'him', name: CHRIS_NAME, pic: 'face-chris.webp', ty: 'chris' });
   for (const k in ROSTER4) for (const [n, t] of ROSTER4[k]) pool.push({ k, name: n, pic: face4(n, t), ty: 'c4' + t });
   let r = 0, tries = 0;
   while (out.length < W0.n && tries++ < 5000){ const e = pool[Math.floor(Math.random() * pool.length)];
@@ -4012,6 +4033,7 @@ function grannyStep(g, dirIn, L, dt){
     // the block: held, she keeps the bag up (the hold loops); let go, and she lowers it
     if (g.kind === 'block'){
       if (!blockHeld){ g.kind = 'blockOut'; g.seq = [BL_OUT, BL_OUT]; g.ct = 0; return; }
+      if (bargeNear()){ g.kind = 'shield'; g.seq = SH_IN.concat(SH_HOLD); g.ct = 0; sfx('shield_up'); return; }   // Roy 27 Dec: up comes the zimmer against Chris's barge
       if (g.ct * GG.fps >= g.seq.length) g.ct = (g.seq.indexOf(BL_LOOP[0]) + 0.5) / GG.fps;
       return;
     }
@@ -4041,7 +4063,7 @@ function grannyStep(g, dirIn, L, dt){
     return;
   }
   if ((pend || blockHeld) && (g.mode === 'idle' || g.mode === 'walk')){
-    const kind = blockHeld ? (boss ? 'shield' : 'block') : pend; pend = null;
+    const kind = blockHeld ? (boss || bargeNear() ? 'shield' : 'block') : pend; pend = null;
     faceGranny(g, want); startMove(kind); return;
   }
   if (queued && g.mode === 'idle'){
@@ -4099,13 +4121,20 @@ function goonStep(g, dt){
   if (dodgeStep(goon)) return;
   const o = goon;
   o.modeT = (o.modeT || 0) + dt; if (o.xf && (o.xf.t -= dt) <= 0) o.xf = null;
-  if (o.daze > 0) o.daze -= dt; if (o.tell > 0) o.tell -= dt; if (o.blk > 0) o.blk -= dt;
+  if (o.daze > 0) o.daze -= dt; if (o.tell > 0) o.tell -= dt; if (o.blk > 0) o.blk -= dt; if (o.bnc > 0) o.bnc -= dt; if (o.wobble > 0) o.wobble -= dt;
   if (o.mode === 'gone'){ o.gone -= dt; if (o.gone <= 0){ if (wave.next < wave.list.length) respawn(); else o.gone = 1e9; } return; }
   if (o.mode === 'dead'){ o.gone += dt; if (o.gone >= 1.4){ o.mode = 'gone'; o.gone = 1.2; } return; }
   if (o.mode === 'beam' || o.mode === 'goo'){ o.bt += dt; if (o.bt >= (o.mode === 'beam' ? BEAM_T : GOO_T)){ o.mode = 'gone'; o.gone = 1.2; } return; }   // beamed up, or a pile of goo
   if (o.mode === 'clip'){
     o.ct += dt * (o.clip === 'jab' || o.clip === 'raise' ? ST(o).speed : 1) * (o.t.alien ? KEV.anim : 1);   // a quicker goon winds up and jabs quicker
     const T = o.t, L = T.SEQ[o.clip], f = goonFrame();
+    if (o.clip === 'barge'){ const i = Math.floor(o.ct * T.fps), gp = Math.abs(g.x - o.x);
+      if (i >= CHRIS.runFrom && i < CHRIS.runTo && gp > 110){ o.face = g.x >= o.x ? 1 : -1; o.x += o.face * T.speed() * ST(o).speed * CHRIS.run * dt; }
+      if (i >= CHRIS.hitAt && !o.punched){ o.punched = true;
+        if (gp < 170 && (g.x - o.x) * o.face > -20){ const r = grannyHurt(o, { dmg: ST(o).hurt * CHRIS.bargeHurt, how: 'charge', x: o.x, knock: CHRIS.knock });
+          sfx('s_thud', { x: o.x, vary: 0.08, gap: 0 });
+          if (r === 'blocked'){ sfx('s_clang', { x: o.x, gap: 0 }); shake = 0.15; o.daze = 1; playClip('bounce', 'guard'); return; }
+          if (r === true){ shake = 0.2; spark = { x: (o.x + g.x) / 2, y: FEET.goon - 150, t: 0 }; } } } }
     // the can man lets go of his can at this frame of his throw
     if (T.ranged && o.clip === 'jab' && !o.punched && f >= T.release){ o.punched = true; throwCan(o); }
     // the alien's probe: two jabs at waist height while she's within reach
@@ -4194,6 +4223,7 @@ function goonStep(g, dt){
   const ready = q => q.mode === 'guard' && q.jabT <= 0 && Math.abs(g.x - q.x) < WANT + 30;
   const waitTurn = lastJabber === o && goons.some(q => q !== o && !q.t.ranged && ready(q));
   if (gap > want + (o.t.want ? 90 : 30) || (ahead && gap < want - 60)) o.leave = 'walk';   // the goose stays put through its pecks
+  else if (o.t.chris && o.jabT <= 0 && gap > CHRIS.bargeNear && gap < CHRIS.bargeFar && !busy && !goons.some(q => q !== o && q.mode === 'clip' && q.clip === 'barge') && granny.safe <= 0 && Math.random() < CHRIS.barge * dt * 3){ o.punched = false; o.tell = 0.6; lastJabber = o; o.face = face; playClip('barge', 'guard'); sfx('s_whoosh_big', { x: o.x, vary: 0.08, at: 0.4 }); return; }
   else if (o.jabT <= 0 && gap < (o.t.want || WANT) + 30 && !busy && !waitTurn && granny.safe <= 0 && !(granny.mode === 'clip' && granny.kind === 'hurt')) o.leave = 'jab';
   else o.leave = null;
   if (o.leave && o.t.LEAVE_GUARD[o.leave].includes(goonFrame())){
@@ -4751,11 +4781,14 @@ function tryHit(kind){
     if (!imgs[DODGE_IMG] && kind === 'kick' && o.t === TYPES.her && !(o.mode === 'clip' && o.clip === 'fall')){ o.hop = { t0: performance.now() }; sfx('s_whoosh', { x: o.x, vol: 0.5, gap: 0.1 }); continue; }
     if (!imgs[DODGE_IMG] && kind === 'jump' && o.t === TYPES.c4stag && !(o.mode === 'clip' && o.clip === 'fall')){ o.duck = { t0: performance.now() }; continue; }
     // Roy 27 Dec: some foes turn a bag or weapon swing aside now and then, on their guard and facing her (not while dazed)
+    if (o.t.chris && kind === 'swing' && !(o.wobble > 0)){ o.bnc = 0.45; granny.jig = 0.25; granny.knock = KNOCK_T * 0.6; granny.knockV = -granny.dir * 110 / KNOCK_T;
+      sfx('s_bump', { x: o.x, vary: 0.1, gap: 0 }); any = true; continue; }   // Roy 27 Dec: off his belly it bounces, and her with it
     const bc = kind === 'swing' && BLOCKERS().get(o.t);
     if (bc && (o.mode === 'guard' || o.mode === 'walk') && !(o.daze > 0) && (granny.x - o.x) * o.face > 0 && Math.random() < bc){
       o.blk = 0.45; granny.jig = 0.2; sfx('s_clang', { x: o.x, vary: 0.08, gap: 0 }); spark = { x: (o.x + granny.x) / 2, y: FEET.goon - (o.t.top || 300) * 0.6, t: 0 }; continue; }
     const was = o.hp;
     any = true; goon = o; hitGoon(o, kind, 1, mult, kind === 'swing' && w.floor);
+    if (o.t.chris && kind === 'kick') o.wobble = CHRIS.wobble;
     if ((was < o.t.down && o.hp >= o.t.down) || (was < o.t.die && o.hp >= o.t.die)) felled++;
   }
   if (kind === 'kick' && felled >= 2) BADGE.earn('sweep2');
@@ -5389,7 +5422,7 @@ const C4M_V = '?v=27d';   // the clip sheets change whenever clips are added; a 
 const C4M_ALL = Array.from({ length: 1 + Math.max(...C4M.frames.map(q => q[0])) }, (_, i) => i), C4M_FOES = C4M_ALL.filter(i => !(C4M.boss || []).includes(i));
 const GOON_LIST = LEVEL === 4 && !ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [].concat(ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + 'e.webp' + C4M_V]) : [],   /* Roy 26 Dec: on the scrapyard the country folk come from copies graded for its dusk */
   Array.from({ length: GV.sheets }, (_, i) => ['goonv' + i, 'vA2-' + i + '.webp']), Array.from({ length: GV3.sheets }, (_, i) => ['goonw' + i, 'vB2-' + i + '.webp']),
-  Array.from({ length: FV.sheets }, (_, i) => ['fgoon' + i, 'fA2-' + i + '.webp']), Array.from({ length: CV.sheets }, (_, i) => ['cgoon' + i, 'cA-' + i + '.webp']));
+  Array.from({ length: FV.sheets }, (_, i) => ['fgoon' + i, 'fA2-' + i + '.webp']), Array.from({ length: CV.sheets }, (_, i) => ['cgoon' + i, 'cA-' + i + '.webp']), [['chris-0', 'chris-0.webp']]);
 const BOSS_LISTS = { jimmy: (C4M.boss || []).map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]), sergei: Array.from({ length: BV2.sheets }, (_, i) => ['bru' + i, 'bA-' + i + '.webp']) };
 for (const k in BOSS_LISTS) BOSS_LISTS[k] = BOSS_LISTS[k].concat(Array.from({ length: GG4.sheets }, (_, i) => ['grannyD' + i, 'gD-' + i + '.webp']));
 let BOSS_LIST = BOSS_LISTS[LEVEL === 4 ? 'jimmy' : 'sergei'];   // in Endless it changes to whichever boss is on his way
@@ -5728,6 +5761,10 @@ function ohSigns(o, X, Y, u){
     cx.globalAlpha = Math.min(1, o.tell / 0.12); cx.lineWidth = 4 * u; cx.strokeStyle = 'rgba(10,4,20,.9)'; cx.strokeText('!', X, Y); cx.fillStyle = '#ffd23a'; cx.fillText('!', X, Y); }
   if (o.blk > 0){ cx.globalAlpha = Math.min(1, o.blk / 0.15); cx.font = '800 ' + (13 * u).toFixed(1) + "px 'Baloo 2',system-ui,sans-serif";
     cx.lineWidth = 3 * u; cx.strokeStyle = 'rgba(10,4,20,.9)'; cx.strokeText('BLOCK', X, Y - (0.45 - o.blk) * 30 * u); cx.fillStyle = '#9fd8ff'; cx.fillText('BLOCK', X, Y - (0.45 - o.blk) * 30 * u); }
+  if (o.bnc > 0){ cx.globalAlpha = Math.min(1, o.bnc / 0.15); cx.font = '800 ' + (14 * u).toFixed(1) + "px 'Baloo 2',system-ui,sans-serif";
+    cx.lineWidth = 3 * u; cx.strokeStyle = 'rgba(10,4,20,.9)'; cx.strokeText('BOING', X, Y - (0.45 - o.bnc) * 30 * u); cx.fillStyle = '#ffb3d9'; cx.fillText('BOING', X, Y - (0.45 - o.bnc) * 30 * u); }
+  if (o.wobble > 0 && !(o.daze > 0)){ cx.globalAlpha = Math.min(1, o.wobble / 0.3) * 0.9; cx.font = '800 ' + (11 * u).toFixed(1) + "px 'Baloo 2',system-ui,sans-serif";
+    cx.lineWidth = 3 * u; cx.strokeStyle = 'rgba(10,4,20,.9)'; const wx = X + Math.sin(now * 9) * 4 * u; cx.strokeText('WOBBLY', wx, Y); cx.fillStyle = '#b8ffb0'; cx.fillText('WOBBLY', wx, Y); }
   if (o.daze > 0){ cx.globalAlpha = Math.min(1, o.daze / 0.25); cx.fillStyle = '#ffe14a'; cx.strokeStyle = 'rgba(10,4,20,.85)'; cx.lineWidth = 1.5 * u;
     for (let i = 0; i < 3; i++){ const a = now * 5 + i * 2.09, px = X + Math.cos(a) * 24 * u, py = Y + 6 * u + Math.sin(a) * 6 * u, r = 6 * u;
       cx.beginPath(); for (let k = 0; k < 10; k++){ const rr = k % 2 ? r * 0.45 : r, aa = -Math.PI / 2 + k * Math.PI / 5; cx.lineTo(px + Math.cos(aa) * rr, py + Math.sin(aa) * rr); }
