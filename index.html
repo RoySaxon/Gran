@@ -4075,6 +4075,7 @@ function goonStanding(o = goon){
   return o.mode === 'walk' || o.mode === 'guard' || (o.mode === 'clip' && !FALLS.includes(o.clip));
 }
 function goonStep(g, dt){
+  if (goon.dodge && goon.xf && (goon.xf.t -= dt) <= 0) goon.xf = null;
   if (dodgeStep(goon)) return;
   const o = goon;
   o.modeT = (o.modeT || 0) + dt; if (o.xf && (o.xf.t -= dt) <= 0) o.xf = null;
@@ -5463,7 +5464,7 @@ function dodgeStart(move){
     const k = dodgeKey(o); if (!k || DODGE_T[k].move !== move || o.dodge || !goonStanding(o) || (o.mode === 'clip' && o.clip === 'fall')) continue;
     const d = move === 'kick' ? Math.abs(o.x - g.x) : (o.x - g.x) * g.dir;
     if (d < -10 || d > reach) continue;
-    o.dodge = { k, t0: performance.now(), x0: o.x, dir: o.x >= g.x ? 1 : -1 }; o.mode = 'guard'; o.gt = 0;
+    o.dodge = { k, t0: performance.now(), x0: o.x, dir: o.x >= g.x ? 1 : -1 }; o.mode = 'guard'; o.gt = 0; o.xf = null;   // Roy 27 Dec: a fading copy of his last pose stayed behind while he hopped away
     if (k !== 'stag') sfx('s_whoosh', { x: o.x, vol: 0.5, gap: 0.1 });
   }
 }
