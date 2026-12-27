@@ -1095,7 +1095,7 @@ const ROSTER4 = {
   // Roy 25 Dec: each foe now has his own painted face from Roy's six portrait sheets (the third item: face-c4p-<id>.webp)
   him: [['Netty Nev', 'poacher', 'nev'], ['Ferret Fred', 'poacher', 'fred'], ['Sacky Sam', 'poacher', 'sam'], ['Snares Sid', 'poacher', 'sid'],
     ['Nobby', 'poacher', 'nobby'], ['Muddy Mick', 'poacher', 'muddy'], ['Lucky Lenny', 'poacher', 'lenny'], ['Gappy Gary', 'poacher', 'gary'],   // Roy 27 Dec: eight young poachers, his new faces; the old hunter faces are gone (one of them became Wallace)
-    ['Stag Gaz', 'stag', 'gaz'], ['King Keith', 'stag', 'keith'], ['Cluck Dave', 'stag', 'cluck'], ['Learner Lee', 'stag', 'lee'], ['Cider Craig', 'stag', 'craig'], ['Captain Dazza', 'stag', 'dazza'], ['Scrum Steve', 'stag', 'steve'],
+    ['Stag Gaz', 'stag', 'gaz'], ['King Keith', 'stag', 'keith'], ['Cluck Dave', 'stag', 'cluck'], ['Learner Lee', 'stag', 'lee'], ['Cider Craig', 'stag', 'craig'], ['Captain Dazza', 'stag', 'dazza'],   /* Roy 27 Dec: six stag lads, his new faces (Scrum Steve dropped) */
     ['Jingle Jim', 'morris', 'jim'], ['Morris Morris', 'morris', 'morris'], ['Bells Bernard', 'morris', 'bernard'], ['Feathers Fergus', 'morris', 'fergus'], ['Hankie Harry', 'morris', 'harry']],
   // Roy 22 Dec: two sheep are enough, the ram and the one with the bell
   // and one goose is enough: the one in the flat cap (Roy 22 Dec)
@@ -5471,7 +5471,7 @@ function drawShocks(){
 }
 // sheets for the fight: the street's goons are let go to make room for him, and loaded back for another go
 // in the country: the foes' clip sheets make way for Jimmy's and Trevor's (the street's goons and the Bruiser never load there)
-const C4M_V = '?v=28n';   // the clip sheets change whenever clips are added; a new tag stops a phone mixing old sheets with the new table
+const C4M_V = '?v=28p';   // the clip sheets change whenever clips are added; a new tag stops a phone mixing old sheets with the new table
 const C4M_ALL = Array.from({ length: 1 + Math.max(...C4M.frames.map(q => q[0])) }, (_, i) => i), C4M_FOES = C4M_ALL.filter(i => !(C4M.boss || []).includes(i));
 const GOON_LIST = LEVEL === 4 && !ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [].concat(ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + 'e.webp' + C4M_V]) : [],   /* Roy 26 Dec: on the scrapyard the country folk come from copies graded for its dusk */
   Array.from({ length: GV.sheets }, (_, i) => ['goonv' + i, 'vA2-' + i + '.webp']), Array.from({ length: GV3.sheets }, (_, i) => ['goonw' + i, 'vB2-' + i + '.webp']),
