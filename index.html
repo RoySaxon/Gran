@@ -3869,7 +3869,7 @@ function tick(now){ bodyBusy = 0;
   if (endT >= 0 && !over){ endT += dt0; if (endT > 2.2 && !(ENDLESS && boss)){ endT = -1; waveCleared(); } }   // in Endless a boss still about holds the wave open
   if (!over || koT < 0){
     grannyStep(g, over ? 0 : dirIn, L, dt * PACE);
-    if (!over && !bombFreeze()){ for (const o of goons){ goon = o; goonStep(g, dt * PACE); } bossStep(g, dt * BOSS.pace); canFly(dt * PACE); endlessBossStep(dt); }   // the Tzar Bomba's call holds them still
+    if (!over && !bombFreeze()){ for (const o of goons){ goon = o; goonStep(g, dt * PACE); } bossStep(g, dt * BOSS.pace * (trevOn() ? TREV.pace : 1)); canFly(dt * PACE); endlessBossStep(dt); }   // the Tzar Bomba's call holds them still
   }
   if (!over){ zimStep(dt * PACE); teethStep(dt * PACE); }
   if (zim && !zim.bomb){ const el = zimEl(); shake = Math.max(shake, el < CHARGE ? 0.06 : el < ZIM_END ? 0.12 : 0); }   // the street trembles while she's powered up
@@ -4493,6 +4493,7 @@ function dungFly(c, i, dt){
     const r = grannyHurt(c.o, { dmg: BOSS.punchHurt * JIMX.dungHurt * bossK(), how: 'dung', x: c.x - Math.sign(c.vx) * 200 });
     if (r === 'air' && g.kind === 'kick' && boss && !boss.dead){ const t = 0.5, tx = boss.x, ty = FEET_BOSS - 200;
       c.back = true; c.vx = (tx - c.x) / t; c.vy = (ty - c.y - 0.5 * CAN.gravity * t * t) / t; spark = { x: c.x, y: c.y, t: 0 }; sfx('s_whoosh', { x: c.x, gap: 0 }); return; }
+    if (r === true && boss && JIMB && !boss.dead) boss.rush = true;   // Roy 27 Dec: a dung hit and Jimmy rushes straight in to follow it up
     if (r === true){ g.smear = 1; g.smearHold = DUNGC.hold; g.smearSeed = Math.random(); sfx('s_splat_big', { x: g.x, gap: 0 }); cans.splice(i, 1);
       if (imgs.grannyE12 && !over && g.knock <= 0){ g.mode = 'dungc'; g.dt = 0; g.mv = 0; } return; }   // Roy 26 Dec: his clip, cut before its lights
     if (r === 'blocked'){ sfx('s_splat_small', { x: c.x, gap: 0 }); c.vx = -c.vx * 0.15; c.vy = 80; }
@@ -4687,10 +4688,11 @@ const BOSS = { hp: 30, staggerEvery: 4, flash: 0.12, near: 250, punchHurt: 1.25,
 // on foot he flings dung off his rake (JIMX.dung: how often, at range), and parries some blows with the rake handle (JIMX.parry),
 // sometimes sweeping straight back. Dung that lands smears her and slows her a while (JIMX.smearT, JIMX.slow)
 // Roy 26 Dec: the dung slows her the whole time it's on her, by about a fifth at first, easing back to full speed as it wears off
-const DUNGC = { base: 22000, n: 29, fps: 24, hold: 2, fade: 0.5 };
+const DUNGC = { base: 22000, n: 29, fps: 24, hold: 5, fade: 2 };   // Roy 27 Dec: the dung stays on longer (was 2 and 0.5)
 const flakes = [];
 // Roy 26 Dec: with dung on her she walks and fights at 80% of her speed, the whole time, until the last of it has faded
-const DUNG_SLOW = 0.8, dungK = () => granny.smear > 0 && granny.mode !== 'dungc' ? DUNG_SLOW : 1;
+const DUNG_SLOW = 0.4,   // Roy 27 Dec: 40% of her speed while dunged (was 80%)
+  dungK = () => granny.smear > 0 && granny.mode !== 'dungc' ? DUNG_SLOW : 1;
 function dungShake(g){
   sfx('s_splat_small', { x: g.x, rate: 0.8, gap: 0 }); g.jig = 0.25;
   for (let k = 0; k < 9; k++) flakes.push({ x: g.x + rnd(-45, 45), y: FEET.granny - rnd(60, 230), vx: rnd(-90, 90), vy: rnd(-260, -60), r: rnd(5, 11), t: 0 });
@@ -4720,6 +4722,12 @@ const JIMX = { parry: 0.3, counter: 0.5, dung: 0.45, twice: 0.35, dungHurt: 1.75
    are kept as they are written above; Jimmy's are laid over them */
 const BOSS_SERGEI = { hp: BOSS.hp, staggerEvery: BOSS.staggerEvery, think: BOSS.think.slice() }, BOSS_JIMMY = { hp: 40, staggerEvery: 5, think: [0.55, 1.05] };
 let JIMB = false;
+// Roy 27 Dec: Trevor is the real fight. While Jimmy is still on his back he takes 60% more beating (tough), moves and
+// strikes a fifth faster (pace) with shorter waits between moves (think), and every blow lands a third harder (hurt).
+// Jimmy on foot is left as he was
+const TREV = { tough: 0.625, pace: 1.2, hurt: 1.35, think: [0.4, 0.8] };
+const trevOn = () => !!(JIMB && boss && !boss.dead && boss.hp < BOSS.hp / 2);
+const trevK = () => trevOn() ? TREV.hurt : 1;
 function bossKind(jim){ JIMB = !!jim; Object.assign(BOSS, jim ? BOSS_JIMMY : BOSS_SERGEI);
   const n = document.getElementById('bossname'); if (n) n.textContent = jim ? 'JIMMY LE\u2019 DIMWUIT' : 'SERGEI THE BRUISER'; }
 bossKind(LEVEL === 4);
@@ -4822,7 +4830,7 @@ function bChoose(gap){
 /* Roy 26 Dec, after trying it: tougher, quicker, and he chases her down. He walks at 1.8 times his old pace, closes to arm's
    length before he swings, thinks for a moment only, takes 70% of what her blows did, and his blows land harder */
 const JIM2 = { hurtFps: 16, reach: 360, close: 230, hiAt: 67, hiMiss: 81, loAt: 63, loMiss: 74, dungAt: 105, dazeEnd: 69, walk: 1.8, tough: 0.7,
-  think: [0.15, 0.4], fly: 190, after: 2, speed: { hi: 1.4, lo: 1.4, spin: 1.9, tread: 2.3, dung: 1.45, daze: 1, dazeOut: 1.9, ko: 1.15, fall: 1.15 }, hiHurt: 3.2, loHurt: 2.9, dazeT: 2.0 };   // Roy 26 Dec: spin, tread and dazeOut quicker: he took too long to recover from a botched move
+  think: [0.15, 0.4], fly: 190, after: 2, speed: { hi: 1.4, lo: 1.4, spin: 1.9, tread: 2.3, dung: 1.45, daze: 1, dazeOut: 1.9, ko: 1.15, fall: 1.15 }, hiHurt: 4.8, loHurt: 4.4, dazeT: 2.0, rushWalk: 1.6 };   // Roy 26 Dec: spin, tread and dazeOut quicker: he took too long to recover from a botched move
 // Roy 26 Dec: his hurt on foot is the recoil at the start of his new knockout (frames 17-25), played there and back
 const jimHurt = () => { const K = JT2().ko, f = K.i.filter((_, n) => K.f[n] <= 25); return f.concat(f.slice(0, -1).reverse()); };
 const JT2 = () => { const T = C4M.types.jimmy2; return T && (C4M.boss || []).every(i => imgs['c4m-' + i]) ? T : null; };
@@ -4838,6 +4846,7 @@ function j2at(part, t){   // the picture of a part at t seconds into it, by the 
 function jimChoose(gap){
   const b = boss, H = b.jimLast || [];
   let pick;
+  if (b.rush){ if (gap > JIM2.close + 30){ bPlay('walk'); return; } b.rush = false; pick = Math.random() < 0.5 ? 'hi' : 'lo'; b.jimLast = [pick].concat(H).slice(0, 2); b.face = granny.x > b.x ? 1 : -1; bPlay(pick); return; }
   if (gap > JIM2.close + 30){ if (gap < 650 || Math.random() < 0.8){ bPlay('walk'); return; } pick = 'dung'; }
   else {
     const two = H.length >= 2 && H[0] === H[1] ? H[0] : null;
@@ -4887,7 +4896,7 @@ function jimFootStep(b, g, dt, gap, face, edge){
 }
 const pingN = (n, L) => { const p = Math.max(1, 2 * L - 2), m = n % p; return m < L ? m : p - m; };
 const LANCE = { fps: 14.4, hitFps: 12, dazeFps: 9, away: 0.9 };   // Roy 26 Dec: his charge clip 20% quicker than painted (12 a second), the impact at its own pace
-function bGuard(){ bPlay('guard'); boss.think = JIMB && jimOnFoot() && JT2() ? rnd(JIM2.think[0], JIM2.think[1]) + 0.2 : rnd(BOSS.think[0], BOSS.think[1]); }
+function bGuard(){ bPlay('guard'); boss.think = JIMB && jimOnFoot() && JT2() ? (boss.rush ? 0.05 : rnd(JIM2.think[0], JIM2.think[1]) + 0.2) : trevOn() ? rnd(TREV.think[0], TREV.think[1]) : rnd(BOSS.think[0], BOSS.think[1]); }
 function bDaze(){ const b = boss; b.dazeLeft = BOSS.dazeHits; b.dazeT = BOSS.dazeTime; bPlay('bumpZ', true); }
 function bossStep(g, dt){
   const b = boss; if (!b) return;
@@ -4916,12 +4925,12 @@ function bossStep(g, dt){
     case 'walk': {
       b.face = face;
       b.stepT = (b.stepT || 0) - dt * sp; if (b.stepT <= 0){ b.stepT = 0.5; if (bossOnScreen()) sfx('s_step', { x: b.x, vol: 0.45, vary: 0.08, gap: 0.2 }); }
-      const nx = edge(b.x + face * b.walkDir * BOSS.walk * (JIMB && jimOnFoot() && JT2() ? JIM2.walk : 1) * sp * dt), stuck = nx === b.x;
+      const nx = edge(b.x + face * b.walkDir * BOSS.walk * (JIMB && jimOnFoot() && JT2() ? JIM2.walk * (b.rush ? JIM2.rushWalk : 1) : 1) * sp * dt), stuck = nx === b.x;
       b.x = nx;
       // she keeps backing off: once she has stayed out of reach a while, he charges
       // (the time counts while he is still off screen too, but he only charges once she can see him coming)
       b.farT = gap >= chargeGap() ? (b.farT || 0) + dt : 0;
-      if (JIMB && jimOnFoot() && JT2() && gap <= Math.max(JIM2.close, BOSS.near + 10) && bossOnScreen()){ bPlay('guard'); b.think = rnd(JIM2.think[0], JIM2.think[1]); break; }   // up close: he stops and has a (short) think
+      if (JIMB && jimOnFoot() && JT2() && gap <= Math.max(JIM2.close, BOSS.near + 10) && bossOnScreen()){ bPlay('guard'); b.think = b.rush ? 0.05 : rnd(JIM2.think[0], JIM2.think[1]); break; }   // up close: he stops and has a (short) think
       if (b.smashNext && gap <= BOSS.near + 40 && bossOnScreen()){ b.smashNext = false; bPlay('slam'); }   // Jimmy stepping in for the overhead smash
       else if (gap <= BOSS.near && bossOnScreen()) bPlay('walkOut');
       else if (b.farT >= BOSS.chaseFar && bossOnScreen() && gap > BOSS.contact + 120) bPlay('chargeIn');
@@ -4937,7 +4946,7 @@ function bossStep(g, dt){
         b.done[k] = true;
         if (JIMB) sfx(b.tossK ? 's_thud' : 's_whoosh', { x: b.x, vary: 0.06 }); else sfx('bru_punch' + (k + 1), { x: b.x, str: 0.75 + 0.12 * k, vary: 0.04 });
         if (gap < (b.reach || BOSS.near + 70) && (g.x - b.x) * b.face > -20){
-          const r = grannyHurt(b, { dmg: BOSS.punchHurt * (b.punchK || 1) * bossK(), how: b.how || 'punch', x: b.x, combo: !b.tossK, knock: b.tossK || 0 });
+          const r = grannyHurt(b, { dmg: BOSS.punchHurt * (b.punchK || 1) * bossK() * trevK(), how: b.how || 'punch', x: b.x, combo: !b.tossK, knock: b.tossK || 0 });
           if (r === true || r === 'blocked'){ shake = r === true ? 0.12 : 0.06; spark = { x: b.x + b.face * 200, y: FEET.granny - 200, t: 0 }; }
         }
       });
@@ -4951,7 +4960,7 @@ function bossStep(g, dt){
       if (n >= (b.slamAt == null ? B_SLAM : b.slamAt) && !b.done.slam){
         b.done.slam = true; shake = 0.35; sfx('s_slam');
         // Jimmy's smash on foot: no wave, only where the rake comes down
-        if (b.noWave){ const at = b.x + b.face * 170; if (Math.abs(g.x - at) < 120 && grannyHurt(b, { dmg: BOSS.slamHurt * bossK(), how: 'smash', x: b.x }) === true) shake = 0.4; }
+        if (b.noWave){ const at = b.x + b.face * 170; if (Math.abs(g.x - at) < 120 && grannyHurt(b, { dmg: BOSS.slamHurt * bossK() * trevK(), how: 'smash', x: b.x }) === true) shake = 0.4; }
         else shocks.push({ x0: b.x + b.face * 110, r: 0, done: [false, false] });
       }
       if (end) bGuard();
@@ -4979,7 +4988,7 @@ function bossStep(g, dt){
       const step = b.runSpeed * sp * dt, nx = edge(b.x + b.face * step);
       b.ran += Math.abs(nx - b.x); b.runT += dt; const stuck = nx === b.x; b.x = nx;
       if (!b.hitHer && Math.abs(g.x - b.x) < BOSS.contact && (g.x - b.x) * b.face > -30){
-        const r = grannyHurt(b, { dmg: BOSS.chargeHurt * bossK(), how: 'charge', x: b.x, knock: BOSS.knock });
+        const r = grannyHurt(b, { dmg: BOSS.chargeHurt * bossK() * trevK(), how: 'charge', x: b.x, knock: BOSS.knock });
         if (r === 'blocked'){
           // the zimmer stops him dead: he bounces off it, dazed, and she is shoved back a step
           grannyJolt(); shake = 0.3; freeze = 0.08; spark = { x: (g.x + b.x) / 2, y: FEET.granny - 180, t: 0 };
@@ -5028,7 +5037,7 @@ function bossStep(g, dt){
       const fx = w.x0 + side * w.r;
       if (!w.done[k] && Math.abs(fx - g.x) < 40){
         w.done[k] = true;
-        if (grannyHurt(b, { dmg: BOSS.slamHurt * bossK(), how: 'slam', x: w.x0 }) === true) shake = 0.2;
+        if (grannyHurt(b, { dmg: BOSS.slamHurt * bossK() * trevK(), how: 'slam', x: w.x0 }) === true) shake = 0.2;
       }
     });
     if (w.r > BOSS.waveRange) shocks.splice(i, 1);
@@ -5047,7 +5056,7 @@ function hitBoss(n, opt = {}){
     return false;
   }
   const before = b.hp;
-  b.hp = Math.min(BOSS.hp, b.hp + n * (opt.mult || 1) * (JIMB && jimOnFoot() && JT2() ? JIM2.tough : 1));   // on foot he takes 70% (Roy 26 Dec: tougher) b.flash = BOSS.flash; b.hitT = performance.now(); comboHit();
+  b.hp = Math.min(BOSS.hp, b.hp + n * (opt.mult || 1) * (JIMB && jimOnFoot() && JT2() ? JIM2.tough : trevOn() ? TREV.tough : 1));   // on foot he takes 70% (Roy 26 Dec: tougher) b.flash = BOSS.flash; b.hitT = performance.now(); comboHit();
   if (n === 1) rage = Math.min(1, rage + RAGE_GIVE);
   freeze = Math.max(freeze, 0.05);
   if (b.hp >= BOSS.hp){ HAPTIC.go('boss'); b.dead = true; b.face = granny.x > b.x ? 1 : -1; bPlay('fall'); freeze = 0.15; shake = 0.35; shocks.length = 0; dropCoins(b.x, BOSS.coinsLast * coinMul()); return true; }
