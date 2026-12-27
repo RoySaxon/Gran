@@ -5471,7 +5471,7 @@ function drawShocks(){
 }
 // sheets for the fight: the street's goons are let go to make room for him, and loaded back for another go
 // in the country: the foes' clip sheets make way for Jimmy's and Trevor's (the street's goons and the Bruiser never load there)
-const C4M_V = '?v=28q';   // the clip sheets change whenever clips are added; a new tag stops a phone mixing old sheets with the new table
+const C4M_V = '?v=28r';   // the clip sheets change whenever clips are added; a new tag stops a phone mixing old sheets with the new table
 const C4M_ALL = Array.from({ length: 1 + Math.max(...C4M.frames.map(q => q[0])) }, (_, i) => i), C4M_FOES = C4M_ALL.filter(i => !(C4M.boss || []).includes(i));
 const GOON_LIST = LEVEL === 4 && !ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [].concat(ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + 'e.webp' + C4M_V]) : [],   /* Roy 26 Dec: on the scrapyard the country folk come from copies graded for its dusk */
   Array.from({ length: GV.sheets }, (_, i) => ['goonv' + i, 'vA2-' + i + '.webp']), Array.from({ length: GV3.sheets }, (_, i) => ['goonw' + i, 'vB2-' + i + '.webp']),
