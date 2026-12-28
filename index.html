@@ -670,7 +670,7 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
 #loadscr .lb b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb21c,#ffe27a);transition:width .3s}
 #loadscr .ll{position:absolute;left:8%;right:8%;bottom:calc(24% - 66px);text-align:center;font:600 17px/1.3 'Baloo 2',system-ui,sans-serif;color:#fff;text-shadow:0 2px 3px #000;transition:opacity .35s}
 /* Roy 26 Dec: the wave counter, top left under her card (and above the ray gun when she has it) */
-#stanskip{display:none;position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:16px;background:rgba(20,10,40,.82);border:2px solid rgba(255,214,120,.8);color:#ffe7a8;font:700 16px/1.2 'Baloo 2',system-ui,sans-serif;touch-action:manipulation;pointer-events:auto}
+#sbskip{display:none;position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:16px;background:rgba(20,10,40,.82);border:2px solid rgba(255,214,120,.8);color:#ffe7a8;font:700 16px/1.2 'Baloo 2',system-ui,sans-serif;touch-action:manipulation;pointer-events:auto}
 #wavec{display:none;position:fixed;z-index:6;pointer-events:none;padding:3px 12px;border-radius:14px;background:rgba(20,10,40,.72);border:2px solid rgba(255,255,255,.45);font:700 17px/1.2 'Baloo 2',system-ui,sans-serif;color:#ffcf4a;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 </style>
 </head>
@@ -830,10 +830,11 @@ let LEVEL = 1, ENDLESS = false; try { const lv = localStorage.getItem('gvh-level
 // scrapyard art comes in, it runs on the countryside's pictures. It unlocks once the game has been beaten twice (the last
 // playable level won on two playthroughs). ENDLESS_TEST opens it now for Roy's testing: take it out before release
 const ENDLESS_TEST = true;
-// Roy 28 Dec, DEV: Endless opens with a test wave of Scrapyard Stan alone. He hits and can be hit, but neither he nor she loses
-// any health; every third blow knocks him down. "Skip test wave" (top middle) starts the real waves without him. Strip before release
-const STAN_TEST = true;
-let stanTest = ENDLESS && STAN_TEST;
+// Roy 28 Dec, DEV: Endless opens with a test wave, a sandbox: one of each kind of foe in turn, two at a time. They hit and can be
+// hit, but nobody loses any health; every third blow knocks a foe down, and his second knockdown sends him off for the next kind.
+// "Skip test wave" (top middle) starts the real waves. Strip before release (DEV_TOOLS.md)
+const SANDBOX = true;
+let sandboxOn = ENDLESS && SANDBOX;
 const endlessOpen = () => ENDLESS_TEST || RUN.get('lap4') >= 2;
 const ENDLESS_BOSS = 0.075;   // the chance, each wave from wave 2 on, of a boss dropping in among the foes
 const endlessK = i => 1 + 0.08 * i;   // how much harder each wave hits
@@ -1136,7 +1137,7 @@ const GD_LIST = () => Array.from({ length: GG4.sheets }, (_, i) => ['grannyD' + 
 // covers up), and the jump kick goes over his mohawk: the sweep kick, teeth and ray gun get him, and so does the bag while he's
 // attacking. He headbutts or slashes with the bottle, at random; she can block either, and a timed block dazes him
 const PUNKM = {"SC":0.6,"frames":[[0,0,0,118,215,-43.2,-216.6],[0,120,0,124,215,-60.0,-215.4],[0,246,0,116,216,-70.8,-215.4],[0,364,0,92,217,-57.6,-216.6],[0,458,0,74,217,-36.0,-216.6],[0,534,0,77,218,-37.2,-217.8],[0,613,0,132,217,-52.8,-216.6],[0,747,0,138,216,-67.2,-215.4],[0,887,0,127,215,-73.2,-216.6],[0,1016,0,102,214,-61.2,-215.4],[0,1120,0,77,216,-40.8,-217.8],[0,1199,0,73,216,-32.4,-217.8],[0,1274,0,68,217,-33.0,-216.0],[0,1344,0,67,217,-32.4,-216.0],[0,1413,0,67,217,-32.4,-216.0],[0,1482,0,67,217,-32.4,-216.0],[0,1551,0,67,217,-32.4,-216.0],[0,1620,0,67,217,-32.4,-216.0],[0,1689,0,67,217,-32.4,-216.0],[0,1758,0,90,218,-44.4,-217.2],[0,1850,0,90,218,-45.6,-217.8],[0,1942,0,125,198,-62.4,-197.4],[0,2069,0,125,198,-62.4,-197.4],[0,2196,0,125,196,-66.0,-195.0],[0,2323,0,125,196,-66.0,-195.0],[0,2450,0,126,193,-67.2,-192.6],[0,2578,0,126,196,-67.2,-195.0],[0,2706,0,126,196,-67.2,-195.0],[0,2834,0,126,196,-67.2,-195.0],[0,2962,0,126,196,-67.2,-195.0],[0,3090,0,126,196,-67.2,-195.0],[0,3218,0,122,203,-68.4,-202.2],[0,3342,0,122,203,-68.4,-202.2],[0,3466,0,121,209,-69.6,-208.2],[0,3589,0,124,209,-69.6,-208.2],[0,3715,0,122,210,-69.6,-209.4],[0,3839,0,122,210,-69.6,-209.4],[0,3963,0,122,210,-69.6,-209.4],[0,0,220,122,210,-69.6,-209.4],[0,124,220,122,210,-69.6,-209.4],[0,248,220,122,210,-69.6,-209.4],[0,372,220,122,210,-69.6,-209.4],[0,496,220,122,210,-69.6,-209.4],[0,620,220,118,210,-63.6,-211.8],[0,740,220,118,209,-63.6,-210.6],[0,860,220,110,210,-54.0,-213.0],[0,972,220,110,210,-54.0,-213.0],[0,1084,220,91,212,-27.6,-215.4],[0,1177,220,92,212,-28.8,-215.4],[0,1271,220,104,212,-22.8,-215.4],[0,1377,220,104,212,-24.0,-215.4],[0,1483,220,118,212,-31.2,-215.4],[0,1603,220,124,212,-37.2,-215.4],[0,1729,220,109,217,-31.2,-217.8],[0,1840,220,116,217,-38.4,-216.6],[0,1958,220,106,217,-38.4,-216.6],[0,2066,220,114,218,-54.0,-216.6],[0,2182,220,114,218,-54.0,-216.6],[0,2298,220,127,218,-67.2,-216.6],[0,2427,220,127,218,-67.2,-216.6],[0,2556,220,130,217,-70.8,-216.6],[0,2688,220,130,217,-70.8,-216.6],[0,2820,220,142,218,-85.2,-217.8],[0,2964,220,139,218,-82.8,-217.8],[0,3105,220,116,218,-61.2,-217.8],[0,3223,220,116,218,-61.2,-217.8],[0,3341,220,109,218,-55.2,-217.8],[0,3452,220,109,218,-55.2,-217.8],[0,3563,220,109,218,-55.2,-217.8],[0,3674,220,109,218,-55.2,-217.8],[0,3785,220,109,218,-55.2,-217.8],[0,3896,220,109,218,-55.2,-217.8],[0,0,440,109,218,-55.2,-217.2],[0,111,440,128,217,-66.0,-216.6],[0,241,440,134,217,-69.6,-215.4],[0,377,440,160,215,-92.4,-214.2],[0,539,440,162,214,-94.8,-213.0],[0,703,440,162,214,-94.8,-213.0],[0,867,440,158,210,-86.4,-209.4],[0,1027,440,158,210,-86.4,-209.4],[0,1187,440,154,211,-84.0,-214.2],[0,1343,440,259,211,-87.6,-214.2],[0,1604,440,221,211,-87.6,-214.2],[0,1827,440,178,210,-70.8,-213.0],[0,2007,440,178,211,-72.0,-214.2],[0,2187,440,155,211,-58.8,-214.2],[0,2344,440,155,210,-58.8,-213.0],[0,2501,440,127,210,-37.2,-213.0],[0,2630,440,127,210,-37.2,-213.0],[0,2759,440,122,212,-44.4,-215.4],[0,2883,440,122,212,-44.4,-215.4],[0,3007,440,107,217,-42.0,-216.6],[0,3116,440,106,217,-42.0,-216.6],[0,3224,440,95,218,-38.4,-216.6],[0,3321,440,95,218,-38.4,-216.6],[0,3418,440,92,212,-37.2,-211.8],[0,3512,440,97,202,-39.6,-201.0],[0,3611,440,110,168,-49.2,-167.4],[0,3723,440,111,162,-50.4,-160.2],[0,3836,440,101,191,-43.2,-189.0],[0,3939,440,90,212,-34.8,-210.6],[0,0,660,94,216,-38.4,-214.2],[0,96,660,97,203,-39.6,-201.0],[0,195,660,109,172,-49.2,-169.8],[0,306,660,110,162,-50.4,-161.4],[0,418,660,110,162,-50.4,-161.4],[0,530,660,110,157,-50.4,-156.6],[0,642,660,110,157,-50.4,-156.6],[0,754,660,103,181,-45.6,-180.6],[0,859,660,92,206,-37.2,-205.8],[0,953,660,92,216,-38.4,-215.4],[0,1047,660,95,218,-40.8,-217.8],[0,1144,660,126,206,-59.4,-206.3],[0,1272,660,129,203,-59.4,-202.5],[0,1403,660,136,200,-59.4,-200.4],[0,1541,660,151,200,-59.9,-199.6],[0,1694,660,169,201,-58.8,-202.0],[0,1865,660,194,197,-57.7,-199.0],[0,2061,660,191,203,-54.5,-204.1],[0,2254,660,166,205,-52.9,-206.3],[0,2422,660,149,202,-52.4,-203.6],[0,2573,660,148,203,-53.4,-204.7],[0,2723,660,144,205,-55.1,-206.3],[0,2869,660,144,207,-56.7,-208.4],[0,3015,660,143,209,-58.3,-210.6],[0,3160,660,140,211,-58.8,-211.1],[0,3302,660,134,212,-58.8,-211.1],[0,3438,660,133,211,-59.4,-211.1],[0,3573,660,128,212,-59.4,-211.6],[0,3703,660,125,213,-59.4,-212.2],[0,3830,660,125,212,-59.4,-211.9],[0,3957,660,125,213,-59.4,-212.7],[0,0,880,125,214,-59.4,-213.8],[0,127,880,125,215,-59.4,-214.3],[0,254,880,125,215,-59.4,-214.3],[0,381,880,128,209,-81.6,-215.4],[0,511,880,203,146,-139.2,-189.6],[0,716,880,214,116,-156.0,-168.6],[0,932,880,214,116,-156.0,-168.6],[0,1148,880,199,131,-164.4,-133.8],[0,1349,880,245,68,-198.0,-64.2],[0,1596,880,242,64,-195.6,-60.6],[0,1840,880,240,65,-196.8,-61.8],[0,2082,880,240,65,-196.8,-61.8],[0,2324,880,240,65,-196.8,-61.8],[0,2566,880,240,65,-196.8,-61.8],[0,2808,880,240,65,-196.8,-61.8],[0,3050,880,240,65,-196.8,-61.8],[0,3292,880,240,65,-196.8,-61.8],[0,3534,880,234,79,-192.0,-76.2],[0,3770,880,210,100,-182.4,-96.6],[0,0,1097,210,100,-182.4,-96.6],[0,212,1097,180,112,-164.4,-109.8],[0,394,1097,167,112,-160.2,-113.4],[0,563,1097,167,112,-160.2,-113.4],[0,732,1097,164,114,-160.8,-113.4],[0,898,1097,146,131,-163.2,-129.0],[0,1046,1097,194,150,-172.8,-148.2],[0,1242,1097,238,94,-177.6,-108.6],[0,1482,1097,128,185,-94.8,-184.2],[0,1612,1097,85,203,-39.6,-202.2],[0,1699,1097,73,216,-33.6,-215.4],[0,1774,1097,68,217,-33.6,-216.0],[0,1844,1097,68,217,-33.6,-216.6],[0,1914,1097,113,216,-68.4,-217.8],[0,2029,1097,207,146,-142.2,-189.0],[0,2238,1097,210,131,-147.6,-178.2],[0,2450,1097,215,116,-156.0,-168.6],[0,2667,1097,200,128,-165.6,-132.6],[0,2869,1097,244,61,-198.0,-60.6],[0,3115,1097,245,61,-198.0,-59.4],[0,3362,1097,241,58,-198.0,-54.6],[0,3605,1097,241,58,-198.0,-54.6],[0,3848,1097,241,58,-198.0,-54.6]],"types":{"punk":{"walk":[0,1,2,3,4,5,6,7,8,9,10,11],"guard":[12,13,14,15,16,17,18],"raise":[12],"jab":[19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55],"slash":[56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94],"duck":[95,95,96,96,97,97,98,98,99,99,100,100,101,101,102,102],"block":[102,102,103,103,104,104,105,105,106,106,107,107,108,108,109,109,110,110,111,111],"hurt":[112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134],"fall":[18,18,135,135,136,136,137,137,138,138,139,139,140,140,141,141,142,142,143,143,144,144,145,145,146,146,147,147,148,148,149,149,150,150,151,151,152,152,153,153,154,154,155,155,156,156,157,157,158,158,159,159,160,160,161,161,162,162],"ko":[163,163,164,164,165,165,166,166,167,167,168,168,169,169,170,170,171,171,172,172,173,173],"landI":14,"slashLand":26,"dieN":8}}};
-const PUNK = { K: 1.1, duck: 0.55, slash: 0.5 };
+const PUNK = { K: 1.1, block: 0.35, slash: 0.5 };   // Roy 27 Dec: the punk blocks more often than the lads (a quarter)
 { const q = PUNKM.frames[PUNKM.types.punk.guard[0]], sc = PUNKM.SC; C4.foes.punk = [0, 0, q[3] / sc, q[4] / sc, -q[5] / sc];
   const T = TYPES.punk = puppet('punk', PUNKM, 'punk-', { kind: 'man', K: PUNK.K, reach: 120 }), C = PUNKM.types.punk, rr = (n, L) => range(n, n + L.length - 1);
   T.SEQ.startle = rr(10000, C.hurt); T.SEQ.slash = rr(14000, C.slash); T.SEQ.duck = rr(15000, C.duck); T.SEQ.pblock = rr(16000, C.block);   // Roy 27 Dec: his own hurt clip (28 Dec: an old note here had hidden the duck and block)
@@ -1144,17 +1145,6 @@ const PUNK = { K: 1.1, duck: 0.55, slash: 0.5 };
   T.GUARD_AT.slash = T.GUARD_AT.duck = T.GUARD_AT.pblock = T.guard[0];
   const j = T.jabLands; T.jabLands = f => f >= 14000 ? f >= 14000 + C.slashLand : j(f);
   T.punk = true; }
-// Roy 28 Dec: Scrapyard Stan, the first foe built the cut-out way done right: one painting of him, cut into pieces that bend
-// on a skeleton, every move keyed by hand and rendered to his sheet (stan-0.webp). Endless only, and for now only in the test wave
-const STANM = {"SC":1,"frames":[[0,0,0,159,294,-88.8,-293.2],[0,161,0,160,294,-88.8,-293.2],[0,323,0,160,295,-88.8,-293.2],[0,485,0,162,295,-89.8,-293.2],[0,649,0,163,295,-89.8,-293.2],[0,814,0,164,295,-89.8,-293.2],[0,980,0,164,295,-89.8,-293.2],[0,1146,0,165,295,-89.8,-293.2],[0,1313,0,165,295,-89.8,-293.2],[0,1480,0,165,295,-89.8,-293.2],[0,1647,0,164,295,-88.8,-293.2],[0,1813,0,163,294,-88.8,-293.2],[0,1978,0,163,294,-88.8,-293.2],[0,2143,0,162,294,-88.8,-293.2],[0,2307,0,160,295,-87.8,-293.2],[0,2469,0,159,295,-87.8,-294.2],[0,2630,0,158,295,-87.8,-294.2],[0,2790,0,158,295,-87.8,-294.2],[0,2950,0,157,295,-87.8,-294.2],[0,3109,0,157,295,-87.8,-294.2],[0,3268,0,156,295,-87.8,-294.2],[0,3426,0,156,295,-87.8,-294.2],[0,3584,0,157,296,-87.8,-294.2],[0,3743,0,158,295,-88.8,-294.2],[0,3903,0,131,301,-64.5,-302.2],[0,0,303,131,300,-63.2,-300.2],[0,133,303,127,300,-59.0,-299.2],[0,262,303,125,301,-61.3,-299.2],[0,389,303,118,301,-61.2,-299.2],[0,509,303,114,301,-60.8,-299.2],[0,625,303,118,301,-59.7,-299.2],[0,745,303,118,301,-56.3,-299.2],[0,865,303,117,301,-50.3,-299.2],[0,984,303,114,301,-41.8,-299.2],[0,1100,303,124,301,-47.1,-299.2],[0,1226,303,130,300,-49.9,-300.2],[0,1358,303,137,300,-54.0,-301.2],[0,1497,303,144,300,-58.9,-301.2],[0,1643,303,152,300,-62.0,-301.2],[0,1797,303,161,300,-66.0,-301.2],[0,1960,303,168,300,-69.6,-301.2],[0,2130,303,174,299,-74.7,-300.2],[0,2306,303,177,299,-76.9,-300.2],[0,2485,303,177,299,-79.5,-300.2],[0,2664,303,175,299,-80.4,-300.2],[0,2841,303,170,299,-80.0,-300.2],[0,3013,303,162,300,-78.9,-301.2],[0,3177,303,152,301,-75.6,-302.2],[0,3331,303,140,301,-70.6,-302.2],[0,3473,303,123,301,-61.1,-302.2],[0,3598,303,104,301,-49.4,-302.2],[0,3704,303,103,301,-55.2,-302.2],[0,3809,303,104,301,-63.1,-302.2],[0,3915,303,114,300,-68.0,-301.2],[0,0,606,123,300,-68.8,-301.2],[0,125,606,129,301,-66.3,-302.2],[0,256,606,159,295,-87.8,-294.2],[0,417,606,150,295,-84.8,-294.2],[0,569,606,138,297,-75.8,-296.2],[0,709,606,124,299,-62.8,-298.2],[0,835,606,126,299,-68.8,-298.2],[0,963,606,133,299,-77.8,-298.2],[0,1098,606,134,298,-79.8,-297.2],[0,1234,606,133,298,-79.8,-297.2],[0,1369,606,120,299,-58.8,-298.2],[0,1491,606,162,294,-76.8,-293.2],[0,1655,606,268,269,-105.8,-267.2],[0,1925,606,267,266,-104.8,-264.2],[0,2194,606,261,265,-104.8,-263.2],[0,2457,606,244,264,-104.8,-262.2],[0,2703,606,234,263,-104.8,-261.2],[0,2939,606,231,269,-101.8,-267.2],[0,3172,606,214,280,-94.8,-279.2],[0,3388,606,184,290,-87.8,-289.2],[0,3574,606,170,293,-84.8,-292.2],[0,3746,606,169,293,-84.8,-292.2],[0,3917,606,166,294,-85.8,-293.2],[0,0,909,163,294,-86.8,-293.2],[0,165,909,160,295,-87.8,-294.2],[0,327,909,159,295,-87.8,-294.2],[0,488,909,159,295,-87.8,-294.2],[0,649,909,138,295,-55.8,-294.2],[0,789,909,135,292,-69.8,-291.2],[0,926,909,135,292,-68.8,-291.2],[0,1063,909,134,291,-66.8,-290.2],[0,1199,909,133,291,-65.8,-290.2],[0,1334,909,135,294,-62.8,-293.2],[0,1471,909,159,297,-78.8,-296.2],[0,1632,909,181,298,-101.8,-297.2],[0,1815,909,188,298,-110.8,-297.2],[0,2005,909,189,298,-110.8,-297.2],[0,2196,909,189,298,-109.8,-297.2],[0,2387,909,190,298,-108.8,-297.2],[0,2579,909,189,298,-107.8,-297.2],[0,2770,909,186,298,-105.8,-297.2],[0,2958,909,177,298,-101.8,-297.2],[0,3137,909,170,298,-95.8,-296.2],[0,3309,909,162,295,-89.8,-294.2],[0,3473,909,159,295,-87.8,-294.2],[0,3634,909,159,295,-87.8,-294.2],[0,3795,909,140,293,-64.8,-291.2],[0,3937,909,146,304,-80.8,-304.2],[0,0,1215,143,301,-72.8,-301.2],[0,145,1215,134,278,-49.8,-278.2],[0,281,1215,130,238,-32.8,-239.2],[0,413,1215,133,222,-30.8,-223.2],[0,548,1215,132,226,-31.8,-227.2],[0,682,1215,130,235,-36.8,-236.2],[0,814,1215,154,247,-46.8,-248.2],[0,970,1215,197,247,-69.8,-248.2],[0,1169,1215,224,223,-88.8,-224.2],[0,1395,1215,273,178,-132.8,-178.2],[0,1670,1215,282,156,-181.8,-157.2],[0,1954,1215,295,144,-181.8,-148.2],[0,2251,1215,302,137,-181.8,-142.2],[0,2555,1215,305,133,-181.8,-139.2],[0,2862,1215,303,125,-172.8,-130.2],[0,3167,1215,296,124,-151.8,-127.2],[0,3465,1215,305,104,-152.8,-105.2],[0,3772,1215,306,102,-152.8,-102.2],[0,0,1518,305,102,-151.8,-102.2],[0,307,1518,306,102,-152.8,-102.2],[0,615,1518,306,102,-152.8,-102.2],[0,923,1518,306,102,-152.8,-102.2],[0,1231,1518,306,102,-152.8,-102.2],[0,1539,1518,306,102,-152.8,-102.2],[0,1847,1518,306,102,-152.8,-102.2],[0,2155,1518,306,102,-152.8,-102.2],[0,2463,1518,306,102,-152.8,-102.2],[0,2771,1518,306,102,-152.8,-102.2],[0,3079,1518,305,102,-151.8,-102.2],[0,3386,1518,306,102,-152.8,-102.2],[0,3694,1518,306,100,-152.8,-100.2],[0,0,1622,306,95,-152.8,-95.2],[0,308,1622,305,98,-151.8,-98.2],[0,615,1622,302,108,-148.8,-108.2],[0,919,1622,298,118,-144.8,-118.2],[0,1219,1622,295,128,-141.8,-125.2],[0,1516,1622,293,130,-139.8,-127.2],[0,1811,1622,290,136,-136.8,-136.2],[0,2103,1622,279,159,-126.8,-159.2],[0,2384,1622,252,186,-106.8,-187.2],[0,2638,1622,210,205,-80.8,-206.2],[0,2850,1622,180,208,-69.8,-209.2],[0,3032,1622,164,204,-70.8,-205.2],[0,3198,1622,160,201,-72.8,-202.2],[0,3360,1622,154,202,-68.8,-203.2],[0,3516,1622,139,202,-58.8,-203.2],[0,3657,1622,124,200,-44.8,-201.2],[0,3783,1622,106,198,-29.8,-199.2],[0,3891,1622,110,193,-25.8,-194.2],[0,0,1832,114,192,-25.8,-192.2],[0,116,1832,116,200,-25.8,-200.2],[0,234,1832,121,225,-25.8,-223.2],[0,357,1832,126,254,-24.8,-253.2],[0,485,1832,148,273,-40.8,-272.2],[0,635,1832,174,279,-62.8,-278.2],[0,811,1832,184,279,-70.8,-278.2],[0,997,1832,183,280,-70.8,-279.2],[0,1182,1832,184,283,-73.8,-282.2],[0,1368,1832,182,286,-77.8,-285.2],[0,1552,1832,175,290,-80.8,-289.2],[0,1729,1832,168,292,-84.8,-291.2],[0,1899,1832,161,294,-86.8,-293.2],[0,2062,1832,159,295,-87.8,-294.2]],"types":{"stan":{"walk":[24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55],"guard":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"jab":[56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79],"hurt":[80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98],"fall":[99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164],"ko":[99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122],"landI":10,"dieN":24}}};
-const STAN = { K: 1.3, speed: 1.47 };   // 390 high, like the punks; his walk covers 138 a second, so his feet don't slide
-{ const q = STANM.frames[STANM.types.stan.guard[0]]; C4.foes.stan = [0, 0, q[3], q[4], -q[5]];
-  const T = TYPES.stan = puppet('stan', STANM, 'stan-', { kind: 'man', K: STAN.K, reach: 130 }), C = STANM.types.stan, rr = (n, L) => range(n, n + L.length - 1);
-  T.SEQ.startle = rr(10000, C.hurt);
-  // Roy 28 Dec ("very clanky"): his walk and stance play a picture every frame, 24 a second, not each picture twice like the filmed foes
-  T.walk = rr(1000, C.walk); T.guard = rr(4000, C.guard); T.walkFrom = T.walk[0]; T.LEAVE_GUARD = { jab: T.guard, walk: T.guard };
-  T.SEQ.die = T.SEQ.kickedDie = T.SEQ.sweepDie = rr(13000, C.ko); const lie = 13000 + C.ko.length - 1; T.LIE = { die: lie, kickedDie: lie, sweepDie: lie }; T.lieEnd = lie;
-  T.speed = () => SPEED.goon * STAN.speed; T.step = () => SPEED.goon * STAN.speed * T.walk.length / 24; T.stan = true; }
 // Roy 27 Dec, his block clips for the tracksuit lads, the Morris dancers and the poachers: played over the foe, sized to his stance
 const BLOCKM = {"SC":0.6,"frames":[[0,0,0,146,214,-70.8,-213.0],[0,148,0,167,211,-70.8,-210.6],[0,317,0,187,210,-69.6,-209.4],[0,506,0,166,208,-69.6,-207.0],[0,674,0,164,208,-69.6,-207.0],[0,840,0,162,208,-69.6,-207.0],[0,1004,0,167,209,-70.8,-208.2],[0,1173,0,152,211,-72.0,-210.6],[0,1327,0,148,212,-72.0,-211.8],[0,1477,0,149,212,-72.0,-211.8],[0,1628,0,149,214,-72.0,-213.0],[0,1779,0,119,208,-69.0,-207.0],[0,1900,0,160,192,-79.8,-191.4],[0,2062,0,122,191,-49.8,-190.2],[0,2186,0,125,176,-51.0,-175.8],[0,2313,0,119,180,-48.6,-179.4],[0,2434,0,119,180,-48.0,-179.4],[0,2555,0,106,180,-35.4,-179.4],[0,2663,0,120,187,-31.8,-186.6],[0,2785,0,109,202,-48.6,-201.0],[0,2896,0,100,205,-52.2,-204.6],[0,2998,0,96,206,-54.6,-205.8],[0,3096,0,94,206,-54.6,-205.8],[0,3192,0,190,194,-102.0,-193.8],[0,3384,0,198,199,-110.4,-198.6],[0,3584,0,210,208,-122.4,-207.0],[0,3796,0,222,204,-134.4,-203.4],[0,0,216,240,182,-152.4,-181.2],[0,242,216,257,192,-88.8,-191.4],[0,501,216,296,196,-88.8,-195.0],[0,799,216,265,211,-88.8,-210.6],[0,1066,216,178,212,-90.0,-211.8],[0,1246,216,216,190,-128.4,-189.0],[0,1464,216,185,193,-96.0,-192.6],[0,1651,216,182,198,-94.8,-197.4],[0,1835,216,187,205,-99.6,-204.6],[0,2024,216,190,198,-102.0,-197.4],[0,2216,216,190,196,-102.0,-195.0]],"clips":{"him":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10],"morris":[11,11,12,12,13,13,14,14,15,15,16,16,17,17,18,18,19,19,20,20,21,21,22,22],"poacher":[23,23,24,24,25,25,26,26,27,27,28,28,29,29,30,30,31,31,32,32,33,33,34,34,35,35,36,36,37,37]},"H":{"him":355,"morris":341,"poacher":343}};
 const BLK_OF = t => t === TYPES.him ? 'him' : t === TYPES.c4morris ? 'morris' : t === TYPES.c4poacher ? 'poacher' : null;
@@ -1806,12 +1796,12 @@ const MENU = (() => {
         { ty: 'c4goose3', name: 'Geese', pic: 'face-c4-goose3.webp', list: names(R4, 'goose3'), what: 'Go down easily but bite twice as hard, pecking in pairs.', jab: 'Flat cap, short fuse, no sense of personal space.' },
         { ty: 'c4alien', name: 'Kev from Kepler', pic: 'face-c4-alien.webp', what: 'Turns up once every four waves. Ray gun at range, a probe up close, and his stray shots turn other foes into goo. Beamed up when he\u2019s beaten, leaving his ray gun behind.', jab: 'Came in peace, left in a beam.',
           story: 'Kev came here for the sole reason of fooling with humanity, doing crop circles for decades because he was bored. The irony, though, is that after he got piss drunk in a Cornwall establishment, he forgot where he parked his saucer. He found it eventually, but someone had left a rather unpleasant surprise in his toilet, and it\u2019s now blocked. He found a bunch of grey hair in his shower drain as well. He has been looking for whoever did it ever since, and someone is going to answer for the toilet.' },   // Roy\u2019s own words (26 Dec); nothing points at her by name
-        { ty: 'c4wallace', name: 'Wallace', pic: 'face-c4-wallace.webp', what: 'Walks in when the field is busy, fires both barrels of rock salt and walks off to reload. Can\u2019t be blocked or out-run: a denture thrown at him first, or the ray gun, sends him packing. He keeps coming back until his health is gone.', jab: 'Two barrels, one brain cell, both loaded.' },
+        { ty: 'c4wallace', name: 'Wallace', pic: 'face-c4-wallace.webp', what: 'Walks in when the field is busy, fires both barrels of rock salt and walks off to reload. Nothing stops a shot once it\u2019s fired: each one takes a fifth of her health and leaves her seeing stars. A denture thrown at him first, or the ray gun, sends him hurrying off. He keeps coming back until his health is gone.', jab: 'Two barrels, one brain cell, both loaded.' },
         { boss: 'jimmy', name: 'Jimmy Le\u2019 Dimwuit and Trevor', pic: 'jim-1.webp', what: 'The countryside boss. Trevor tosses, charges and stamps until he bucks Jimmy off. Then Jimmy comes at her with a rake and a handful of dung.', jab: 'Jimmy has the rake. Trevor has the brains.',
           story: 'Jimmy has lived in Crapshoot all his life and has never once found it on a map. Somebody paid him in foreign notes he can\u2019t pronounce to keep nosy visitors off the farm, and he took the job very seriously, mostly by shouting. Trevor, his boar, carries him into battle with the patience of a saint right up to the moment he doesn\u2019t, which is usually halfway through the fight. Of the two, Trevor is the one with a plan. It mostly involves corn.' }]
     };
-    G[1].push({ ty: 'punk', name: 'Punks', list: PUNK_NAMES, pic: 'face-punk-mick.webp', what: 'From wave 1. Ducks or covers up from every bag swing and the jump kick goes over his mohawk, so sweep him, throw teeth or catch him mid-attack. Headbutts or slashes with a broken bottle.', jab: 'Two chords, one bottle, no manners.' });
-    G[1].push({ ty: 'chris', name: 'Big lads', list: CHRIS_NAMES, pic: 'face-big-chris.webp', what: 'From wave 3. Twice as tough and slower. Her bag bounces off his belly until a sweep kick knocks him off balance; a jump kick to the head always lands. Lashes with a chain, and his belly barge can only be stopped with the zimmer held up as a shield.', jab: 'Ten stone of belly and a chain to match.' });
+    G[1].push({ ty: 'punk', name: 'Punks', list: PUNK_NAMES, pic: 'face-punk-mick.webp', what: 'One in every wave. Headbutts or slashes with a broken bottle, and covers up from the bag more often than the lads do. Ducks under the jump kick, so sweep him, throw teeth or catch him mid-attack.', jab: 'Two chords, one bottle, no manners.' });
+    G[1].push({ ty: 'chris', name: 'Big lads', list: CHRIS_NAMES, pic: 'face-big-chris.webp', what: 'Turn up from the second wave. Twice as tough and slower. Her bag bounces off his belly until a sweep kick knocks him off balance; a jump kick to the head always lands. Lashes with a chain, and his belly barge can only be stopped with the zimmer held up as a shield.', jab: 'Ten stone of belly and a chain to match.' });
     const first = L => L.filter(e => e.boss).concat(L.filter(e => e.ty === 'c4alien'), L.filter(e => !e.boss && e.ty !== 'c4alien'));
     G[1] = first(G[1]); G[4] = first(G[4]);
     G[7] = [{ note: 'Every foe from the riverside and the countryside, coming at her at random wave after wave.' }];   // Roy 27 Dec: no showcase here, just the note
@@ -2542,7 +2532,7 @@ function newWave(i){
     MUSIC.warm('bintro', 'fight');
   }
   const RO = LEVEL === 4 ? ROSTER4 : ROSTER;
-  if (ENDLESS && stanTest && i === 0){ wave = { list: [{ k: 'him', name: 'Scrapyard Stan', pic: 'face-stan.webp', ty: 'stan', test: true }], next: 0, down: 0, test: true }; return; }
+  if (ENDLESS && sandboxOn && i === 0){ wave = { list: sandboxList(), next: 0, down: 0, test: true }; return; }
   if (ENDLESS){ const L = E_NEXT && E_NEXT.i === i ? E_NEXT.list : waveListE(i); E_NEXT = { i: i + 1, list: waveListE(i + 1) };
     if (i === 0) mixOpen(L); wave = { list: L, next: 0, down: 0 }; endlessBossPlan(i); endlessSheets(L.concat(E_NEXT.list)); return; }
   if (LEVEL === 4){ wave = { list: wave4(i), next: 0, down: 0 }; if (i === 0) mixOpen(wave.list); return; }
@@ -2558,18 +2548,18 @@ function newWave(i){
   if (i === 0) mixOpen(wave.list);
 }
 // DEV, the Stan test wave (Roy 28 Dec): the button that ends it and starts the real waves, with no Stan in them
-function stanSkipBtn(on){
-  let b = document.getElementById('stanskip');
-  if (!b){ if (!on) return; b = document.createElement('button'); b.id = 'stanskip'; b.type = 'button'; b.textContent = 'Skip test wave';
-    const go = e => { e.preventDefault(); e.stopPropagation(); stanSkip(); };
+function sandboxSkipBtn(on){
+  let b = document.getElementById('sbskip');
+  if (!b){ if (!on) return; b = document.createElement('button'); b.id = 'sbskip'; b.type = 'button'; b.textContent = 'Skip test wave';
+    const go = e => { e.preventDefault(); e.stopPropagation(); sandboxSkip(); };
     b.addEventListener('pointerdown', go); b.addEventListener('touchstart', go, { passive: false }); document.body.appendChild(b); }
   const want = on ? 'block' : 'none'; if (b.style.display !== want) b.style.display = want;
 }
-function stanSkip(){
+function sandboxSkip(){
   if (!wave || !wave.test) return;
-  stanTest = false; endT = -1; lastJabber = null;
+  sandboxOn = false; endT = -1; lastJabber = null;
   for (const o of goons){ o.mode = 'gone'; o.gone = 0.6; o.test = false; }
-  newWave(0); stanSkipBtn(false);
+  newWave(0); sandboxSkipBtn(false);
 }
 // Roy 27 Dec: wave 1 on every level opens with one of each kind of foe it has, before any kind comes twice
 function mixOpen(L){
@@ -2616,6 +2606,19 @@ function endlessSheets(list){
   const keep = GOON_LIST.filter(([n]) => need.has(n)), drop = GOON_LIST.filter(([n]) => !need.has(n));
   loadList(keep).catch(() => {}); freeList(drop);
 }
+function sandboxList(){
+  const one = new Map(); for (const e of endlessPool()) if (!one.has(e.ty || e.k)) one.set(e.ty || e.k, e);
+  const L = mixOpen(shuffle([...one.values()])), out = [];
+  for (let r = 0; r < 4; r++) for (const e of L) out.push(Object.assign({}, e, { test: true }));
+  return out;
+}
+function endlessPool(){ const pool = [];
+  for (const k of ['him', 'her']) for (const [n, p] of ROSTER[k]) pool.push({ k, name: n, pic: p });
+  for (const [n, p] of (ROSTER.third || [])) pool.push({ k: 'third', name: n, pic: p });
+  if (TYPES.chris) for (const n of CHRIS_NAMES) pool.push(newLad('chris', n));
+  if (TYPES.punk) for (const n of PUNK_NAMES) pool.push(newLad('punk', n));
+  for (const k in ROSTER4) for (const [n, t] of ROSTER4[k]) pool.push({ k, name: n, pic: face4(n, t), ty: 'c4' + t });
+  return pool; }
 function waveListE(i){
   const W0 = WAVES[i], out = [], pool = [];
   for (const k of ['him', 'her']) for (const [n, p] of ROSTER[k]) pool.push({ k, name: n, pic: p });
@@ -2686,7 +2689,8 @@ function enlist(o){   // the next goon of the wave takes this slot
   if (SHEETS_READY && entrySheets(L[i]).some(n => !imgs[n])){   // Roy 28 Dec: on every level, a foe whose pictures aren't in yet waits for them   // his pictures aren't in yet: he waits (with the loading screen if the street is empty)
     if (!goons.some(q => q !== o && goonStanding(q))) LOADING.show(900);
     loadList(GOON_LIST.filter(([n]) => entrySheets(L[i]).includes(n))).then(() => LOADING.hide(), () => LOADING.hide()); return false; }
-  const w = wave.list[wave.next++]; o.t = TYPES[w.ty] || TYPES[w.k]; o.kind = w.k; o.name = w.name; o.pic = w.pic; o.w = w; o.test = !!w.test;
+  const w = wave.list[wave.next++]; o.t = TYPES[w.ty] || TYPES[w.k]; o.kind = w.k; o.name = w.name; o.pic = w.pic; o.w = w; o.test = !!w.test; o.testN = 0; o.testDowns = 0;
+  if (w.test && ENDLESS) endlessSheets(wave.list.slice(wave.next, wave.next + 2));   // the sandbox fetches the next kinds as it goes, and lets go of the rest
   return true;
 }
 newWave(0); newWave.ready = true; enlist(goons[0]);   // the second comes in a moment later, from the other side, a step nearer the front
@@ -2796,6 +2800,8 @@ function grannyHurt0(o, opt = {}){
   const g = granny, how = opt.how || 'jab', from = opt.x ?? o.x;
   // a blow from the side she isn't facing comes from behind: the bag can't stop it
   const behind = (from - g.x) * g.dir < 0;
+  if (opt.sure){ g.safe = 0; if (g.mode === 'clip' && g.kind === 'hurt') g.mode = 'idle'; }   // Wallace's shot (Roy 28 Dec): it lands whatever she's doing
+  else {
   if (zim && zim.phase !== 'charge') return false;   // once the bolt has hit her nothing stops her
   if (g.zimSafe > 0) return false;   // and for two seconds after the strike nothing touches her either (she flickers)
   if (g.mode === 'clip'){
@@ -2807,7 +2813,8 @@ function grannyHurt0(o, opt = {}){
     if (how !== 'charge' && how !== 'high' && how !== 'shot' && g.kind === 'jump' && f >= J_AIR[0] && f <= J_AIR[1]) return 'air';   // Roy 26 Dec: Jimmy's high swing catches her in the air
     if (how !== 'charge' && how !== 'slam' && how !== 'low' && how !== 'shot' && g.kind === 'kick' && f >= K_LOW[0] && f <= K_LOW[1]) return 'air';   // and his low sweep catches her low
   }
-  if (!opt.combo && how !== 'charge' && how !== 'slam' && (g.safe > 0 || (g.mode === 'clip' && g.kind === 'hurt'))) return false;
+  }
+  if (!opt.sure && !opt.combo && how !== 'charge' && how !== 'slam' && (g.safe > 0 || (g.mode === 'clip' && g.kind === 'hurt'))) return false;
   // hit in the face she reels back from him; hit from behind she keeps her back to him and is shoved forward, away from him
   if (behind) g.shove = SHOVE_T; else g.dir = from >= g.x ? 1 : -1;
   if (opt.knock){ g.shove = 0; g.knock = KNOCK_T; g.knockV = -g.dir * opt.knock / KNOCK_T; }
@@ -2815,6 +2822,7 @@ function grannyHurt0(o, opt = {}){
   if (zim){ zim = null; rage = 0.75; callout = null; }   // hit while charging: the zimmer is lost and the meter drops back
   else rage = Math.min(1, rage + RAGE_TAKE);
   grannyClip('hurt', 0, 0, true); sinceHurt = 0; comboBreak(); BADGE.spoil();
+  if (opt.sure){ g.dazeT = WAL.daze; sfx('goon_stars', { x: g.x, gap: 0, at: 0.15, vol: 0.5 }); }   // dazed for a moment: she can't move or strike until it passes
   queued = false; pend = null; gHP = Math.max(0, +(gHP - (o && o.test ? 0 : opt.dmg ?? ST(o).hurt)).toFixed(3)); showGranny(true);
   if (gHP <= 0 && koT < 0){
     if (((boss && !boss.dead) || ENDLESS) && bossLost + 1 < LAP.tries) heartGone();   // a heart lost: the fight carries on (in Endless, against anyone)
@@ -4004,7 +4012,7 @@ function tick(now){ bodyBusy = 0;
   if (koT >= 0 && !over){ koT += dt0; if (koT > 1.1 && !(boss && boss.dead)) endFight(false); }
   if (endT >= 0 && !over){ endT += dt0; if (endT > 2.2 && !(ENDLESS && boss)){ endT = -1; waveCleared(); } }   // in Endless a boss still about holds the wave open
   if (!over || koT < 0){
-    grannyStep(g, over ? 0 : dirIn, L, dt * PACE);
+    grannyStep(g, over || g.dazeT > 0 ? 0 : dirIn, L, dt * PACE);   // dazed by Wallace's shot: she stands
     if (!over && !bombFreeze()){ for (const o of goons){ goon = o; goonStep(g, dt * PACE); } bossStep(g, dt * BOSS.pace * (trevOn() ? TREV.pace : 1)); walStep(g, dt * PACE); canFly(dt * PACE); endlessBossStep(dt); }   // the Tzar Bomba's call holds them still
   }
   if (!over){ zimStep(dt * PACE); teethStep(dt * PACE); }
@@ -4058,7 +4066,7 @@ function startMove(kind){
   }, false);
 }
 function grannyStep(g, dirIn, L, dt){
-  g.safe -= dt; g.zimSafe = Math.max(0, (g.zimSafe || 0) - dt / PACE);   // real seconds, not the game's quickened ones
+  g.safe -= dt; g.dazeT = Math.max(0, (g.dazeT || 0) - dt); g.zimSafe = Math.max(0, (g.zimSafe || 0) - dt / PACE);   // real seconds, not the game's quickened ones
   sinceHurt += dt; g.jig = Math.max(0, g.jig - dt); if (g.xf && (g.xf.t -= dt) <= 0) g.xf = null;
   // Roy 19 Dec: the combo's clock stands still through a zimmer strike, from the charge until she can fight again
   // Roy 20 Dec: and it stands still between waves too: from the last goon of a wave going down, through the break,
@@ -4591,7 +4599,7 @@ function rayHud(){
   if (up){ const sl = document.getElementById('slow'); if (sl && sl.offsetParent !== null){ const q = sl.getBoundingClientRect(); gx = q.right + 10; gy = q.top + (q.height - 72) / 2; } }
   // Roy 26 Dec, the wave counter: under her card, the ray gun under it (upright: on the gun's row, the gun after it)
   const wOn = gameOn && !over && !document.body.classList.contains('boss'), wt = wave && wave.test ? 'Test wave' : 'Wave ' + (waveNo + 1) + (ENDLESS ? '' : '/' + WAVES.length);
-  stanSkipBtn(wOn && wave && wave.test);
+  sandboxSkipBtn(wOn && wave && wave.test);
   if (!wOn){ if (waveEl.style.display !== 'none') waveEl.style.display = 'none'; }
   else { if (waveEl.textContent !== wt) waveEl.textContent = wt; waveEl.style.display = 'block';
     const wh = waveEl.offsetHeight || 30, ww = waveEl.offsetWidth || 90;
@@ -4627,7 +4635,7 @@ function comboAt(gx, gy, after, up){
 // back until his health is gone. One Wallace in the countryside, across all its waves, never in a boss fight; in Endless Hordes
 // one Wallace in one wave of every five. No knockdown clip yet: he reels and goes over backwards in code
 var WALJ = {"SC":0.6,"frames":[[0,0,157,242,-84.0,-402.0],[159,0,158,238,-82.0,-399.0],[319,0,158,239,-82.0,-401.0],[479,0,158,240,-82.0,-403.0],[639,0,158,240,-82.0,-405.0],[799,0,158,240,-82.0,-405.0],[959,0,158,239,-84.0,-403.0],[1119,0,158,238,-84.0,-401.0],[1279,0,158,235,-84.0,-397.0],[1439,0,160,234,-86.0,-395.0],[1601,0,158,236,-84.0,-395.0],[1761,0,158,238,-84.0,-397.0],[1921,0,158,239,-84.0,-399.0],[2081,0,158,241,-84.0,-401.0],[2241,0,158,241,-84.0,-403.0],[2401,0,158,242,-84.0,-403.0],[2561,0,160,241,-84.0,-403.0],[2723,0,158,242,-82.0,-403.0],[2883,0,158,240,-82.0,-401.0],[3043,0,160,239,-84.0,-399.0],[3205,0,167,236,-96.0,-395.0],[3374,0,172,236,-102.0,-395.0],[3548,0,168,238,-96.0,-397.0],[3718,0,162,236,-86.0,-399.0],[3882,0,160,238,-82.0,-401.0],[0,244,158,239,-82.0,-403.0],[160,244,158,240,-82.0,-405.0],[320,244,158,241,-82.0,-405.0],[480,244,158,239,-82.0,-403.0],[640,244,158,238,-84.0,-401.0],[800,244,158,236,-84.0,-399.0],[960,244,158,235,-84.0,-397.0],[1120,244,158,236,-84.0,-395.0],[1280,244,158,236,-84.0,-395.0],[1440,244,158,238,-84.0,-397.0],[1600,244,158,239,-84.0,-399.0],[1760,244,158,240,-84.0,-401.0],[1920,244,160,242,-84.0,-403.0],[2082,244,158,241,-82.0,-403.0],[2242,244,158,242,-82.0,-405.0],[2402,244,158,241,-82.0,-402.0],[2562,244,160,240,-84.0,-401.0],[2724,244,167,238,-94.0,-397.0],[2893,244,172,236,-102.0,-395.0],[3067,244,170,236,-100.0,-395.0],[3239,244,166,236,-92.0,-397.0],[3407,244,158,238,-80.0,-399.0],[3567,244,157,242,-84.0,-402.0],[3726,244,157,242,-84.0,-403.0],[3885,244,157,242,-84.0,-403.0],[0,488,157,242,-84.0,-403.0],[159,488,156,241,-82.0,-401.0],[317,488,156,241,-80.0,-401.0],[475,488,154,241,-76.0,-401.0],[631,488,151,240,-72.0,-399.0],[784,488,149,240,-72.0,-399.0],[935,488,144,239,-72.0,-397.0],[1081,488,137,239,-72.0,-397.0],[1220,488,131,244,-72.0,-405.0],[1353,488,130,251,-72.0,-417.0],[1485,488,133,252,-72.0,-419.0],[1620,488,145,251,-72.0,-417.0],[1767,488,154,247,-72.0,-411.0],[1923,488,168,238,-74.0,-395.0],[2093,488,173,238,-74.0,-395.0],[2268,488,176,238,-74.0,-395.0],[2446,488,176,236,-74.0,-393.0],[2624,488,174,236,-76.0,-392.0],[2800,488,174,235,-78.0,-391.0],[2976,488,173,235,-78.0,-391.0],[3151,488,174,235,-80.0,-391.0],[3327,488,174,234,-80.0,-389.0],[3503,488,173,234,-78.0,-389.0],[3678,488,173,234,-78.0,-389.0],[3853,488,173,234,-78.0,-389.0],[0,742,173,234,-78.0,-389.0],[175,742,173,234,-78.0,-389.0],[350,742,173,234,-78.0,-389.0],[525,742,173,234,-78.0,-389.0],[700,742,173,234,-78.0,-389.0],[875,742,173,234,-78.0,-389.0],[1050,742,173,234,-78.0,-389.0],[1225,742,173,234,-78.0,-389.0],[1400,742,173,234,-78.0,-389.0],[1575,742,230,234,-78.0,-389.0],[1807,742,168,233,-80.0,-387.0],[1977,742,168,234,-82.0,-389.0],[2147,742,168,234,-82.0,-389.0],[2317,742,169,234,-82.0,-389.0],[2488,742,172,234,-82.0,-389.0],[2662,742,170,234,-80.0,-389.0],[2834,742,230,233,-78.0,-387.0],[3066,742,168,233,-84.0,-387.0],[3236,742,168,234,-86.0,-389.0],[3406,742,167,234,-84.0,-389.0],[3575,742,168,235,-82.0,-391.0],[3745,742,169,236,-80.0,-393.0],[3916,742,169,236,-78.0,-393.0],[0,980,169,238,-78.0,-395.0],[171,980,168,239,-78.0,-397.0],[341,980,164,239,-76.0,-397.0],[507,980,158,240,-74.0,-399.0],[667,980,158,240,-76.0,-399.0],[827,980,157,241,-80.0,-401.0],[986,980,157,241,-82.0,-401.0],[1145,980,158,241,-84.0,-401.0],[1305,980,158,241,-84.0,-401.0],[1465,980,158,242,-84.0,-403.0],[1625,980,157,242,-84.0,-403.0],[1784,980,154,241,-80.4,-401.0],[1940,980,152,241,-80.4,-401.0],[2094,980,152,241,-80.4,-401.0],[2248,980,152,241,-80.4,-401.0],[2402,980,152,241,-80.4,-401.0],[2556,980,152,241,-80.4,-401.0],[2710,980,152,241,-80.4,-401.0],[2864,980,152,241,-80.4,-401.0],[3018,980,236,235,-97.3,-390.4],[3256,980,150,229,-122.7,-379.8],[3408,980,171,222,-154.5,-369.3],[3581,980,184,218,-167.2,-362.9],[3767,980,182,220,-165.1,-365.0],[0,1224,180,222,-162.9,-369.3],[182,1224,176,225,-160.8,-373.5],[360,1224,174,226,-158.7,-375.6],[536,1224,170,227,-154.5,-377.7],[708,1224,168,229,-152.4,-379.8],[878,1224,163,230,-148.1,-382.0],[1043,1224,160,230,-146.0,-382.0],[1205,1224,154,231,-141.8,-384.1],[1361,1224,150,232,-137.5,-386.2],[1513,1224,150,232,-135.4,-386.2],[1665,1224,150,232,-131.2,-386.2],[1817,1224,149,234,-127.0,-388.3],[1968,1224,149,234,-122.7,-388.3],[2119,1224,151,234,-122.7,-388.3],[2272,1224,152,234,-122.7,-388.3],[2426,1224,155,234,-122.7,-388.3],[2583,1224,157,234,-120.6,-388.3],[2742,1224,160,232,-118.5,-386.2],[2904,1224,164,231,-116.4,-384.1],[3070,1224,152,240,-78.3,-401.0],[3224,1224,223,251,-76.2,-413.7],[3449,1224,178,237,-86.8,-396.8],[3629,1224,188,235,-101.6,-392.5],[3819,1224,196,230,-114.3,-382.0],[0,1477,201,221,-122.7,-367.1],[203,1477,206,212,-129.1,-354.4],[411,1477,209,208,-135.4,-352.3],[622,1477,213,203,-141.8,-354.4],[837,1477,229,259,-160.8,-492.0],[1068,1477,236,279,-165.1,-492.0],[1306,1477,239,300,-165.1,-494.1],[1547,1477,258,310,-194.7,-511.0],[1807,1477,260,316,-198.9,-521.6],[2069,1477,262,316,-198.9,-521.6],[2333,1477,264,176,-194.7,-288.8],[2599,1477,279,161,-211.6,-263.5],[2880,1477,279,161,-211.6,-263.5],[3161,1477,301,108,-239.1,-174.6],[3464,1477,300,108,-237.0,-174.6],[3766,1477,300,108,-237.0,-174.6],[0,1795,297,109,-234.9,-176.7],[299,1795,297,100,-234.9,-141.7],[598,1795,297,100,-234.9,-145.0],[897,1795,297,100,-234.9,-145.0],[1196,1795,297,100,-234.9,-145.0],[1495,1795,297,100,-234.9,-145.0],[1794,1795,297,100,-234.9,-145.0],[2093,1795,297,100,-234.9,-145.0],[2392,1795,297,100,-234.9,-145.0],[2691,1795,297,100,-234.9,-145.0],[2990,1795,297,100,-234.9,-145.0],[3289,1795,297,333,-234.9,-532.1],[3588,1795,297,333,-234.9,-532.1],[0,2130,297,300,-234.9,-477.1],[299,2130,303,199,-245.5,-309.9],[604,2130,298,127,-234.9,-189.3],[904,2130,298,130,-234.9,-193.6],[1204,2130,298,128,-234.9,-191.4]],"clips":{"idle":[0],"walk":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46],"fire":[47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108],"hurt":[109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140],"ko":[141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179]}};
-var WAL = { hp: 7, walk: 130, back: 170, near: 430, stop: 0.2, fps: 24, fireFps: 24, shots: [37, 44], hurt: 0.2, half: 84, H: 396,
+var WAL = { hp: 7, walk: 130, back: 170, flee: 250, daze: 0.6, near: 430, stop: 0.2, fps: 24, fireFps: 24, shots: [37, 44], hurt: 0.2, half: 84, H: 396,
   gap: [6, 14], first: [2, 6], tooth: 1, coins: 20, endEvery: 5, koFps: 12, lie: 2.5 };   // Roy 27 Dec: 20 coins and a ta-da when he's down
 var WALS = WAL.H / 401;   // street pixels for each pixel of his clips (Roy 27 Dec: a fifth bigger, a bit tougher, a landed shot takes a fifth of her health)
 // his card on the Enemies screen moves like the others: a foe type made from his own sheet (he's never in a wave)
@@ -4661,7 +4669,7 @@ function walHit(n){
   if (!walUp()) return false;
   wal.hp = Math.max(0, wal.hp - n); wal.fl = 0.3; comboHit();
   if (wal.hp <= 0){ wal.mode = 'down'; wal.ct = 0; wal.dead = true; dropCoins(wal.x, WAL.coins * coinMul()); walTooth(); sfx('s_thud', { x: wal.x, gap: 0 }); sfx('s_tada', { gap: 0, at: 0.4 }); return true; }   // Roy 27 Dec: his party horn
-  if (wal.mode !== 'hurt' && wal.mode !== 'flee'){ wal.mode = 'hurt'; wal.ct = 0; walTooth(); }
+  if (wal.mode !== 'hurt' && wal.mode !== 'flee'){ wal.mode = 'hurt'; wal.ct = 0; walTooth(); wal.fast = !wal.shot; }   // Roy 28 Dec: hit before he's fired, he's off quickly
   return true;
 }
 function walStep(g, dt){
@@ -4675,7 +4683,7 @@ function walStep(g, dt){
     let n = 0; for (const o of goons) if (goonStanding(o) && o.x > camX && o.x < camX + viewW) n++;
     if (n < 3){ wal.wait = 0.5; return; }
     const side = Math.random() < 0.5 ? -1 : 1;
-    wal.side = side; wal.face = -side; wal.x = side < 0 ? camX - 140 : camX + viewW + 140; wal.mode = 'in'; wal.ct = 0; wal.shot = 0;
+    wal.side = side; wal.face = -side; wal.x = side < 0 ? camX - 140 : camX + viewW + 140; wal.mode = 'in'; wal.ct = 0; wal.shot = 0; wal.fast = false;
     return;
   }
   if (wal.mode === 'down'){ wal.ct += dt; if (wal.ct > WALJ.clips.ko.length / WAL.koFps + WAL.lie + 1) wal.mode = 'gone'; return; }
@@ -4701,7 +4709,7 @@ function walStep(g, dt){
     const f = Math.floor(wal.ct * WAL.fireFps), L = WALJ.clips.fire;
     for (let k = 0; k < WAL.shots.length; k++) if (f >= WAL.shots[k] && wal.shot <= k){
       wal.shot = k + 1; sfx('bomb_boom', { x: wal.x, rate: 2.2, vol: 0.5, gap: 0 }); shake = Math.max(shake, 0.15);
-      const r = grannyHurt(wal, { dmg: WAL.hurt * G_HP, how: 'shot', x: wal.x });
+      const r = grannyHurt(wal, { dmg: WAL.hurt * G_HP, how: 'shot', x: wal.x, sure: true });   // Roy 28 Dec: whatever she's doing, it lands
       if (r === true) spark = { x: g.x, y: FEET.granny - 200, t: 0 };
     }
     if (f >= L.length){ wal.mode = 'out'; wal.ct = 0; walTooth(); }
@@ -4711,7 +4719,7 @@ function walStep(g, dt){
   // off he goes: turned round and walking back the way he came, or (hurt) backing away still facing her
   const dir = wal.mode === 'flee' ? -wal.face : (wal.side || -1);
   if (wal.mode === 'out') wal.face = dir;
-  wal.x += dir * (wal.mode === 'flee' ? WAL.back : WAL.walk) * dt;
+  wal.x += dir * (wal.mode === 'flee' ? (wal.fast ? Math.max(WAL.flee, SPEED.granny * upK('speed') * 1.3) : WAL.back) * (wal.fast ? 1 : 1) : WAL.walk) * dt;
   if (wal.x < camX - 160 || wal.x > camX + viewW + 160 || !edgeOK(wal.x)) walLeave();
 }
 function drawWallace(){
@@ -4728,8 +4736,13 @@ function drawWallace(){
   cx.save(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.globalAlpha = a;
   cx.translate(sx(wal.x), sy(FEET.goon)); cx.scale(f * s, s);
   if (rot) cx.rotate(-rot);
-  cx.drawImage(im, F[0], F[1], F[2], F[3], F[4] * WALS, F[5] * WALS, w, h);
-  if (wal.fl > 0){ cx.globalCompositeOperation = 'source-atop'; cx.globalAlpha = wal.fl; cx.fillStyle = '#fff'; cx.fillRect(F[4] * WALS, F[5] * WALS, w, h); }
+  if (wal.fl > 0){   // Roy 28 Dec: the flash on him alone, made in a canvas of his own, not a white box on the street
+    const fc = drawWallace.fc || (drawWallace.fc = document.createElement('canvas')), W2 = Math.ceil(F[2]), H2 = Math.ceil(F[3]);
+    if (fc.width < W2 || fc.height < H2){ fc.width = Math.max(fc.width, W2); fc.height = Math.max(fc.height, H2); }
+    const fx = fc.getContext('2d'); fx.globalCompositeOperation = 'source-over'; fx.globalAlpha = 1; fx.clearRect(0, 0, fc.width, fc.height);
+    fx.drawImage(im, F[0], F[1], F[2], F[3], 0, 0, F[2], F[3]); fx.globalCompositeOperation = 'source-atop'; fx.globalAlpha = Math.min(1, wal.fl * 2.5); fx.fillStyle = '#fff'; fx.fillRect(0, 0, F[2], F[3]);
+    cx.drawImage(fc, 0, 0, F[2], F[3], F[4] * WALS, F[5] * WALS, w, h); }
+  else cx.drawImage(im, F[0], F[1], F[2], F[3], F[4] * WALS, F[5] * WALS, w, h);
   cx.restore();
 }
 function drawWalTag(dt){
@@ -4890,11 +4903,13 @@ function tryHit(kind){
     if (!imgs[DODGE_IMG] && kind === 'kick' && o.t === TYPES.her && !(o.mode === 'clip' && o.clip === 'fall')){ o.hop = { t0: performance.now() }; sfx('s_whoosh', { x: o.x, vol: 0.5, gap: 0.1 }); continue; }
     if (!imgs[DODGE_IMG] && kind === 'jump' && o.t === TYPES.c4stag && !(o.mode === 'clip' && o.clip === 'fall')){ o.duck = { t0: performance.now() }; continue; }
     // Roy 27 Dec: some foes turn a bag or weapon swing aside now and then, on their guard and facing her (not while dazed)
-    if (o.t.punk && (kind === 'swing' || kind === 'jump') && (o.mode === 'guard' || o.mode === 'walk' || (o.mode === 'clip' && ['duck', 'pblock'].includes(o.clip))) && !(o.daze > 0)){
-      if (o.mode !== 'clip'){ o.face = granny.x < o.x ? -1 : 1; goon = o;
-        if (kind === 'swing' && Math.random() > PUNK.duck){ o.blk = 0.45; sfx('s_clang', { x: o.x, vary: 0.08, gap: 0 }); playClip('pblock', 'guard'); }
-        else { sfx('s_whoosh', { x: o.x, vol: 0.5, gap: 0.1 }); playClip('duck', 'guard'); } }
-      continue; }   // Roy 27 Dec: the punk ducks the bag or covers up; her jump kick sails over his mohawk
+    // Roy 28 Dec: the punk ducks only her jump kick, which sails over his mohawk. The bag he covers up against now and then
+    // (PUNK.block of the time, on his guard and facing her); otherwise it lands like on anyone
+    if (o.t.punk && kind === 'jump' && (o.mode === 'guard' || o.mode === 'walk' || (o.mode === 'clip' && o.clip === 'duck')) && !(o.daze > 0)){
+      if (o.mode !== 'clip'){ o.face = granny.x < o.x ? -1 : 1; goon = o; sfx('s_whoosh', { x: o.x, vol: 0.5, gap: 0.1 }); playClip('duck', 'guard'); }
+      continue; }
+    if (o.t.punk && kind === 'swing' && (o.mode === 'guard' || o.mode === 'walk') && !(o.daze > 0) && (granny.x - o.x) * o.face > 0 && Math.random() < PUNK.block){
+      goon = o; o.blk = 0.45; sfx('s_clang', { x: o.x, vary: 0.08, gap: 0 }); granny.jig = 0.2; playClip('pblock', 'guard'); continue; }
     if (o.t.chris && kind === 'swing' && !(o.wobble > 0)){ o.bnc = 0.45; granny.jig = 0.25; granny.knock = KNOCK_T * 0.6; granny.knockV = -granny.dir * 110 / KNOCK_T;
       sfx('s_bump', { x: o.x, vary: 0.1, gap: 0 }); any = true; continue; }   // Roy 27 Dec: off his belly it bounces, and her with it
     const bc = kind === 'swing' && BLOCKERS().get(o.t);
@@ -4926,7 +4941,9 @@ function hitGoon(o, kind, n = 1, mult = 1, floor = false){
   if (o.test){   // the test wave (DEV): the blow plays out but takes nothing off him; every third one, or a big one, puts him down
     o.pause = 0; o.backT = 0; o.charging = false; comboHit(); if (n === 1) rage = Math.min(1, rage + RAGE_GIVE); o.face = granny.x < o.x ? -1 : 1;
     o.testN = (o.testN || 0) + 1; const dn = n > 1 || floor || o.testN % 3 === 0;
-    if (dn){ HAPTIC.go('down'); sfx('goon_knock', { x: o.x, vary: 0.06, gap: 0.15 }); playClip(kind === 'jump' ? 'kicked' : kind === 'kick' ? 'sweep' : 'fall', 'guard'); }
+    if (dn){ HAPTIC.go('down'); sfx('goon_knock', { x: o.x, vary: 0.06, gap: 0.15 }); o.testDowns = (o.testDowns || 0) + 1;
+      if (o.testDowns >= 2){ const c = kind === 'jump' ? 'kickedDie' : kind === 'kick' ? 'sweepDie' : 'die'; o.lieF = o.t.LIE[c]; playClip(c, 'dead'); }   // his second time down he stays down, and the next kind comes in
+      else playClip(kind === 'jump' ? 'kicked' : kind === 'kick' ? 'sweep' : 'fall', 'guard'); }
     else playClip('startle', 'guard');
     freeze = dn ? 0.1 : 0.06; return; }
   const T = o.t, prev = o.hp, flipped = o.mode === 'clip' && o.clip === 'flip';   // a sheep on its back after ramming her
@@ -5542,7 +5559,7 @@ const C4M_V = '?v=28s';   // the clip sheets change whenever clips are added; a 
 const C4M_ALL = Array.from({ length: 1 + Math.max(...C4M.frames.map(q => q[0])) }, (_, i) => i), C4M_FOES = C4M_ALL.filter(i => !(C4M.boss || []).includes(i));
 const GOON_LIST = LEVEL === 4 && !ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]) : [].concat(ENDLESS ? C4M_FOES.map(i => ['c4m-' + i, 'c4m-' + i + 'e.webp' + C4M_V]) : [],   /* Roy 26 Dec: on the scrapyard the country folk come from copies graded for its dusk */
   Array.from({ length: GV.sheets }, (_, i) => ['goonv' + i, 'vA2-' + i + '.webp']), Array.from({ length: GV3.sheets }, (_, i) => ['goonw' + i, 'vB2-' + i + '.webp']),
-  Array.from({ length: FV.sheets }, (_, i) => ['fgoon' + i, 'fA2-' + i + '.webp']), Array.from({ length: CV.sheets }, (_, i) => ['cgoon' + i, 'cA-' + i + '.webp']), [['chris-0', 'chris-0.webp'], ['punk-0', 'punk-0.webp']], ENDLESS ? [['stan-0', 'stan-0.webp']] : []);
+  Array.from({ length: FV.sheets }, (_, i) => ['fgoon' + i, 'fA2-' + i + '.webp']), Array.from({ length: CV.sheets }, (_, i) => ['cgoon' + i, 'cA-' + i + '.webp']), [['chris-0', 'chris-0.webp'], ['punk-0', 'punk-0.webp']]);
 const BOSS_LISTS = { jimmy: (C4M.boss || []).map(i => ['c4m-' + i, 'c4m-' + i + '.webp' + C4M_V]), sergei: Array.from({ length: BV2.sheets }, (_, i) => ['bru' + i, 'bA-' + i + '.webp']) };
 for (const k in BOSS_LISTS) BOSS_LISTS[k] = BOSS_LISTS[k].concat(Array.from({ length: GG4.sheets }, (_, i) => ['grannyD' + i, 'gD-' + i + '.webp']));
 let BOSS_LIST = BOSS_LISTS[LEVEL === 4 ? 'jimmy' : 'sergei'];   // in Endless it changes to whichever boss is on his way
@@ -5709,6 +5726,14 @@ function frameBox(F, face, k, X, groundY){
 }
 // one frame of Granny's clip, standing on the pavement at her x, facing the way she's going
 function drawGranny(){ litVivid = true; try { drawGrannyAs(); } finally { litVivid = false; } }
+// Roy 28 Dec: dazed by Wallace's shot, the same yellow stars a dazed foe has, round her head
+function drawGrannyDaze(){ const g = granny; if (!(g.dazeT > 0)) return;
+  const u = Math.max(0.8, Math.min(1.25, s * 1.75)), X = sx(g.x), Y = sy(FEET.granny - 290), now = performance.now() / 1000;
+  cx.save(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.globalAlpha = Math.min(1, g.dazeT / 0.25); cx.fillStyle = '#ffe14a'; cx.strokeStyle = 'rgba(10,4,20,.85)'; cx.lineWidth = 1.5 * u;
+  for (let i = 0; i < 3; i++){ const a = now * 5 + i * 2.09, px = X + Math.cos(a) * 26 * u, py = Y + Math.sin(a) * 6 * u, r = 6 * u;
+    cx.beginPath(); for (let k = 0; k < 10; k++){ const rr = k % 2 ? r * 0.45 : r, aa = -Math.PI / 2 + k * Math.PI / 5; cx.lineTo(px + Math.cos(aa) * rr, py + Math.sin(aa) * rr); }
+    cx.closePath(); cx.fill(); cx.stroke(); }
+  cx.restore(); }
 function drawGrannyAs(){
   const g = granny; let f = grannyFrame(), F = GF(f);
   // Roy 26 Dec (error launching Endless): a frame that isn't in her tables. She is put back to standing so the game goes on,
@@ -5983,7 +6008,7 @@ function draw(dt0, live, dt){
     [FEET.goon - 1, () => drawWallace()],
     [FEET.granny - 0.01, () => drawAura()],
     [FEET.granny - 0.005, () => drawZimmer()],
-    [FEET.granny, () => { const fl = granny.zimSafe > 0 && Math.floor(granny.zimSafe * 12) % 2 === 0; if (fl) cx.globalAlpha = 0.25; drawGranny(); cx.globalAlpha = 1; }]
+    [FEET.granny, () => { const fl = granny.zimSafe > 0 && Math.floor(granny.zimSafe * 12) % 2 === 0; if (fl) cx.globalAlpha = 0.25; drawGranny(); drawGrannyDaze(); cx.globalAlpha = 1; }]
   ];
   list.sort((p,q) => p[0]-q[0]).forEach(p => p[1]());
   cx.setTransform(dpr,0,0,dpr,0,0);
@@ -6081,7 +6106,7 @@ function moveLeft(g){
 const PRI = { swing: 1, toss: 1, jump: 2, kick: 2 };
 let lastKind = null;
 function press(kind, tv = 0){
-  if (over || granny.mode === 'power') return;
+  if (over || granny.mode === 'power' || granny.dazeT > 0) return;
   if (kind === 'toss' && haul.tooth <= 0) return;
   const t = performance.now() / 1000, g = granny;
   if (t - lastPress < SAME_PRESS){
@@ -7357,7 +7382,7 @@ const FACE_KEEP = [];   // the portraits, held so they stay ready for the row to
    order it's needed. In Endless that is the scrapyard, Granny and the foes of the first two waves (until now it was every foe's
    sheet in the game, more than the phone could hold at once, and the countryside's in daylight colours rather than their
    dusk copies); the rest come wave by wave as before. On the riverside the big lad, who first comes in wave 2, follows after */
-const ENDLESS_FIRST = () => { const need = new Set(); for (const w of wave.list.concat(E_NEXT && E_NEXT.list || [])) entrySheets(w).forEach(n => need.add(n)); return GOON_LIST.filter(([n]) => need.has(n)); };
+const ENDLESS_FIRST = () => { const need = new Set(); for (const w of (wave.test ? wave.list.slice(0, 3) : wave.list.concat(E_NEXT && E_NEXT.list || []))) entrySheets(w).forEach(n => need.add(n)); return GOON_LIST.filter(([n]) => need.has(n)); };
 const gameReady = INTRO.go.then(() => Promise.all((LEVEL === 4 ? ['bird', 'pickups', 'teeth', 'zimmer'] : ['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer']).concat(   // Roy 25 Dec (freezes): the riverside's own pictures only on the riverside
 LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4-shots', 'c4-inn', 'c4-zap', 'c4-fence', 'dung-splats'].filter(n => ENDLESS ? (n !== 'c4-geese' && n !== 'c4-inn') : n !== 'c4-fence').concat(ENDLESS ? [] : C4M_FOES.map(i => 'c4m-' + i)) : []).map(n => load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (n.startsWith('c4m-') ? C4M_V : (ENDLESS && ESRC[n] ? '?v=e2' : ''))))
     .concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp')))
