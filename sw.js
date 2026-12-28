@@ -47,6 +47,13 @@ async function asset(req, p, ev){
   const c = await caches.open('gvh-files'), range = req.headers.get('range');
   const r = await c.match(keyOf(p, h));
   if (r) return range && r.status === 200 ? ranged(r, range) : r;
+  // Roy 28 Dec (slow first start): a picture is kept from the very download that brings it to the page, instead of being fetched a
+  // second time a few seconds later. Videos and music, which the phone asks for in pieces, are still kept afterwards
+  if (!range && !/\.(mp4|mp3)$/i.test(p)){
+    const n = await fetch(req);
+    if (n.ok && n.status === 200 && ev){ const copy = n.clone(); ev.waitUntil(copy.arrayBuffer().then(async buf => { if (await gitId(buf) === h) await c.put(keyOf(p, h), new Response(buf, { status: 200, headers: { 'Content-Type': n.headers.get('Content-Type') || '' } })); }).catch(() => {})); }
+    return n;
+  }
   if (ev) ev.waitUntil(keepLater(p, h));
   return fetch(req);
 }

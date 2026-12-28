@@ -662,6 +662,7 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
    a Loading sign fading in and out, a progress bar and a line of nonsense */
 #loadscr{position:fixed;inset:0;z-index:40;display:none;background:#140a24 center/cover no-repeat;opacity:0;transition:opacity .3s}
 #loadscr.on{opacity:1}
+#loadscr.boot{z-index:70}
 #loadscr::before{content:'';position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(10,4,20,0),rgba(10,4,20,.82))}
 #loadscr .lt{position:absolute;left:0;right:0;bottom:24%;text-align:center;font:400 42px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.08em;color:#ffcf4a;text-shadow:0 3px 0 #000,0 0 14px rgba(0,0,0,.8);animation:lsf 1.5s ease-in-out infinite alternate}
 @keyframes lsf{from{opacity:.2}to{opacity:1}}
@@ -674,6 +675,7 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
 </style>
 </head>
 <body>
+<div id="loadscr" class="boot on" style="display:block"><div class="lt">Loading</div><div class="lb"><b style="width:5%"></b></div><div class="ll"></div></div>
 <script>
 // Roy 20 Dec (his screenshot): in the Home Screen app, held upright, the page stopped one status bar short of the bottom of
 // the screen, so the menu picture ended early with an empty strip under it. Here the page is given the screen's full height
@@ -2307,30 +2309,42 @@ const LOADING = (() => {
     'Ironing the doilies', 'Counting the pennies in the purse', 'Winding the wool into a ball', 'Charging the satellite phone',
     'Putting the kettle on', 'Looking for her glasses. They were on her head', 'Tucking a tissue up her sleeve', 'Practising the war cry',
     'Dusting off the rapier', 'Topping up the batteries', 'Checking the bus times', 'Hiding the biscuit tin', 'Sharpening the knitting needles'];
-  let el = null, timer = null, rot = null, prog = null, on = false, l0 = 0, order = [];
+  let el = document.getElementById('loadscr'), timer = null, rot = null, prog = null, on = false, l0 = 0, order = [], pf = null;
   const pic = () => { const up = !!(window.matchMedia && matchMedia('(orientation:portrait)').matches);
     return (ENDLESS ? 'titleE-' : LEVEL === 4 ? 'title4-' : 'title-') + (up ? 'port' : 'land') + '.webp'; };
   function build(){
-    el = document.createElement('div'); el.id = 'loadscr';
-    el.innerHTML = '<div class="lt">Loading</div><div class="lb"><b></b></div><div class="ll"></div>'; document.body.appendChild(el);
+    if (!el){ el = document.createElement('div'); el.id = 'loadscr';
+      el.innerHTML = '<div class="lt">Loading</div><div class="lb"><b></b></div><div class="ll"></div>'; document.body.appendChild(el); }
     window.addEventListener('resize', () => { if (on) el.style.backgroundImage = 'url(' + pic() + ')'; });
   }
   function line(){ const ll = el.querySelector('.ll'); if (!order.length) order = LINES.slice().sort(() => Math.random() - 0.5);
     ll.style.opacity = 0; setTimeout(() => { ll.textContent = order.pop() + '\u2026'; ll.style.opacity = 1; }, 350); }
-  function open(){
-    if (!el) build(); on = true; l0 = loaded;
+  // p: how far along, from 0 to 1, where the wait isn't just the pictures asked for since it opened
+  function open(p){
+    build.done || (build(), build.done = true); on = true; l0 = loaded; pf = p || null;
     el.style.backgroundImage = 'url(' + pic() + ')'; el.style.display = 'block'; requestAnimationFrame(() => el.classList.add('on'));
     el.querySelector('.lb b').style.width = '4%'; el.querySelector('.ll').textContent = ''; line();
-    rot = setInterval(line, 2600);
-    prog = setInterval(() => { const n = toLoad - l0, p = n > 0 ? (loaded - l0) / n : 0.9; el.querySelector('.lb b').style.width = (4 + 92 * Math.max(0, Math.min(1, p))).toFixed(1) + '%'; }, 200);
+    clearInterval(rot); clearInterval(prog); rot = setInterval(line, 2600);
+    prog = setInterval(() => { const n = toLoad - l0, q = pf ? pf() : n > 0 ? (loaded - l0) / n : 0.9; el.querySelector('.lb b').style.width = (4 + 92 * Math.max(0, Math.min(1, q))).toFixed(1) + '%'; }, 200);
   }
   return {
     // shown only if the wait goes on past the delay, so a quick load never flashes it up
-    show(delay = 600){ if (on || timer) return; timer = setTimeout(() => { timer = null; open(); }, delay); },
+    show(delay = 600, p){ if (on || timer) return; timer = setTimeout(() => { timer = null; open(p); }, delay); },
     hide(){ clearTimeout(timer); timer = null; if (!on) return; on = false; clearInterval(rot); clearInterval(prog);
-      el.querySelector('.lb b').style.width = '100%'; setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!on) el.style.display = 'none'; }, 320); }, 200); },
+      el.querySelector('.lb b').style.width = '100%'; setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!on){ el.style.display = 'none'; el.classList.remove('boot'); } }, 320); }, 200); },
+    fail(msg){ clearInterval(rot); clearInterval(prog); const ll = el.querySelector('.ll'); ll.style.opacity = 1; ll.textContent = msg; },
     get on(){ return on; }
   };
+})();
+// Roy 28 Dec: the very first screen. The loading screen is part of the page itself, so it's there the moment the page arrives;
+// it stays until the menu's picture, logo, buttons and lettering are in (8 seconds at most), with its bar showing how far along
+(() => { const pics = [(ENDLESS ? 'titleE-' : LEVEL === 4 ? 'title4-' : 'title-') + (matchMedia && matchMedia('(orientation:portrait)').matches ? 'port' : 'land') + '.webp', 'menu-logo.webp', 'menu-btn.webp'];
+  let n = 0; const tot = pics.length + 1, step = () => { n++; }, t0 = performance.now();
+  for (const src of pics){ const i = new Image(); i.onload = i.onerror = step; i.src = src; }
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(step, step);
+  const el = document.getElementById('loadscr'); if (!el) return;
+  LOADING.show(0, () => n / tot);
+  const chk = setInterval(() => { if (n >= tot || performance.now() - t0 > 8000){ clearInterval(chk); LOADING.hide(); } }, 100);
 })();
 // Roy 23 Dec: her colours lifted in the country. Done once to each of her sheets as it comes in, one sheet at a time (it was a
 // filter on every frame, which a phone does slowly)
@@ -2344,21 +2358,32 @@ function vivid(n, src){
     const k = c.getContext('2d'); k.filter = 'saturate(1.3) contrast(1.05)'; k.drawImage(src, 0, 0);
     return createImageBitmap(c).then(b => { c.width = c.height = 1; if (src.close) src.close(); return b; }, () => src); } catch (_){ return src; } });
 }
+/* Roy 28 Dec (a first start slow, at times frozen for good): every sheet used to be asked for at once, sixty-odd big pictures
+   fighting for the signal, then all unpacked at the same moment, which on a phone can take more memory than it will give and
+   stall the page. Now they come in the order asked, three downloads at a time, and are unpacked one at a time. A picture
+   that hasn't arrived after 30 seconds is asked for again (twice), so a dropped download can't leave the game waiting forever */
+const NETQ = { run: 0, max: 3, q: [] };
+function netGo(){ while (NETQ.run < NETQ.max && NETQ.q.length){ const job = NETQ.q.shift(); NETQ.run++; let out = false; job(() => { if (!out){ out = true; NETQ.run--; netGo(); } }); } }
+let unpackQ = Promise.resolve();
 function load(n, src){
   toLoad++;
   return new Promise((ok, no) => {
-    const i = new Image();
-    const done = b => vivid(n, b).then(v => { imgs[n] = v; loaded++; ok(); });
-    i.onload = () => INTRO.gate.then(() => {
-      // decoded once into a bitmap the size of the sheet; if the phone can't spare that, the picture itself is kept instead
-      if (!window.createImageBitmap) return done(i);
-      createImageBitmap(i).then(b => {
-        if (b.width) { done(b); i.onerror = null; i.src = ''; } else done(i);   // the image's own copy is let go so it isn't held twice
-      }, () => done(i));
+    NETQ.q.push(release => {
+      const i = new Image(); let tries = 0, tm = 0;
+      const arm = () => { clearTimeout(tm); tm = setTimeout(() => { if (i.onerror) i.onerror(); }, 30000); };
+      const done = b => vivid(n, b).then(v => { imgs[n] = v; loaded++; ok(); });
+      i.onload = () => { clearTimeout(tm); release(); INTRO.gate.then(() => { unpackQ = unpackQ.then(() => new Promise(fin => {
+        // decoded once into a bitmap the size of the sheet; if the phone can't spare that, the picture itself is kept instead
+        if (!window.createImageBitmap) return done(i).then(fin, fin);
+        createImageBitmap(i).then(b => {
+          if (b.width){ i.onerror = null; i.src = ''; done(b).then(fin, fin); } else done(i).then(fin, fin);   // the image's own copy is let go so it isn't held twice
+        }, () => done(i).then(fin, fin));
+      })); }); };
+      i.onerror = () => { if (++tries <= 2){ arm(); setTimeout(() => { i.src = src + (src.includes('?') ? '&' : '?') + 'r=' + tries; }, 800 * tries); }   // a weak signal: asked for again twice
+        else { clearTimeout(tm); release(); no(new Error('could not load ' + src)); } };
+      arm(); i.src = src;
     });
-    let tries = 0;
-    i.onerror = () => { if (++tries <= 2) setTimeout(() => { i.src = src + (src.includes('?') ? '&' : '?') + 'r=' + tries; }, 800 * tries); else no(new Error('could not load ' + src)); };   // a weak signal: asked for again twice
-    i.src = src;
+    netGo();
   });
 }
 // draw every sheet once off screen before play, so each is already on the graphics chip the first time a move needs it
@@ -4643,6 +4668,7 @@ function walStep(g, dt){
   if (wal.mode === 'off'){
     if (!wal.on || wal.dead || busy) return;
     if ((wal.wait -= dt) > 0) return;
+    if (!imgs.wallace){ wal.wait = 1; if (!walStep.ask) walStep.ask = load('wallace', 'wallace.webp').then(() => warmLater([imgs.wallace]), () => { walStep.ask = null; }); return; }   // Endless: his sheet comes when he's first due (Roy 28 Dec)
     let n = 0; for (const o of goons) if (goonStanding(o) && o.x > camX && o.x < camX + viewW) n++;
     if (n < 3){ wal.wait = 0.5; return; }
     const side = Math.random() < 0.5 ? -1 : 1;
@@ -7107,12 +7133,12 @@ document.getElementById('brk-eat').addEventListener('click', e => { e.stopPropag
 document.getElementById('brk-go').addEventListener('click', e => { e.stopPropagation(); carryOn(); });
 function restart(){
   // after the Bruiser the goons' sheets were let go: they load again first
-  if (GOON_LIST.some(([n]) => !imgs[n])){
+  if (!ENDLESS && GOON_LIST.some(([n]) => !imgs[n])){   // (Endless fetches its foes wave by wave, so it doesn't wait for them all here)
     if (restart.busy) return;
     restart.busy = true; over = true; againBtn.hidden = true;
     endEl.querySelector('h2').textContent = 'Back to the high street\u2026'; endEl.querySelector('p').textContent = '';
     freeList(BOSS_LIST); boss = null;
-    loadList(GOON_LIST).then(() => { restart.busy = false; warmUp(); restart(); }, () => { restart.busy = false; endEl.querySelector('p').textContent = 'The pictures did not load. Try reopening the page.'; });
+    LOADING.show(300); loadList(GOON_LIST).then(() => { LOADING.hide(); restart.busy = false; warmUp(); restart(); }, () => { LOADING.hide(); restart.busy = false; endEl.querySelector('p').textContent = 'The pictures did not load. Try reopening the page.'; });
     return;
   }
   boss = null; shocks.length = 0; cans.length = 0; document.body.classList.remove('boss'); brkOn = false; brkEl.hidden = true; showLap();
@@ -7309,31 +7335,43 @@ slowBtn.addEventListener('click', () => { slow = !slow; slowBtn.setAttribute('ar
    for half a minute, instead of starting eight seconds in, in the middle of the intro, where it took the signal from the intro's
    videos and the music */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
-  .then(r => { const tryWarm = () => { if (!gameOn || document.getElementById('intro') || document.getElementById('bpage')) return setTimeout(tryWarm, 10000);
+  .then(r => { let visits = 0; try { visits = +localStorage.getItem('gvh-visits') || 0; localStorage.setItem('gvh-visits', visits + 1); } catch (_){}
+    if (visits < 1) return;   // Roy 28 Dec (slow first start): on the very first visit nothing extra is fetched; what's played is kept as it's used
+    const tryWarm = () => { if (!gameOn || document.getElementById('intro') || document.getElementById('bpage')) return setTimeout(tryWarm, 10000);
     try { (navigator.serviceWorker.controller || r.active).postMessage('warm'); } catch (_){} }; setTimeout(tryWarm, 30000); }).catch(() => {});
 const FACE_KEEP = [];   // the portraits, held so they stay ready for the row top right
+/* Roy 28 Dec (slow first start; Endless stuck on its title): the game waits only for what its opening needs, asked for in the
+   order it's needed. In Endless that is the scrapyard, Granny and the foes of the first two waves (until now it was every foe's
+   sheet in the game, more than the phone could hold at once, and the countryside's in daylight colours rather than their
+   dusk copies); the rest come wave by wave as before. On the riverside the big lad, who first comes in wave 2, follows after */
+const ENDLESS_FIRST = () => { const need = new Set(); for (const w of wave.list.concat(E_NEXT && E_NEXT.list || [])) entrySheets(w).forEach(n => need.add(n)); return GOON_LIST.filter(([n]) => need.has(n)); };
 const gameReady = INTRO.go.then(() => Promise.all((LEVEL === 4 ? ['bird', 'pickups', 'teeth', 'zimmer'] : ['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer']).concat(   // Roy 25 Dec (freezes): the riverside's own pictures only on the riverside
-LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4-shots', 'c4-inn', 'c4-zap', 'c4-fence', 'dung-splats'].filter(n => ENDLESS ? (n !== 'c4-geese' && n !== 'c4-inn') : n !== 'c4-fence').concat(C4M_FOES.map(i => 'c4m-' + i)) : []).map(n => load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (n.startsWith('c4m-') ? C4M_V : (ENDLESS && ESRC[n] ? '?v=e2' : '')))).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
+LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4-shots', 'c4-inn', 'c4-zap', 'c4-fence', 'dung-splats'].filter(n => ENDLESS ? (n !== 'c4-geese' && n !== 'c4-inn') : n !== 'c4-fence').concat(ENDLESS ? [] : C4M_FOES.map(i => 'c4m-' + i)) : []).map(n => load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (n.startsWith('c4m-') ? C4M_V : (ENDLESS && ESRC[n] ? '?v=e2' : ''))))
+    .concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp')))
+    .concat(ENDLESS ? [loadList(ENDLESS_FIRST())] : [])
+    .concat(LEVEL === 4 ? [] : Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
     .concat(Array.from({ length: GG2.sheets }, (_, i) => load('grannyB' + i, 'gB3-' + i + '.webp')))
     .concat([load(DODGE_IMG, DODGE_IMG + '.webp?v=27l')])   // Roy's dodge clips
     .concat(Array.from({ length: GG3.sheets }, (_, i) => load('grannyC' + i, 'gC2-' + i + '.webp')))
-    .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV3.sheets }, (_, i) => load('goonw' + i, 'vB2-' + i + '.webp')))
-    .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: FV.sheets }, (_, i) => load('fgoon' + i, 'fA2-' + i + '.webp')))
-    .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: CV.sheets }, (_, i) => load('cgoon' + i, 'cA-' + i + '.webp')))
-    // Roy 28 Dec (the punk and the big lad invisible on a first load): their sheets were never on this list, so they only came in
-    // later by other routes. Now the game waits for them like everyone else's, and for Wallace's, and fetches the portraits too
-    .concat(LEVEL === 4 && !ENDLESS ? [] : [load('chris-0', 'chris-0.webp'), load('punk-0', 'punk-0.webp')], stanTest ? [load('stan-0', 'stan-0.webp')] : [])
-    .concat(LEVEL === 4 || ENDLESS ? [load('wallace', 'wallace.webp')] : [])
+    .concat(LEVEL === 4 || ENDLESS ? [] : Array.from({ length: GV3.sheets }, (_, i) => load('goonw' + i, 'vB2-' + i + '.webp')))
+    .concat(LEVEL === 4 || ENDLESS ? [] : Array.from({ length: FV.sheets }, (_, i) => load('fgoon' + i, 'fA2-' + i + '.webp')))
+    .concat(LEVEL === 4 || ENDLESS ? [] : Array.from({ length: CV.sheets }, (_, i) => load('cgoon' + i, 'cA-' + i + '.webp')))
+    // Roy 28 Dec (the punk and the big lad invisible on a first load): their sheets were never on this list. The punk comes in
+    // wave 1 on the riverside, so the game waits for him; Wallace likewise on the countryside
+    .concat(LEVEL === 4 || ENDLESS ? [] : [load('punk-0', 'punk-0.webp')])
+    .concat(LEVEL === 4 && !ENDLESS ? [load('wallace', 'wallace.webp')] : [])
     .concat(facePics().map(src => new Promise(ok => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = src; FACE_KEEP.push(i); })))))
-  .then(() => { MUSIC.warm('waves'); warmUp(); MUSIC.preload(); });
+  .then(() => { MUSIC.warm('waves'); warmUp(); MUSIC.preload();
+    if (LEVEL !== 4 && !ENDLESS) loadList([['chris-0', 'chris-0.webp']]).then(() => warmLater([imgs['chris-0']]), () => {}); });   // the big lad, for wave 2
 INTRO.wait(gameReady);
+INTRO.done.then(() => { if (!gameOn) setTimeout(() => { if (!gameOn) LOADING.show(0, () => toLoad ? loaded / toLoad : 0); }, 300); });   // Roy 28 Dec: never the bare title while the game loads
 function facePics(){ const out = new Set();
   if (LEVEL !== 4 || ENDLESS){ for (const k of ['him', 'her', 'third']) for (const e of (ROSTER[k] || [])) out.add(e[1]); for (const n in LAD_FACE) out.add('face-' + LAD_FACE[n] + '.webp'); }
   if (LEVEL === 4 || ENDLESS) for (const k in ROSTER4) for (const [n, t] of ROSTER4[k]) out.add(face4(n, t));
   return [...out]; }
 Promise.all([gameReady, INTRO.done])
-  .then(() => { document.getElementById('load').remove(); gameOn = true; freshUpg(true); pickUp(); requestAnimationFrame(tick); })
-  .catch(e => { document.getElementById('lt').textContent = 'The pictures did not load (' + ((e && e.message) || e) + '). Try reopening the page.'; });
+  .then(() => { LOADING.hide(); document.getElementById('load').remove(); gameOn = true; freshUpg(true); pickUp(); requestAnimationFrame(tick); })
+  .catch(e => { const m = 'The pictures did not load (' + ((e && e.message) || e) + '). Try reopening the page.'; document.getElementById('lt').textContent = m; if (LOADING.on) LOADING.fail(m); });
 }
 </script>
 </body>
