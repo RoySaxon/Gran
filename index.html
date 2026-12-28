@@ -4757,7 +4757,7 @@ const TUTOR = (() => {
   function text(){ const w = W[ORDER[i]]; return w.all || w[INPUT_VIA] || w.touch; }
   // where to touch: which way the wool ball nudges, and which button flashes, for each prompt
   const NUDGE = { left: 'tutL', right: 'tutR', jump: 'tutU', kick: 'tutD' }, FLASH = { swing: 'atk', block: 'block', zim: 'atk', teeth: 'toss', ray: 'toss' };
-  let touched = false;
+  let touched = false, clear = false;
   function show(on){
     const k = ORDER[i], kn = document.getElementById('knob'), st = document.getElementById('stick');
     for (const c of ['tutL', 'tutR', 'tutU', 'tutD']) if (kn) kn.classList.toggle(c, on && !touched && NUDGE[k] === c);
@@ -4774,7 +4774,7 @@ const TUTOR = (() => {
     const h = text().replace(/\[([^\]]+)\]/g, (_, k) => INPUT_VIA === 'touch' ? k : '<kbd>' + k + '</kbd>');
     box().innerHTML = h + (SUB[ORDER[i]] ? '<small>' + SUB[ORDER[i]] + '</small>' : ''); show(!seen); }
   function next(g){
-    i++; seen = false; touched = false; zimWas = false; x0 = g.x; box().classList.remove('ok'); shown = '';
+    i++; seen = false; touched = false; clear = false; zimWas = false; x0 = g.x; box().classList.remove('ok'); shown = '';
     const k = ORDER[i];
     if (k === 'zim') rage = 1;
     if (k === 'teeth' && haul.tooth < 1) setHaul('tooth', 1);
@@ -4792,6 +4792,11 @@ const TUTOR = (() => {
     paint();
     if (seen){ if ((okT -= dt) <= 0 && ORDER[i] !== 'foes' && !zim && g.mode !== 'power') next(g); return; }
     const k = ORDER[i], c = g.mode === 'clip' ? g.kind : '';
+    // Roy 28 Dec (the bag swing seemed skipped): a move counts only if it starts after its prompt is up, not one still playing
+    // from before (a swing or a kick carried over from the last prompt)
+    const KIND = { jump: ['jump'], kick: ['kick'], swing: ['s1', 's2'], block: ['block', 'blockOut', 'shield'], teeth: ['toss'] }[k];
+    if (KIND && !KIND.includes(c)) clear = true;
+    if (KIND && !clear) return;
     if (k === 'left' && x0 - g.x > 90) done();
     else if (k === 'right' && g.x - x0 > 90) done();
     else if (k === 'jump' && c === 'jump') done();
