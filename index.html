@@ -193,6 +193,7 @@ body.boss #hearts,body.endless #hearts{display:flex}   /* Roy 25 Dec: three hear
 #snd .x{display:none}#snd[aria-pressed=false] span::after{content:' off'}#snd[aria-pressed=false] .x{display:inline}#snd[aria-pressed=false] .w{display:none}#snd[aria-pressed=false]{color:#ff8a7a}
 #toboss{pointer-events:auto;touch-action:manipulation;min-height:40px;font:inherit;font-size:13px;color:#ffcf4a;cursor:pointer;white-space:nowrap}
 body.boss #toboss,body.endless #toboss{display:none}
+.nodev #toboss,.nodev #slow,.nodev #up-reset,.nodev #sbskip{display:none!important}
 #slow[aria-pressed=true]{background:#ffcf4a;color:#2a1450;border-color:#ffcf4a}
 #left{display:flex;flex-direction:column;gap:6px}
 #loot{display:flex;gap:6px;z-index:5;pointer-events:none}
@@ -738,8 +739,8 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
 <p class="mnote">Sound in the game's pause menu still turns all sound off and on. Settings are kept on this phone.</p>
 <button class="mb mlap1" type="button" id="m-lap1">Back to playthrough 1</button>
 <p class="mnote">Two taps start every level again at playthrough 1, wave 1. Coins, upgrades and badges stay.</p>
-<button class="sbuy ureset" type="button" id="m-reset">Reset game</button>
-<p class="mnote">For testing: two taps wipe all progress and upgrades and set coins to 10,000.</p>
+<button class="sbuy ureset" type="button" id="m-dev">Developer mode: On</button>
+<p class="mnote" id="m-devnote"></p>
 </div></section>
 <section class="mscr sub" id="m-controls"><button class="mb back" type="button" data-go="back">Back</button><h2>Controls</h2><div class="mcard"><div class="kbmap"><p><b>Keyboard.</b> On a computer, play with the keys below. The on-screen stick and buttons tuck away once you press a key, and come back when the screen is touched. Menus and comics take a mouse click.</p><table><tr><td>Walk</td><td><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd></td></tr><tr><td>Jump kick</td><td><kbd>↑</kbd> or <kbd>W</kbd></td></tr><tr><td>Sweep kick</td><td><kbd>↓</kbd> or <kbd>S</kbd></td></tr><tr><td>Attack, hold for the zimmer strike or Tzar Bomba</td><td><kbd>Space</kbd> <kbd>J</kbd> or <kbd>X</kbd></td></tr><tr><td>Block, hold</td><td><kbd>K</kbd> <kbd>V</kbd> or <kbd>Shift</kbd></td></tr><tr><td>Dentures, hold for the ray gun</td><td><kbd>L</kbd> or <kbd>T</kbd></td></tr><tr><td>Pause</td><td><kbd>Esc</kbd> or <kbd>P</kbd></td></tr><tr><td>Go again</td><td><kbd>Enter</kbd></td></tr></table></div><div class="kbmap"><p><b>Controller.</b> Xbox, PlayStation and most other pads work, on a phone or a computer, once they are paired. Using it tucks the on-screen controls away too.</p><table><tr><td>Walk</td><td>Left stick or <kbd>D-pad ←</kbd><kbd>→</kbd></td></tr><tr><td>Jump kick</td><td>Stick or d-pad up, or <kbd>Y / △</kbd></td></tr><tr><td>Sweep kick</td><td>Stick or d-pad down</td></tr><tr><td>Attack, hold for the zimmer strike or Tzar Bomba</td><td><kbd>A / ✕</kbd></td></tr><tr><td>Block, hold</td><td><kbd>B / ○</kbd> or <kbd>LB</kbd><kbd>RB</kbd></td></tr><tr><td>Dentures, hold for the ray gun</td><td><kbd>X / □</kbd></td></tr><tr><td>Pause</td><td><kbd>Start / Options</kbd></td></tr><tr><td>Menus and comics</td><td>D-pad moves between buttons, <kbd>A / ✕</kbd> presses or turns the page, <kbd>B / ○</kbd> goes back</td></tr></table></div>
 <div class="mrow"><span class="ic"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="rgba(20,10,40,.5)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/><path d="M14 30l7-6v12z" fill="#ffcf4a"/><path d="M46 30l-7-6v12z" fill="#ffcf4a"/><circle cx="30" cy="30" r="11" fill="#d9c8ff" stroke="#9a7ad6" stroke-width="2"/></svg></span><p><b>Walk.</b> Push the stick left or right.</p></div>
@@ -824,16 +825,20 @@ const GRANNYVID5 = {"fps":24,"sheets":13,"r":0.82,"frames":{"10001":[0,585,0,169
 {
 const BG_W = 12 * 1070, BG_H = 724;   // the street runs for twelve lamp-to-lamp stretches
 // which level is being played (Roy 20 Dec: level 4, the countryside, is the second for the demo). Picked on the Levels screen
+// Roy 28 Dec: Developer mode, the switch in Settings. On, every testing tool in DEV_TOOLS.md works; off, the game plays as it
+// will for a new player. Switching it off wipes everything back to nothing (Settings and sound stay)
+const DEV = (() => { try { return localStorage.getItem('gvh-dev') !== '0'; } catch (_){ return true; } })();
+if (!DEV) document.documentElement.classList.add('nodev');
 let LEVEL = 1, ENDLESS = false; try { const lv = localStorage.getItem('gvh-level'); if (lv === '4') LEVEL = 4; if (lv === '7'){ LEVEL = 4; ENDLESS = true; } } catch (_){}
 // Roy 25 Dec, Endless Hordes (the bonus level, '7' on the levels screen): waves without end, drawn from every foe met so far,
 // harder and paying more coins each wave, with now and then a boss dropping in while the wave carries on. Until Roy's Blackpool
 // scrapyard art comes in, it runs on the countryside's pictures. It unlocks once the game has been beaten twice (the last
 // playable level won on two playthroughs). ENDLESS_TEST opens it now for Roy's testing: take it out before release
-const ENDLESS_TEST = true;
+const ENDLESS_TEST = DEV;
 // Roy 28 Dec, DEV: Endless opens with a test wave, a sandbox: one of each kind of foe in turn, two at a time. They hit and can be
 // hit, but nobody loses any health; every third blow knocks a foe down, and his second knockdown sends him off for the next kind.
 // "Skip test wave" (top middle) starts the real waves. Strip before release (DEV_TOOLS.md)
-const SANDBOX = true;
+const SANDBOX = DEV;
 let sandboxOn = ENDLESS && SANDBOX;
 const endlessOpen = () => ENDLESS_TEST || RUN.get('lap4') >= 2;
 const ENDLESS_BOSS = 0.075;   // the chance, each wave from wave 2 on, of a boss dropping in among the foes
@@ -1217,7 +1222,7 @@ const RUN = (() => {
   const v = { lap: 0, lap4: 0, won: 0, penny: 0, bagel: 0, tooth: 0, wave: 0, boss: 0, tries: 0, hp: 0 };   // lap4: the countryside's own playthrough; won: the choice after a win, not yet made
   try { const s = JSON.parse(localStorage.getItem('gvh-run') || '{}'); for (const k in v) if (Number.isFinite(s[k]) && s[k] >= 0) v[k] = k === 'hp' ? s[k] : Math.floor(s[k]); } catch (_){}
   // Roy's test purse: 10,000 coins, added once on this phone (Dec 15). Take this out before the demo goes public
-  try { if (!localStorage.getItem('gvh-test10k')){ v.penny += 10000; localStorage.setItem('gvh-run', JSON.stringify(v)); localStorage.setItem('gvh-test10k', '1'); } } catch (_){}
+  try { if (DEV && !localStorage.getItem('gvh-test10k')){ v.penny += 10000; localStorage.setItem('gvh-run', JSON.stringify(v)); localStorage.setItem('gvh-test10k', '1'); } } catch (_){}
   return { get: k => v[k], save(o){ Object.assign(v, o); try { localStorage.setItem('gvh-run', JSON.stringify(v)); } catch (_){} } };
 })();
 // ---- her upgrades and weapons, bought with coins on the Upgrades screen and kept on this phone through losses, menu
@@ -1405,7 +1410,7 @@ const BADGE_STORY = {
 let badgeOpen = null;   // the badge whose story is showing
 // TEST ONLY (Roy 16 Dec): tap a badge on Collectibles to unlock it, tap again to lock it. Set to false, or take out,
 // before the final release
-const BADGE_TAP_TEST = true;
+const BADGE_TAP_TEST = DEV;
 const BADGE_ICO_BOMB = 23;   // the upright bomb, for the Tzar Bomba's own slot in Collectibles and on Upgrades
 const icoOf = b => b.ico !== undefined ? b.ico : BADGES.indexOf(b);   // where a badge's icon sits on the sheet
 // Roy 26 Dec: badges3.webp, the same sheet two rows taller: colour on rows 1 to 5, the grey outlines on rows 6 to 10
@@ -1981,13 +1986,23 @@ const MENU = (() => {
   if (lb) lb.addEventListener('click', e => { e.stopPropagation();
     if (Date.now() - lArm > 3000){ lArm = Date.now(); lb.textContent = 'Tap again to reset'; setTimeout(() => { if (Date.now() - lArm >= 3000) lb.textContent = 'Back to playthrough 1'; }, 3100); return; }
     RUN.save({ lap: 0, lap4: 0, won: 0, wave: 0, boss: 0, hp: 0, tries: 0 }); lb.textContent = 'Done'; leaving = true; setTimeout(() => location.reload(), 450); });
-  const rb = document.getElementById('m-reset'); let rArm = 0;
+  // Roy 28 Dec: Developer mode on or off, in place of the old Reset game. Two taps either way. Off: everything earned is wiped
+  // (coins, upgrades, badges, collectibles, ray guns, playthroughs, best wave) and every lock is back with its real condition,
+  // as for a new player. On: the testing tools come back with 10,000 coins, and what's been earned meanwhile stays
+  const rb = document.getElementById('m-dev'), rn = document.getElementById('m-devnote'); let rArm = 0;
+  const devLabel = () => { if (rb) rb.textContent = 'Developer mode: ' + (DEV ? 'On' : 'Off');
+    if (rn) rn.textContent = DEV ? 'Testing tools are on: everything open, 10,000 coins, Skip to boss, Slow-mo, the test wave and the rest. Two taps switch them off and start the game again from nothing, as a new player.'
+      : 'Playing as a new player: nothing unlocked until it\u2019s earned. Two taps switch the testing tools back on, with 10,000 coins.'; };
+  devLabel();
   if (rb) rb.addEventListener('click', e => { e.stopPropagation(); sfx('s_tap', { gap: 0.1, flat: 1 });
-    if (Date.now() - rArm > 4000){ rArm = Date.now(); rb.textContent = 'Tap again to reset';
-      setTimeout(() => { if (Date.now() - rArm >= 4000) rb.textContent = 'Reset game'; }, 4100); return; }
-    try { localStorage.setItem('gvh-run', JSON.stringify({ lap: 0, penny: 10000, bagel: 0, tooth: 0, wave: 0, boss: 0, tries: 0, hp: 0 }));
-      localStorage.removeItem('gvh-upg'); localStorage.removeItem('gvh-haul'); localStorage.removeItem('gvh-badges'); localStorage.setItem('gvh-test10k', '1'); } catch (_){}
-    rb.textContent = 'Reset'; setTimeout(() => location.reload(), 250); });
+    if (Date.now() - rArm > 4000){ rArm = Date.now(); rb.textContent = DEV ? 'Tap again: wipe all and switch off' : 'Tap again to switch on';
+      setTimeout(() => { if (Date.now() - rArm >= 4000) devLabel(); }, 4100); return; }
+    try {
+      if (DEV){ for (const k of ['gvh-run', 'gvh-upg', 'gvh-haul', 'gvh-badges', 'gvh-endless-best', 'gvh-rayguns', 'gvh-rayammo', 'gvh-autoplay']) localStorage.removeItem(k);
+        localStorage.setItem('gvh-level', '1'); localStorage.setItem('gvh-test10k', '1'); localStorage.setItem('gvh-dev', '0'); }
+      else { localStorage.removeItem('gvh-test10k'); localStorage.setItem('gvh-dev', '1'); }
+    } catch (_){}
+    rb.textContent = DEV ? 'Switched off' : 'Switched on'; leaving = true; setTimeout(() => location.reload(), 300); });
   // Roy 24 Dec: one brass Menu button under the title; a tap drops the rest down under it in a column, another tap folds them away
   const mBtn = document.getElementById('mmenu'), mList = document.getElementById('mlist');
   if (mBtn && mList) mBtn.addEventListener('click', e => { e.stopPropagation(); sfx('s_tap', { gap: 0.1, flat: 1 });
@@ -2607,6 +2622,7 @@ function endlessSheets(list){
   loadList(keep).catch(() => {}); freeList(drop);
 }
 function sandboxList(){
+  return [];   // Roy 28 Dec: empty for now, he skips it. The sandbox of every foe below is kept for when he wants it back
   const one = new Map(); for (const e of endlessPool()) if (!one.has(e.ty || e.k)) one.set(e.ty || e.k, e);
   const L = mixOpen(shuffle([...one.values()])), out = [];
   for (let r = 0; r < 4; r++) for (const e of L) out.push(Object.assign({}, e, { test: true }));
@@ -2678,6 +2694,7 @@ function startAtWave(i){
 function enlist(o){   // the next goon of the wave takes this slot
   // never two of the same face on the street at once: someone later in the wave swaps places with him
   const on = goons.filter(q => q !== o && q.mode !== 'gone').map(q => q.name), L = wave.list, i = wave.next;
+  if (i >= L.length){ o.mode = 'gone'; o.gone = 0; return false; }   // nobody left to come in (the empty test wave)
   if (on.includes(L[i].name)) for (let j = i + 1; j < L.length; j++) if (!on.includes(L[j].name)){ [L[i], L[j]] = [L[j], L[i]]; break; }
   // at most two can men on the street at a time (Roy 16 Dec), even one lying beaten: while two are about, the next waits his turn
   // further down the list; if only can men are left, this place stays empty until the one about is gone (false)
@@ -3543,7 +3560,7 @@ function bombFrame(){
 }
 const bombReal = () => badgesGot() >= BOMB_AT && UPG.get('zim') >= UP_MAX;
 // Roy 24 Dec: switched on for his testing. Take BOMB_TEST out before the demo goes public
-const BOMB_TEST = true;
+const BOMB_TEST = DEV;
 const bombOn = () => BOMB_TEST || bombReal();
 // Roy 24 Dec: once it's hers, she picks the bomb or the zimmer strike for a full meter, on Upgrades, like a weapon
 const bombUse = () => bombOn() && UPG.get('sp') !== 'zim';
@@ -4476,14 +4493,14 @@ function zapFly(c, i, dt){
 // Roy 25 Dec: on every level now, not only Endless Hordes; and on Upgrades with five levels, each needing five more ray guns
 // collected (15, 20, 25, 30, 35 in all; none are used up) and 100 coins. Each level: 20% harder, 0.4 s quicker to recharge.
 // Her clip (G-R1, 30 frames a second): a hold past a tap starts her draw; let go before the shot and she puts it away again
-const RAY_TEST = true, RAY_NEED = 10, RAY_CD = 5, RAY_TAP = 0.15, RAY_STEP = 5, RAY_COIN = 100, RAY_PER = 0.2, RAY_CDL = 0.4;
+const RAY_TEST = DEV, RAY_NEED = 10, RAY_CD = 5, RAY_TAP = 0.15, RAY_STEP = 5, RAY_COIN = 100, RAY_PER = 0.2, RAY_CDL = 0.4;
 const RAYC = { base: 21000, n: 60, fire: 19, back: 44, fps: 30, muzzle: [71, -174] };   // Roy's second clip (GR1b), the bag taken out of her hand
 // Roy 25 Dec: with the test switch on he counts as having collected 35, so all five upgrades need only coins
 const rayCount = () => { try { return +localStorage.getItem('gvh-rayguns') || 0; } catch (_){ return 0; } };
 const rayUnlocked = () => RAY_TEST || rayCount() >= RAY_NEED;
 // Roy 26 Dec: the gun, its battery count and the batteries foes drop only show up once it's unlocked and switched on. The on/off
 // switch is on the Upgrades screen (a developer tool for Roy's testing: see DEV_TOOLS.md); off plays as if it were still locked
-const rayOpen = () => rayUnlocked() && SETTINGS.get('ray');
+const rayOpen = () => rayUnlocked() && (!DEV || SETTINGS.get('ray'));   // the on/off switch is a testing tool: a player's gun is on once won
 // Roy 26 Dec: batteries are its ammunition. Once it's unlocked, a foe she puts out drops one now and then; each battery is one
 // shot. She starts with a few, and can carry so many. The count sits beside the gun icon, top left
 const AMMO = { start: 5, drop: 0.15, max: 20 };   // Roy 26 Dec: drops halved, about one knockout in seven
@@ -5739,7 +5756,7 @@ function drawGrannyAs(){
   // Roy 26 Dec (error launching Endless): a frame that isn't in her tables. She is put back to standing so the game goes on,
   // and the first time it happens a note says which move it was, so the cause can be found
   if (!F){ if (!drawGrannyAs.told){ drawGrannyAs.told = true; console.warn('granny frame', f, g.mode, g.kind);
-      try { fault('Granny frame ' + f + ' missing (' + g.mode + (g.kind ? ' ' + g.kind : '') + '). Carry on and tell Claude.'); setTimeout(() => { const fb = document.getElementById('fault'); if (fb) for (const p of [...fb.children]) if (p.textContent.startsWith('Granny frame')) p.remove(); }, 8000); } catch (_){} }
+      if (DEV) try { fault('Granny frame ' + f + ' missing (' + g.mode + (g.kind ? ' ' + g.kind : '') + '). Carry on and tell Claude.'); setTimeout(() => { const fb = document.getElementById('fault'); if (fb) for (const p of [...fb.children]) if (p.textContent.startsWith('Granny frame')) p.remove(); }, 8000); } catch (_){} }
     for (const p of ['it', 'phase', 'rt', 'dt', 'ct']) if (!Number.isFinite(g[p])) g[p] = 0;
     if (g.mode !== 'power'){ g.mode = 'idle'; g.it = 0; } f = GG.idle[0]; F = GF(f); }
   const k = KG * s * dpr, face = g.dir;
@@ -6589,7 +6606,7 @@ function renderStage(){
     const lv = rayLv(), n = rayCount(), need = rayNeed(lv);
     name = 'Ray gun';
     what = 'The alien drops his ray gun when he is beamed up. Collect ' + RAY_NEED + ' and it is hers on every level: hold the denture button and she fires at every foe in front of her, twice as hard as her dentures. A foe it finishes turns to goo. Each upgrade needs ' + RAY_STEP + ' more ray guns collected and ' + RAY_COIN + ' coins, and makes it 20% harder and 0.4 s quicker to recharge.';
-    if (rayUnlocked()) eqB = SETTINGS.get('ray') ? ['Switch off', 'rayoff'] : ['Switch on', 'rayon'];   // Roy's testing switch (DEV_TOOLS.md)
+    if (DEV && rayUnlocked()) eqB = SETTINGS.get('ray') ? ['Switch off', 'rayoff'] : ['Switch on', 'rayon'];   // Roy's testing switch (DEV_TOOLS.md)
     if (!rayUnlocked()){ lvT = 'Locked: ' + Math.min(n, RAY_NEED) + ' of ' + RAY_NEED + ' ray guns collected'; label = 'Locked'; }
     else if (lv >= UP_MAX){ lvT = 'Level 5 of 5. Recharges in ' + rayCd().toFixed(1) + ' s'; label = 'Maxed'; }
     else { lvT = (lv ? 'Level ' + lv + ' of ' + UP_MAX : 'Not upgraded yet') + '. ' + n + ' ray guns collected, level ' + (lv + 1) + ' needs ' + need;
@@ -6698,6 +6715,7 @@ function skipToBoss(){
   bruiser();
 }
 const toBoss = document.getElementById('toboss');
+if (!DEV) for (const id of ['toboss', 'slow', 'up-reset']){ const b = document.getElementById(id); if (b) b.style.display = 'none'; }   // Developer mode off: the testing buttons go
 if (toBoss){ toBoss.addEventListener('click', e => { e.stopPropagation(); skipToBoss(); }); toBoss.addEventListener('pointerup', e => e.stopPropagation()); toBoss.addEventListener('pointerdown', e => e.stopPropagation()); }
 gBar.innerHTML = '<i></i>'.repeat(G_HP);
 // after a Health upgrade: the bar grows, and she starts the next fight with the lot
@@ -7284,7 +7302,7 @@ tossBtn.addEventListener('pointerdown', e => { e.preventDefault(); tossBtn.class
 ['pointerup','pointercancel','pointerleave'].forEach(ev => tossBtn.addEventListener(ev, () => { tossBtn.classList.remove('on');
   if (tossHold >= 0){ const tap = performance.now() - tossHold < RAY_TAP * 1000; tossHold = -1; if (tap) press('toss'); } else rayLetGo(); }));
 // for trying the zimmer out: a tap on Granny's picture fills her rage meter
-gCard.addEventListener('pointerdown', () => { rage = 1; });
+gCard.addEventListener('pointerdown', () => { if (DEV) rage = 1; });
 
 // the block lasts as long as it is held
 function moveBtn(id, down, up){
