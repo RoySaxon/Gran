@@ -28,7 +28,7 @@
       return d0.call(this, im, sx, sy, sw, sh, dx, dy, dw, dh); }
     return d0.apply(this, arguments); }; })();
 // Roy 24 Dec: the main menu's picture follows the level the game will start on; fetched early, this way round's first
-try { var TU = localStorage.getItem('gvh-dev') === '0' && !sessionStorage.getItem('gvh-tut-seen'); var L4 = TU || /^[47]$/.test(localStorage.getItem('gvh-level') || ''); if (L4) document.documentElement.classList.add('lv4'); var LE = TU || localStorage.getItem('gvh-level') === '7'; if (LE) document.documentElement.classList.add('lve');
+try { var TU = localStorage.getItem('gvh-dev') === '0' && !localStorage.getItem('gvh-inreload'); var L4 = TU || /^[47]$/.test(localStorage.getItem('gvh-level') || ''); if (L4) document.documentElement.classList.add('lv4'); var LE = TU || localStorage.getItem('gvh-level') === '7'; if (LE) document.documentElement.classList.add('lve');
   var pl = document.createElement('link'); pl.rel = 'preload'; pl.as = 'image';
   pl.href = (LE ? 'titleE-' : L4 ? 'title4-' : 'title-') + (matchMedia('(orientation:portrait)').matches ? 'port' : 'land') + '.webp'; document.head.appendChild(pl); } catch (e) {}
 </script>
@@ -835,8 +835,12 @@ if (!DEV) document.documentElement.classList.add('nodev');
 let LEVEL = 1, ENDLESS = false; try { const lv = localStorage.getItem('gvh-level'); if (lv === '4') LEVEL = 4; if (lv === '7'){ LEVEL = 4; ENDLESS = true; } } catch (_){}
 // Roy 28 Dec: with developer mode off, the game opens on the tutorial in the scrapyard (Endless Hordes' street). The very first
 // time it can't be skipped; every launch after that it starts by itself with a Skip button back to the main menu. Once it's
-// over (or skipped) it doesn't come again until the game is next opened (sessionStorage)
-const TUT = (() => { if (DEV) return false; try { return !sessionStorage.getItem('gvh-tut-seen'); } catch (_){ return false; } })();
+// over (or skipped) it doesn't come again until the game is next opened. Roy 28 Dec (it didn't play): the game's own page
+// reloads (a change of level, back to playthrough 1, the end of the tutorial) leave a mark (gvh-inreload) so they don't count as
+// a launch; any other opening of the page does, on a Home Screen web app too, where the old per-session mark wasn't reliable
+const TUT = (() => { if (DEV) return false; try { return !localStorage.getItem('gvh-inreload'); } catch (_){ return false; } })();
+try { localStorage.removeItem('gvh-inreload'); } catch (_){}
+const inReload = () => { try { localStorage.setItem('gvh-inreload', '1'); } catch (_){} };
 const TUT_FIRST = TUT && (() => { try { return !localStorage.getItem('gvh-tut-done'); } catch (_){ return false; } })();
 if (TUT){ LEVEL = 4; ENDLESS = true; }
 // how the game is being played, for the tutorial's words: 'touch', 'keys' or 'pad' (the last one used wins)
@@ -1388,8 +1392,8 @@ const BADGES = [
   { k: 'end10',    name: 'Ten and Counting',    what: 'Clear wave 10 of Endless Hordes.',                         coins: 100, mark: '10', ico: 26 },
   { k: 'end25',    name: 'Bingo Night',         what: 'Clear wave 25 of Endless Hordes.',                         coins: 250, mark: '25', ico: 27 },
   { k: 'end50',    name: 'Still Standing',      what: 'Clear wave 50 of Endless Hordes.',                         coins: 500, mark: '50', ico: 28 },
-  // Roy 28 Dec: for finishing the tutorial. Its own icon to come from Roy; till then it borrows the crown
-  { k: 'respect',  name: 'Granny\u2019s Respect', what: 'Finish the tutorial.',                                     coins: 10, mark: 'R', ico: 0 }];
+  // Roy 28 Dec: for finishing the tutorial. Roy's icon, the 30th on the sheet
+  { k: 'respect',  name: 'Granny\u2019s Respect', what: 'Finish the tutorial.',                                     coins: 10, mark: 'R', ico: 29 }];
 // Roy 20 Dec: 15 badges and a fully upgraded zimmer strike unlock the ultimate weapon, the Tzar Bomba (it replaced the golden
 // desert eagle). It shows on the wall as a locked reward until then
 // the icons, cut from Roy's sheet (16 Dec): badges2.webp holds 7 across, the 22 in colour on rows 1 to 4 (the 22nd is the
@@ -1856,7 +1860,7 @@ const MENU = (() => {
     };
     G[1].push({ ty: 'punk', name: 'Punks', list: PUNK_NAMES, pic: 'face-punk-mick.webp', what: 'One in every wave. Headbutts or slashes with a broken bottle, and covers up from the bag more often than the lads do. Ducks under the jump kick, so sweep him, throw teeth or catch him mid-attack.', jab: 'Two chords, one bottle, no manners.' });
     G[1].push({ ty: 'chris', name: 'Big lads', list: CHRIS_NAMES, pic: 'face-big-chris.webp', what: 'Turn up from the second wave. Twice as tough and slower. Her bag bounces off his belly until a sweep kick knocks him off balance; a jump kick to the head always lands. Lashes with a chain, and his belly barge can only be stopped with the zimmer held up as a shield.', jab: 'Ten stone of belly and a chain to match.' });
-    const first = L => L.filter(e => e.boss).concat(L.filter(e => e.ty === 'c4alien'), L.filter(e => !e.boss && e.ty !== 'c4alien'));
+    const first = L => L.filter(e => e.boss).concat(L.filter(e => e.ty === 'c4wallace'), L.filter(e => e.ty === 'c4alien'), L.filter(e => !e.boss && e.ty !== 'c4alien' && e.ty !== 'c4wallace'));   // Roy 28 Dec: Wallace, a mini-boss, right under the boss
     G[1] = first(G[1]); G[4] = first(G[4]);
     G[7] = [{ note: 'Every foe from the riverside and the countryside, coming at her at random wave after wave.' }];   // Roy 27 Dec: no showcase here, just the note
     }
@@ -2019,7 +2023,7 @@ const MENU = (() => {
     // the level's pictures and cast are set up as the page loads, so a change of level always starts the page again
     // (Roy 21 Dec: picking Countryside before the first game left level 1's pictures in place). It opens on the menu
     // (Roy 22 Dec: and it goes straight into that level, not back to the main menu)
-    if (n !== was){ leaving = true; try { localStorage.setItem('gvh-autoplay', '1'); } catch (_){} BLACK.cut(() => location.reload(), { hold: 600 }); return; }
+    if (n !== was){ leaving = true; try { localStorage.setItem('gvh-autoplay', '1'); } catch (_){} inReload(); BLACK.cut(() => location.reload(), { hold: 600 }); return; }
     play();
   }
   function play(){
@@ -2034,7 +2038,7 @@ const MENU = (() => {
   const lb = document.getElementById('m-lap1'); let lArm = 0;
   if (lb) lb.addEventListener('click', e => { e.stopPropagation();
     if (Date.now() - lArm > 3000){ lArm = Date.now(); lb.textContent = 'Tap again to reset'; setTimeout(() => { if (Date.now() - lArm >= 3000) lb.textContent = 'Back to playthrough 1'; }, 3100); return; }
-    RUN.save({ lap: 0, lap4: 0, won: 0, wave: 0, boss: 0, hp: 0, tries: 0 }); lb.textContent = 'Done'; leaving = true; setTimeout(() => location.reload(), 450); });
+    RUN.save({ lap: 0, lap4: 0, won: 0, wave: 0, boss: 0, hp: 0, tries: 0 }); lb.textContent = 'Done'; leaving = true; inReload(); setTimeout(() => location.reload(), 450); });
   // Roy 28 Dec: Developer mode on or off, in place of the old Reset game. Two taps either way. Off: everything earned is wiped
   // (coins, upgrades, badges, collectibles, ray guns, playthroughs, best wave) and every lock is back with its real condition,
   // as for a new player. On: the testing tools come back with 10,000 coins, and what's been earned meanwhile stays
@@ -4318,7 +4322,7 @@ function goonStep(g, dt){
     if (T.ranged && o.clip === 'jab' && !o.punched && f >= T.release){ o.punched = true; throwCan(o); }
     // the alien's probe: two jabs at waist height while she's within reach
     if (o.clip === 'probe' && T.probeAt) T.probeAt.forEach((at, i) => { if (f - 7000 >= at && !(o.pk & (1 << i))){ o.pk |= 1 << i;
-      if (Math.abs(g.x - o.x) < 175 && (g.x - o.x) * o.face > -20){ const r = grannyHurt(o, { dmg: ST(o).hurt * 0.6, combo: i > 0 }); if (r === true){ shake = 0.06; spark = { x: o.x + o.face * 120, y: FEET.goon - T.top * 0.45, t: 0 }; } } } });
+      if (Math.abs(g.x - o.x) < 175 && (g.x - o.x) * o.face > -20){ const r = o.counterProbe && i > 0 ? false : grannyHurt(o, { dmg: o.counterProbe ? KEV_HOP.hurt * G_HP : ST(o).hurt * 0.6, combo: i > 0 }); /* the counter's is one jab, a twentieth of her full health */ if (r === true){ shake = 0.06; spark = { x: o.x + o.face * 120, y: FEET.goon - T.top * 0.45, t: 0 }; } } } });
     if (o.clip === 'backfire' && !o.punched && f >= T.bfHit){ o.punched = true; cans.push({ o, x: o.x + o.face * 25, y: FEET.goon - T.top * 0.78, vx: -o.face * 160, vy: -380, a: 0, live: false, bounces: 0, fade: 1, shot: 'band' }); o.hp = Math.min(T.die - 0.5, o.hp + 1); o.ohHp = o.hp - 1; sfx('s_can_ping', { vary: 0.08, gap: 0 }); shake = Math.max(shake, 0.06); }
     // his jab lands if she is still within reach when his arm is at full stretch
     // the goose's charge smacks her twice (Roy 22 Dec): the second blow lands even though she is still reeling from the first
@@ -4499,7 +4503,7 @@ function canMan(g, o, dt){
   // and once settled he stays a little while, unless she is right on him or he's at the edge of the screen
   const settled = o.modeT < CAN.dwell * (o.t.alien ? KEV.dwell : 1);
   // the alien jabs her with his probe if she gets right up close, then backs off again
-  if (o.t.probeAt && gap < 185 && granny.safe <= 0 && !(granny.mode === 'clip' && granny.kind === 'hurt') && (o.probeT || 0) <= 0){ o.pk = 0; o.probeT = KEV.probe; playClip('probe', 'guard'); sfx('s_whoosh', { x: o.x, vary: 0.1, rate: 1.3 }); return; }
+  if (o.t.probeAt && gap < 185 && granny.safe <= 0 && !(granny.mode === 'clip' && granny.kind === 'hurt') && (o.probeT || 0) <= 0){ o.pk = 0; o.counterProbe = false; o.probeT = KEV.probe; playClip('probe', 'guard'); sfx('s_whoosh', { x: o.x, vary: 0.1, rate: 1.3 }); return; }
   o.probeT = Math.max(0, (o.probeT || 0) - dt);
   if ((gap < CAN.near * (settled ? 0.5 : 0.8) && !cornered) || (gap > CAN.far + 80 && !settled) || o.x < camX + 30 || o.x > camX + viewW - 30){ playClip('lower', 'walk'); return; }
   if (o.jabT <= 0 && granny.safe <= 0 && !(granny.mode === 'clip' && granny.kind === 'hurt') && canToss(o)){ o.tell = 0.45; o.punched = false; playClip(o.t.SEQ.backfire && Math.random() < 0.22 ? 'backfire' : 'jab', 'guard'); return; }
@@ -4521,19 +4525,20 @@ function throwCan(o){
 // the zap: on past anyone it misses; a foe in its path is caught now and then (Roy: by accident), and one it finishes off
 // turns into a pile of steaming green goo. Her block stops it; jumping or the low spin lets it past
 const ZAP = { speed: 1050, stray: 0.35, range: 1400 }, BEAM_T = 3.4, GOO_T = 4;
+const KEV_ZAP = { her: 0.1, foe: 0.2 };
 function zapFly(c, i, dt){
   c.x += c.vx * dt; c.a += dt; const g = granny;
   if (Math.abs(c.x - c.o.x) > ZAP.range || c.x < -200 || c.x > BG_W + 200){ cans.splice(i, 1); return; }
   for (const q of goons){
     if (q === c.o || c.passed.has(q) || !goonStanding(q) || Math.abs(q.x - c.x) > 40) continue;
     c.passed.add(q); if (Math.random() >= ZAP.stray) continue;
-    const keep = goon; goon = q; hitGoon(q, 'swing', 1, ST(c.o).hurt * 1.2 * Math.pow(LAP.stat, lap), true); goon = keep;
+    const keep = goon; goon = q; hitGoon(q, 'swing', 1, q.t.die * KEV_ZAP.foe * Math.pow(LAP.stat, lap), true); goon = keep;   // Roy 28 Dec: a fifth of the foe's full health
     spark = { x: c.x, y: c.y, t: 0 }; zapFx.push({ x: c.x, y: c.y, t: 0 }); sfx('s_splat_small', { x: c.x, rate: 1.6, gap: 0 });
     if (q.hp >= q.t.die){ q.mode = 'goo'; q.bt = 0; sfx('s_splat_big', { x: q.x, rate: 0.8, gap: 0 }); sfx('sat_squelch', { x: q.x, at: 0.2, gap: 0 }); }
     cans.splice(i, 1); return;
   }
   if (c.live && Math.abs(c.x - g.x) < 42){
-    c.live = false; const r = grannyHurt(c.o, { dmg: ST(c.o).hurt, how: 'can', x: c.x - Math.sign(c.vx) * 200 });
+    c.live = false; const r = grannyHurt(c.o, { dmg: KEV_ZAP.her * G_HP, how: 'can', x: c.x - Math.sign(c.vx) * 200 });   // Roy 28 Dec: a tenth of her full health
     if (r === true || r === 'blocked'){ spark = { x: c.x, y: c.y, t: 0 }; zapFx.push({ x: c.x, y: c.y, t: 0 }); cans.splice(i, 1); return; }
   }
 }
@@ -4771,7 +4776,7 @@ const TUTOR = (() => {
     setTimeout(() => { const b = box(); b.classList.add('big', 'ok'); b.innerHTML = 'Congratulations, you earned Granny\u2019s respect<small>Granny\u2019s Respect badge, 10 coins</small>'; sfx('s_tada', { gap: 0 }); BADGE.earn('respect'); }, 900);
     setTimeout(leave, 5200);
   }
-  function leave(){ over = true; try { sessionStorage.setItem('gvh-tut-seen', '1'); } catch (_){} rayLent = false;
+  function leave(){ over = true; inReload(); rayLent = false;
     BLACK.cut ? BLACK.cut(() => location.reload(), { hold: 400 }) : location.reload(); }
   return { step, won, leave, get on(){ return !!(wave && wave.tut); } };
 })();
@@ -5915,7 +5920,11 @@ const DODGE = {"frames":[[3818,1546,272,341,-136.8,-341.2],[0,1901,269,341,-136.
    forth). Each starts as her move starts, if they're in its reach, and only that move misses them: anything else she does
    lands as usual, and a blow that lands cuts the dodge short. Sized to each foe's own stance frame, on every level they're on */
 const DODGE_IMG = ENDLESS ? 'dodgeE' : 'dodge';
-const DODGE_T = { her: { sp: 1, move: 'kick' }, stag: { sp: 1.45, move: 'jump' }, kev: { sp: 1.25, move: 'swing', fly: 160 } };
+const DODGE_T = { her: { sp: 1, move: 'kick' }, stag: { sp: 1.45, move: 'jump' }, kev: { sp: 2.2, move: 'swing', fly: 160 } };
+/* Roy 28 Dec: Kev's hop away is quicker, and the clip stops once he's landed: he walks on from there. About one time in three he
+   counters: a moment's pause, then he hops straight back in, as quick as he went, and probes her for 5% of her full health.
+   land: the source frame his hop away has landed by; back, home: the hop back in */
+const KEV_HOP = { land: 26, back: 43, home: 59, counter: 0.3, pause: 0.35, hurt: 0.05 };
 const dodgeKey = o => o.t === TYPES.her ? 'her' : o.t === TYPES.c4stag ? 'stag' : o.t === TYPES.c4alien ? 'kev' : null;
 /* Roy 28 Dec: the stag lad ducks quicker, stays down until her jump kick is over, then comes up quicker (his clip's lowest
    picture is source frame 35) */
@@ -5924,6 +5933,9 @@ function dodgeSrc(o){ const C = DODGE.clips[o.dodge.k], F = C.f, now = performan
   if (o.dodge.k === 'stag'){ const D = STAG_DUCK, a = F[0], z = F[F.length - 1];
     if (!o.dodge.upT) return a + (D.bottom - a) * Math.min(1, t / D.down);
     return D.bottom + (z - D.bottom) * Math.min(1, (now - o.dodge.upT) / 1000 / D.up); }
+  if (o.dodge.k === 'kev'){ const d = o.dodge, sp = 24 * DODGE_T.kev.sp;
+    if (d.backT) return Math.min(KEV_HOP.home, KEV_HOP.back + (now - d.backT) / 1000 * sp);
+    return Math.min(KEV_HOP.land, F[0] + t * sp); }
   return F[0] + t * 24 * DODGE_T[o.dodge.k].sp; }
 function dodgeStart(move){
   if (!imgs[DODGE_IMG]) return;
@@ -5941,8 +5953,17 @@ function dodgeStep(o){   // true while the dodge runs (the foe does nothing else
   const k = o.dodge.k, C = DODGE.clips[k];
   if (k === 'stag' && !o.dodge.upT){ const t = (performance.now() - o.dodge.t0) / 1000, g = granny, kicking = g.mode === 'clip' && g.kind === 'jump';
     if (t >= STAG_DUCK.down && (!kicking || t > STAG_DUCK.max)) o.dodge.upT = performance.now(); }   // up again once her jump kick is done
+  if (k === 'kev'){ const d = o.dodge, now = performance.now();
+    if (!d.backT && dodgeSrc(o) >= KEV_HOP.land){
+      if (d.counter === undefined) d.counter = Math.random() < KEV_HOP.counter;
+      if (!d.counter){ o.x = d.x0 + d.dir * DODGE_T.kev.fly; o.dodge = null; o.mode = 'walk'; o.gt = 0; o.modeT = 0; return false; }   // landed: on he walks
+      if (!d.waitT) d.waitT = now;
+      if (now - d.waitT >= KEV_HOP.pause * 1000){ d.backT = now; sfx('s_whoosh', { x: o.x, vol: 0.5, gap: 0.1 }); } }
+    if (d.backT && dodgeSrc(o) >= KEV_HOP.home){   // back in front of her: the probe
+      o.x = d.x0; o.dodge = null; o.gt = 0; o.face = granny.x >= o.x ? 1 : -1; o.pk = 0; o.probeT = KEV.probe; o.counterProbe = true;
+      const keep = goon; goon = o; playClip('probe', 'guard'); goon = keep; sfx('s_whoosh', { x: o.x, vary: 0.1, gap: 0 }); return true; } }
   const src = dodgeSrc(o);
-  if (src >= C.f[C.f.length - 1] + (k === 'stag' ? 0 : 1)){ o.dodge = null; o.gt = 0; return false; }
+  if (k !== 'kev' && src >= C.f[C.f.length - 1] + (k === 'stag' ? 0 : 1)){ o.dodge = null; o.gt = 0; return false; }
   if (DODGE_T[k].fly){ const ez = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };   // back on the first hop, forward on the second
     o.x = o.dodge.x0 + o.dodge.dir * DODGE_T[k].fly * (ez((src - 11) / 14) - ez((src - 43) / 16)); }
   return true;
