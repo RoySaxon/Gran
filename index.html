@@ -4818,6 +4818,16 @@ const TUTOR = (() => {
     BLACK.cut ? BLACK.cut(() => location.reload(), { hold: 400 }) : location.reload(); }
   return { step, won, leave, get on(){ return !!(wave && wave.tut); } };
 })();
+// Roy 28 Dec (the tutorial didn't come first): a Home Screen web app on an iPhone isn't started again when it's opened from the
+// Home Screen, it's woken where it was left. So with developer mode off, coming back after two minutes or more away to the menu
+// (no game going) counts as a launch, and the tutorial starts over the top as it does when the game is first opened
+(() => { if (DEV) return; let goneAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden){ goneAt = Date.now(); return; }
+    if (goneAt && Date.now() - goneAt >= 120000 && !gameOn){ try { localStorage.removeItem('gvh-inreload'); } catch (_){} location.reload(); }
+    goneAt = 0; });
+  window.addEventListener('pageshow', e => { if (e.persisted && !gameOn) location.reload(); });
+})();
 function walWave(i){
   if (!(LEVEL === 4 || ENDLESS) || !wal) return;   // (the first wave is set up before this part of the page has run: see below)
   if (i === 0){ for (const k in WAL_PLAN) delete WAL_PLAN[k]; wal.dead = false; wal.hp = WAL.hp; }
