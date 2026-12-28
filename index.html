@@ -1132,7 +1132,7 @@ const PUNKM = {"SC":0.6,"frames":[[0,0,0,118,215,-43.2,-216.6],[0,120,0,124,215,
 const PUNK = { K: 1.1, duck: 0.55, slash: 0.5 };
 { const q = PUNKM.frames[PUNKM.types.punk.guard[0]], sc = PUNKM.SC; C4.foes.punk = [0, 0, q[3] / sc, q[4] / sc, -q[5] / sc];
   const T = TYPES.punk = puppet('punk', PUNKM, 'punk-', { kind: 'man', K: PUNK.K, reach: 120 }), C = PUNKM.types.punk, rr = (n, L) => range(n, n + L.length - 1);
-  T.SEQ.startle = rr(10000, C.hurt); T.SEQ.slash = rr(14000, C.slash);   // Roy 27 Dec: his own hurt clip T.SEQ.duck = rr(15000, C.duck); T.SEQ.pblock = rr(16000, C.block);
+  T.SEQ.startle = rr(10000, C.hurt); T.SEQ.slash = rr(14000, C.slash); T.SEQ.duck = rr(15000, C.duck); T.SEQ.pblock = rr(16000, C.block);   // Roy 27 Dec: his own hurt clip (28 Dec: an old note here had hidden the duck and block)
   T.SEQ.die = T.SEQ.kickedDie = T.SEQ.sweepDie = rr(13000, C.ko); const lie = 13000 + C.ko.length - 1; T.LIE = { die: lie, kickedDie: lie, sweepDie: lie }; T.lieEnd = lie;
   T.GUARD_AT.slash = T.GUARD_AT.duck = T.GUARD_AT.pblock = T.guard[0];
   const j = T.jabLands; T.jabLands = f => f >= 14000 ? f >= 14000 + C.slashLand : j(f);
@@ -1744,7 +1744,7 @@ const MENU = (() => {
   if (vtog) vtog.addEventListener('click', () => { SETTINGS.set('vib', !SETTINGS.get('vib')); showVib(); HAPTIC.go('hurt'); });
   let subBack = null;   // Settings or Upgrades opened from the pause menu: Back goes back to the game, still paused
   // Controls, Upgrades and Collectibles open from Info (Roy, 16 Dec), so their Back goes to Info; the rest go to the main menu
-  const PARENT = {};   // Roy 24 Dec: every screen opens from the Menu column, so Back always goes to the main menu let cur = 'main';
+  const PARENT = {}; let cur = 'main';   // Roy 24 Dec: every screen opens from the Menu column, so Back always goes to the main menu
   PARENT.enemies = 'info';   // Roy 26 Dec: Enemies opens from Info, so its Back goes there
   function go(name){
     if (name === 'back') name = subBack ? 'main' : (PARENT[cur] || 'main');
@@ -4684,7 +4684,7 @@ function drawWalTag(dt){
 }
 // the alien, out: drops a shower of coins and is beamed up, his cap left spinning by his ray gun
 function alienGone(o){
-  o.mode = 'beam'; o.bt = 0; dropCoins(o.x, 8 * coinMul()); rayPicks.push({ x: o.x + o.face * 95, t: 0, at: BEAM_T * 0.6 }); if (bossLost > 0) heartPicks.push({ x: o.x - o.face * 95, t: 0, at: BEAM_T * 0.6 });   // his gun stays behind for her BADGE.earn('alien'); sfx('s_heal', { x: o.x, rate: 0.7, gap: 0 }); sfx('s_whoosh_big', { x: o.x, at: 0.4, rate: 0.6, gap: 0 });
+  o.mode = 'beam'; o.bt = 0; dropCoins(o.x, 8 * coinMul()); rayPicks.push({ x: o.x + o.face * 95, t: 0, at: BEAM_T * 0.6 }); if (bossLost > 0) heartPicks.push({ x: o.x - o.face * 95, t: 0, at: BEAM_T * 0.6 }); BADGE.earn('alien'); sfx('s_heal', { x: o.x, rate: 0.7, gap: 0 }); sfx('s_whoosh_big', { x: o.x, at: 0.4, rate: 0.6, gap: 0 });   // his gun stays behind for her (28 Dec: this note had hidden his badge and sounds)
 }
 // Jimmy's dung pat: thrown off his rake in an arc at where she's heading
 function dungThrow(b, g){
@@ -5285,7 +5285,7 @@ function hitBoss(n, opt = {}){
     return false;
   }
   const before = b.hp;
-  b.hp = Math.min(BOSS.hp, b.hp + n * (opt.mult || 1) * (JIMB && jimOnFoot() && JT2() ? JIM2.tough : trevOn() ? TREV.tough : 1));   // on foot he takes 70% (Roy 26 Dec: tougher) b.flash = BOSS.flash; b.hitT = performance.now(); comboHit();
+  b.hp = Math.min(BOSS.hp, b.hp + n * (opt.mult || 1) * (JIMB && jimOnFoot() && JT2() ? JIM2.tough : trevOn() ? TREV.tough : 1)); b.flash = BOSS.flash; b.hitT = performance.now(); comboHit();   // on foot he takes 70% (Roy 26 Dec: tougher). 28 Dec: this note had hidden the flash, the hit time and the combo count since 26 Dec
   if (n === 1) rage = Math.min(1, rage + RAGE_GIVE);
   freeze = Math.max(freeze, 0.05);
   if (b.hp >= BOSS.hp){ HAPTIC.go('boss'); b.dead = true; b.face = granny.x > b.x ? 1 : -1; bPlay('fall'); freeze = 0.15; shake = 0.35; shocks.length = 0; dropCoins(b.x, BOSS.coinsLast * coinMul()); return true; }
