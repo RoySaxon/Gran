@@ -14,5 +14,6 @@ Every switch, shortcut and test button that is only there for Roy's testing. Eac
 10. Slow-mo button (top bar, `#slow`).
 11. Tap on Granny's picture fills her meter (for trying the zimmer strike and the bomb).
 12. The red "Granny frame … missing" note (a safety net for a frame error that couldn't be reproduced): keep the fallback, drop the note.
+13. STAN_TEST (const, true): Endless opens with a test wave of Scrapyard Stan alone, where neither he nor Granny loses health and every third blow knocks him down, plus the "Skip test wave" button (top middle, `#stanskip`) that starts the real waves. Take out STAN_TEST, `stanTest`, `stanSkip`/`stanSkipBtn`, the `o.test` lines in `hitGoon` and Granny's damage, and the `#stanskip` style. If Stan is to stay in Endless, add him to the Endless pool (`waveListE`) instead.
 
 Also before release, not developer tools: fill in COFFEE_URL. (Roy 26 Dec: the Pleasureland sign and the coin stay as they are.)
