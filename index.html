@@ -2622,7 +2622,7 @@ function enlist(o){   // the next goon of the wave takes this slot
     for (; j < L.length; j++) if (L[j].k !== 'third' && !on.includes(L[j].name)){ [L[i], L[j]] = [L[j], L[i]]; break; }
     if (j >= L.length) return false;
   }
-  if (ENDLESS && SHEETS_READY && entrySheets(L[i]).some(n => !imgs[n])){   // his pictures aren't in yet: he waits (with the loading screen if the street is empty)
+  if (SHEETS_READY && entrySheets(L[i]).some(n => !imgs[n])){   // Roy 28 Dec: on every level, a foe whose pictures aren't in yet waits for them   // his pictures aren't in yet: he waits (with the loading screen if the street is empty)
     if (!goons.some(q => q !== o && goonStanding(q))) LOADING.show(900);
     loadList(GOON_LIST.filter(([n]) => entrySheets(L[i]).includes(n))).then(() => LOADING.hide(), () => LOADING.hide()); return false; }
   const w = wave.list[wave.next++]; o.t = TYPES[w.ty] || TYPES[w.k]; o.kind = w.k; o.name = w.name; o.pic = w.pic; o.w = w;
@@ -4575,9 +4575,7 @@ var WALS = WAL.H / 401;   // street pixels for each pixel of his clips (Roy 27 D
   TYPES.c4wallace = puppet('wallace', M, 'wallace', { kind: 'man', K: WALS, reach: 120 }); }
 var wal = { mode: 'off', x: 0, face: 1, ct: 0, hp: WAL.hp, dead: false, on: false, fl: 0, shot: 0, name: 'Wallace', t: { half: WAL.half } };
 wal.wait = rnd(WAL.first[0], WAL.first[1]);
-if (LEVEL === 4 || ENDLESS){ const im = new Image(); im.decoding = 'async';
-  im.onload = () => (window.createImageBitmap ? createImageBitmap(im).then(b => b.width ? b : im, () => im) : Promise.resolve(im)).then(v => { imgs.wallace = v; });
-  im.src = 'wallace.webp'; }
+// his sheet loads with the rest before play (gameReady, at the foot of the page)
 var WAL_PLAN = {};
 function walWave(i){
   if (!(LEVEL === 4 || ENDLESS) || !wal) return;   // (the first wave is set up before this part of the page has run: see below)
@@ -7273,6 +7271,7 @@ slowBtn.addEventListener('click', () => { slow = !slow; slowBtn.setAttribute('ar
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
   .then(r => { const tryWarm = () => { if (!gameOn || document.getElementById('intro') || document.getElementById('bpage')) return setTimeout(tryWarm, 10000);
     try { (navigator.serviceWorker.controller || r.active).postMessage('warm'); } catch (_){} }; setTimeout(tryWarm, 30000); }).catch(() => {});
+const FACE_KEEP = [];   // the portraits, held so they stay ready for the row top right
 const gameReady = INTRO.go.then(() => Promise.all((LEVEL === 4 ? ['bird', 'pickups', 'teeth', 'zimmer'] : ['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer']).concat(   // Roy 25 Dec (freezes): the riverside's own pictures only on the riverside
 LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4-shots', 'c4-inn', 'c4-zap', 'c4-fence', 'dung-splats'].filter(n => ENDLESS ? (n !== 'c4-geese' && n !== 'c4-inn') : n !== 'c4-fence').concat(C4M_FOES.map(i => 'c4m-' + i)) : []).map(n => load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (n.startsWith('c4m-') ? C4M_V : (ENDLESS && ESRC[n] ? '?v=e2' : '')))).concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp'))).concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
     .concat(Array.from({ length: GG2.sheets }, (_, i) => load('grannyB' + i, 'gB3-' + i + '.webp')))
@@ -7280,9 +7279,18 @@ LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foe
     .concat(Array.from({ length: GG3.sheets }, (_, i) => load('grannyC' + i, 'gC2-' + i + '.webp')))
     .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: GV3.sheets }, (_, i) => load('goonw' + i, 'vB2-' + i + '.webp')))
     .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: FV.sheets }, (_, i) => load('fgoon' + i, 'fA2-' + i + '.webp')))
-    .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: CV.sheets }, (_, i) => load('cgoon' + i, 'cA-' + i + '.webp')))))
+    .concat(LEVEL === 4 && !ENDLESS ? [] : Array.from({ length: CV.sheets }, (_, i) => load('cgoon' + i, 'cA-' + i + '.webp')))
+    // Roy 28 Dec (the punk and the big lad invisible on a first load): their sheets were never on this list, so they only came in
+    // later by other routes. Now the game waits for them like everyone else's, and for Wallace's, and fetches the portraits too
+    .concat(LEVEL === 4 && !ENDLESS ? [] : [load('chris-0', 'chris-0.webp'), load('punk-0', 'punk-0.webp')])
+    .concat(LEVEL === 4 || ENDLESS ? [load('wallace', 'wallace.webp')] : [])
+    .concat(facePics().map(src => new Promise(ok => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = src; FACE_KEEP.push(i); })))))
   .then(() => { MUSIC.warm('waves'); warmUp(); MUSIC.preload(); });
 INTRO.wait(gameReady);
+function facePics(){ const out = new Set();
+  if (LEVEL !== 4 || ENDLESS){ for (const k of ['him', 'her', 'third']) for (const e of (ROSTER[k] || [])) out.add(e[1]); for (const n in LAD_FACE) out.add('face-' + LAD_FACE[n] + '.webp'); }
+  if (LEVEL === 4 || ENDLESS) for (const k in ROSTER4) for (const [n, t] of ROSTER4[k]) out.add(face4(n, t));
+  return [...out]; }
 Promise.all([gameReady, INTRO.done])
   .then(() => { document.getElementById('load').remove(); gameOn = true; freshUpg(true); pickUp(); requestAnimationFrame(tick); })
   .catch(e => { document.getElementById('lt').textContent = 'The pictures did not load (' + ((e && e.message) || e) + '). Try reopening the page.'; });
