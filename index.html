@@ -4783,9 +4783,11 @@ const TUTOR = (() => {
 function walWave(i){
   if (!(LEVEL === 4 || ENDLESS) || !wal) return;   // (the first wave is set up before this part of the page has run: see below)
   if (i === 0){ for (const k in WAL_PLAN) delete WAL_PLAN[k]; wal.dead = false; wal.hp = WAL.hp; }
-  if (ENDLESS){ const b = Math.floor(i / WAL.endEvery);
-    if (WAL_PLAN[b] === undefined) WAL_PLAN[b] = b * WAL.endEvery + WAL.endEvery - 1;   // Roy 28 Dec: once every four waves, like clockwork (waves 4, 8, 12 and on)
-    wal.on = WAL_PLAN[b] === i && !(TUT && i === 0); if (wal.on){ wal.dead = false; wal.hp = WAL.hp; } }
+  // Roy 28 Dec: in Endless he comes on wave 4 and stays through four waves (walking off to reload and back, his health carrying
+  // over), or until he's beaten; then four waves without him, and back for the next four (waves 4 to 7, 12 to 15, 20 to 23 ...)
+  if (ENDLESS){ const k = i - (WAL.endEvery - 1), on = k >= 0 && k % (WAL.endEvery * 2) < WAL.endEvery && !(TUT && i === 0);
+    if (on && k % (WAL.endEvery * 2) === 0){ wal.dead = false; wal.hp = WAL.hp; }   // a new visit: fresh, whatever became of him last time
+    wal.on = on && !wal.dead; }
   else wal.on = true;
   if (wal.mode !== 'off' && wal.mode !== 'down') walLeave();
   wal.wait = rnd(WAL.first[0], WAL.first[1]);
