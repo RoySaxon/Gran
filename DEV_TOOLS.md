@@ -18,4 +18,6 @@ All of them follow Developer mode (the `DEV` const, from the `gvh-dev` setting),
 12. The red "Granny frame … missing" note (a safety net for a frame error that couldn't be reproduced): keep the fallback, drop the note.
 13. SANDBOX (const, DEV): Endless wave 1 is a test wave. Roy 28 Dec: empty for now, he skips it (`sandboxList` returns nothing; the code for a sandbox with one of each kind of foe in turn, four rounds, two on the street at a time, is kept under it). Nobody loses health from the foes; every third blow knocks a foe down and his second knockdown sends him off for the next kind. "Skip test wave" (top middle, `#sbskip`) starts the real waves. Take out SANDBOX, `sandboxOn`, `sandboxList`, `sandboxSkip`/`sandboxSkipBtn`, the `#sbskip` style, the `test` checks in newWave, enlist, grannyHurt0 and hitGoon, and the "Test wave" label in the HUD. (Scrapyard Stan, who used to be the only foe here, is out of the game and archived outside the repo.)
 
+Not a developer tool: the tutorial (`TUT`, `TUTOR`) runs only with Developer mode off, and stays in the release.
+
 Also before release, not developer tools: fill in COFFEE_URL. (Roy 26 Dec: the Pleasureland sign and the coin stay as they are.)

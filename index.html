@@ -28,7 +28,7 @@
       return d0.call(this, im, sx, sy, sw, sh, dx, dy, dw, dh); }
     return d0.apply(this, arguments); }; })();
 // Roy 24 Dec: the main menu's picture follows the level the game will start on; fetched early, this way round's first
-try { var L4 = /^[47]$/.test(localStorage.getItem('gvh-level') || ''); if (L4) document.documentElement.classList.add('lv4'); var LE = localStorage.getItem('gvh-level') === '7'; if (LE) document.documentElement.classList.add('lve');
+try { var TU = localStorage.getItem('gvh-dev') === '0' && !sessionStorage.getItem('gvh-tut-seen'); var L4 = TU || /^[47]$/.test(localStorage.getItem('gvh-level') || ''); if (L4) document.documentElement.classList.add('lv4'); var LE = TU || localStorage.getItem('gvh-level') === '7'; if (LE) document.documentElement.classList.add('lve');
   var pl = document.createElement('link'); pl.rel = 'preload'; pl.as = 'image';
   pl.href = (LE ? 'titleE-' : L4 ? 'title4-' : 'title-') + (matchMedia('(orientation:portrait)').matches ? 'port' : 'land') + '.webp'; document.head.appendChild(pl); } catch (e) {}
 </script>
@@ -193,7 +193,10 @@ body.boss #hearts,body.endless #hearts{display:flex}   /* Roy 25 Dec: three hear
 #snd .x{display:none}#snd[aria-pressed=false] span::after{content:' off'}#snd[aria-pressed=false] .x{display:inline}#snd[aria-pressed=false] .w{display:none}#snd[aria-pressed=false]{color:#ff8a7a}
 #toboss{pointer-events:auto;touch-action:manipulation;min-height:40px;font:inherit;font-size:13px;color:#ffcf4a;cursor:pointer;white-space:nowrap}
 body.boss #toboss,body.endless #toboss{display:none}
-.nodev #toboss,.nodev #slow,.nodev #up-reset,.nodev #sbskip{display:none!important}
+#tutp{position:fixed;z-index:31;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translateX(-50%);max-width:min(560px,86vw);padding:10px 18px;border-radius:14px;background:rgba(20,10,40,.82);border:2px solid #ffcf4a;color:#fff;font:700 17px/1.3 'Baloo 2',system-ui,sans-serif;text-align:center;pointer-events:none;transition:background .25s,border-color .25s}
+#tutp.ok{background:rgba(30,110,40,.88);border-color:#9fe870}#tutp small{display:block;font-weight:600;font-size:13px;opacity:.8;margin-top:2px}
+#tutp.big{top:38%;font-size:22px;padding:16px 24px}
+.nodev #toboss,.nodev #slow,.nodev #up-reset{display:none!important}
 #slow[aria-pressed=true]{background:#ffcf4a;color:#2a1450;border-color:#ffcf4a}
 #left{display:flex;flex-direction:column;gap:6px}
 #loot{display:flex;gap:6px;z-index:5;pointer-events:none}
@@ -830,6 +833,14 @@ const BG_W = 12 * 1070, BG_H = 724;   // the street runs for twelve lamp-to-lamp
 const DEV = (() => { try { return localStorage.getItem('gvh-dev') !== '0'; } catch (_){ return true; } })();
 if (!DEV) document.documentElement.classList.add('nodev');
 let LEVEL = 1, ENDLESS = false; try { const lv = localStorage.getItem('gvh-level'); if (lv === '4') LEVEL = 4; if (lv === '7'){ LEVEL = 4; ENDLESS = true; } } catch (_){}
+// Roy 28 Dec: with developer mode off, the game opens on the tutorial in the scrapyard (Endless Hordes' street). The very first
+// time it can't be skipped; every launch after that it starts by itself with a Skip button back to the main menu. Once it's
+// over (or skipped) it doesn't come again until the game is next opened (sessionStorage)
+const TUT = (() => { if (DEV) return false; try { return !sessionStorage.getItem('gvh-tut-seen'); } catch (_){ return false; } })();
+const TUT_FIRST = TUT && (() => { try { return !localStorage.getItem('gvh-tut-done'); } catch (_){ return false; } })();
+if (TUT){ LEVEL = 4; ENDLESS = true; }
+// how the game is being played, for the tutorial's words: 'touch', 'keys' or 'pad' (the last one used wins)
+let INPUT_VIA = (navigator.maxTouchPoints > 0 || 'ontouchstart' in window) ? 'touch' : 'keys';
 // Roy 25 Dec, Endless Hordes (the bonus level, '7' on the levels screen): waves without end, drawn from every foe met so far,
 // harder and paying more coins each wave, with now and then a boss dropping in while the wave carries on. Until Roy's Blackpool
 // scrapyard art comes in, it runs on the countryside's pictures. It unlocks once the game has been beaten twice (the last
@@ -1373,7 +1384,9 @@ const BADGES = [
   { k: 'alien',    name: 'Close Encounter',     what: 'Send the alien back where he came from.',                  coins: 150, mark: 'UFO', ico: 25 },
   { k: 'end10',    name: 'Ten and Counting',    what: 'Clear wave 10 of Endless Hordes.',                         coins: 100, mark: '10', ico: 26 },
   { k: 'end25',    name: 'Bingo Night',         what: 'Clear wave 25 of Endless Hordes.',                         coins: 250, mark: '25', ico: 27 },
-  { k: 'end50',    name: 'Still Standing',      what: 'Clear wave 50 of Endless Hordes.',                         coins: 500, mark: '50', ico: 28 }];
+  { k: 'end50',    name: 'Still Standing',      what: 'Clear wave 50 of Endless Hordes.',                         coins: 500, mark: '50', ico: 28 },
+  // Roy 28 Dec: for finishing the tutorial. Its own icon to come from Roy; till then it borrows the crown
+  { k: 'respect',  name: 'Granny\u2019s Respect', what: 'Finish the tutorial.',                                     coins: 10, mark: 'R', ico: 0 }];
 // Roy 20 Dec: 15 badges and a fully upgraded zimmer strike unlock the ultimate weapon, the Tzar Bomba (it replaced the golden
 // desert eagle). It shows on the wall as a locked reward until then
 // the icons, cut from Roy's sheet (16 Dec): badges2.webp holds 7 across, the 22 in colour on rows 1 to 4 (the 22nd is the
@@ -1439,6 +1452,7 @@ const BADGE = (() => {
     return true;
   }
   return {
+    earn,
     // test switch only: lock a badge again, taking back its coins, and keep the sweep from giving it straight back
     unearn(k){ const b = BADGES.find(x => x.k === k); if (!b || !v.got[k]) return; delete v.got[k]; delete v.seen[k]; offT.add(k); save(); setHaul('penny', Math.max(0, haul.penny - b.coins)); },
     earnTest(k){ offT.delete(k); return earn(k); },
@@ -1750,7 +1764,7 @@ const MENU = (() => {
   const el = document.getElementById('menu');
   let onPlay = null, leaving = false;
   // set by a change of level on the Levels screen, so the page that starts again goes straight into it
-  let autoPlay = false; try { autoPlay = localStorage.getItem('gvh-autoplay') === '1'; localStorage.removeItem('gvh-autoplay'); } catch (_){}
+  let autoPlay = false; try { autoPlay = localStorage.getItem('gvh-autoplay') === '1' || TUT; localStorage.removeItem('gvh-autoplay'); } catch (_){}
   if (!el){ return { start(f){ f(); }, get open(){ return false; } }; }
   const $ = id => document.getElementById(id);
   const coffee = $('coffee'); if (coffee) coffee.href = COFFEE_URL;
@@ -2067,7 +2081,7 @@ const INTRO = (() => {
   if (!box || ENDLESS || typeof HTMLVideoElement === 'undefined' || !box.animate){   // Endless Hordes has no opening comic
     // no intro on this browser: the game starts straight from the menu
     if (box && box.remove) box.remove(); letGo(); MUSIC.play('panel', 0.2);
-    MENU.start(() => { if (ENDLESS){ MUSIC.play('eintro', 1.5); EINT.run(() => { openGate(); isDone(); }); } else { openGate(); isDone(); } });   // Endless Hordes: its own opening comic first (Roy 25 Dec)
+    MENU.start(() => { if (ENDLESS && !TUT){ MUSIC.play('eintro', 1.5); EINT.run(() => { openGate(); isDone(); }); } else { openGate(); isDone(); } });   // Endless Hordes: its own opening comic first (Roy 25 Dec)
     return { gate, go, done: over, wait(){} };
   }
   // the game, loading quietly behind the intro: the title card holds until it is ready
@@ -2581,6 +2595,7 @@ function newWave(i){
   }
   const RO = LEVEL === 4 ? ROSTER4 : ROSTER;
   if (ENDLESS && sandboxOn && i === 0){ wave = { list: sandboxList(), next: 0, down: 0, test: true }; return; }
+  if (TUT && i === 0){ wave = { list: [], next: 0, down: 0, tut: true }; return; }   // the tutorial: nobody until the last prompt
   if (ENDLESS){ const L = E_NEXT && E_NEXT.i === i ? E_NEXT.list : waveListE(i); E_NEXT = { i: i + 1, list: waveListE(i + 1) };
     if (i === 0) mixOpen(L); wave = { list: L, next: 0, down: 0 }; endlessBossPlan(i); endlessSheets(L.concat(E_NEXT.list)); return; }
   if (LEVEL === 4){ wave = { list: wave4(i), next: 0, down: 0 }; if (i === 0) mixOpen(wave.list); return; }
@@ -2598,12 +2613,13 @@ function newWave(i){
 // DEV, the Stan test wave (Roy 28 Dec): the button that ends it and starts the real waves, with no Stan in them
 function sandboxSkipBtn(on){
   let b = document.getElementById('sbskip');
-  if (!b){ if (!on) return; b = document.createElement('button'); b.id = 'sbskip'; b.type = 'button'; b.textContent = 'Skip test wave';
+  if (!b){ if (!on) return; b = document.createElement('button'); b.id = 'sbskip'; b.type = 'button'; b.textContent = TUT ? 'Skip tutorial' : 'Skip test wave';
     const go = e => { e.preventDefault(); e.stopPropagation(); sandboxSkip(); };
     b.addEventListener('pointerdown', go); b.addEventListener('touchstart', go, { passive: false }); document.body.appendChild(b); }
   const want = on ? 'block' : 'none'; if (b.style.display !== want) b.style.display = want;
 }
 function sandboxSkip(){
+  if (wave && wave.tut){ TUTOR.leave(); return; }
   if (!wave || !wave.test) return;
   sandboxOn = false; endT = -1; lastJabber = null;
   for (const o of goons){ o.mode = 'gone'; o.gone = 0.6; o.test = false; }
@@ -2873,7 +2889,7 @@ function grannyHurt0(o, opt = {}){
   else rage = Math.min(1, rage + RAGE_TAKE);
   grannyClip('hurt', 0, 0, true); sinceHurt = 0; comboBreak(); BADGE.spoil();
   if (opt.sure){ g.dazeT = WAL.daze; sfx('goon_stars', { x: g.x, gap: 0, at: 0.15, vol: 0.5 }); }   // dazed for a moment: she can't move or strike until it passes
-  queued = false; pend = null; gHP = Math.max(0, +(gHP - (o && o.test ? 0 : opt.dmg ?? ST(o).hurt)).toFixed(3)); showGranny(true);
+  queued = false; pend = null; gHP = Math.max(TUT && wave && wave.tut ? 1 : 0, +(gHP - (o && o.test ? 0 : opt.dmg ?? ST(o).hurt)).toFixed(3)); showGranny(true);
   if (gHP <= 0 && koT < 0){
     if (((boss && !boss.dead) || ENDLESS) && bossLost + 1 < LAP.tries) heartGone();   // a heart lost: the fight carries on (in Endless, against anyone)
     else { koT = 0; if ((boss && !boss.dead) || ENDLESS) loseHeart(); }
@@ -4063,7 +4079,7 @@ function tick(now){ bodyBusy = 0;
   if (endT >= 0 && !over){ endT += dt0; if (endT > 2.2 && !(ENDLESS && boss)){ endT = -1; waveCleared(); } }   // in Endless a boss still about holds the wave open
   if (!over || koT < 0){
     grannyStep(g, over || g.dazeT > 0 ? 0 : dirIn, L, dt * PACE);   // dazed by Wallace's shot: she stands
-    if (!over && !bombFreeze()){ for (const o of goons){ goon = o; goonStep(g, dt * PACE); } bossStep(g, dt * BOSS.pace * (trevOn() ? TREV.pace : 1)); walStep(g, dt * PACE); canFly(dt * PACE); endlessBossStep(dt); }   // the Tzar Bomba's call holds them still
+    if (!over && !bombFreeze()){ for (const o of goons){ goon = o; goonStep(g, dt * PACE); } bossStep(g, dt * BOSS.pace * (trevOn() ? TREV.pace : 1)); walStep(g, dt * PACE); if (TUT) TUTOR.step(g, dt); canFly(dt * PACE); endlessBossStep(dt); }   // the Tzar Bomba's call holds them still
   }
   if (!over){ zimStep(dt * PACE); teethStep(dt * PACE); }
   if (zim && !zim.bomb){ const el = zimEl(); shake = Math.max(shake, el < CHARGE ? 0.06 : el < ZIM_END ? 0.12 : 0); }   // the street trembles while she's powered up
@@ -4530,7 +4546,8 @@ const RAY_TEST = DEV, RAY_NEED = 10, RAY_CD = 5, RAY_TAP = 0.15, RAY_STEP = 5, R
 const RAYC = { base: 21000, n: 60, fire: 19, back: 44, fps: 30, muzzle: [71, -174] };   // Roy's second clip (GR1b), the bag taken out of her hand
 // Roy 25 Dec: with the test switch on he counts as having collected 35, so all five upgrades need only coins
 const rayCount = () => { try { return +localStorage.getItem('gvh-rayguns') || 0; } catch (_){ return 0; } };
-const rayUnlocked = () => RAY_TEST || rayCount() >= RAY_NEED;
+const rayUnlocked = () => RAY_TEST || rayLent || rayCount() >= RAY_NEED;
+let rayLent = false;   // the tutorial lends her the gun for one shot
 // Roy 26 Dec: the gun, its battery count and the batteries foes drop only show up once it's unlocked and switched on. The on/off
 // switch is on the Upgrades screen (a developer tool for Roy's testing: see DEV_TOOLS.md); off plays as if it were still locked
 const rayOpen = () => rayUnlocked() && (!DEV || SETTINGS.get('ray'));   // the on/off switch is a testing tool: a player's gun is on once won
@@ -4540,7 +4557,7 @@ const AMMO = { start: 5, drop: 0.15, max: 20 };   // Roy 26 Dec: drops halved, a
 const rayAmmo = () => { try { const v = localStorage.getItem('gvh-rayammo'); return v === null ? AMMO.start : Math.max(0, +v || 0); } catch (_){ return AMMO.start; } };
 const setAmmo = n => { try { localStorage.setItem('gvh-rayammo', String(Math.max(0, Math.min(AMMO.max, n)))); } catch (_){} };
 // the test switch gives Roy every upgrade for coins alone; without it, each level needs its ray guns collected
-const rayHave = lv => RAY_TEST || rayCount() >= rayNeed(lv);
+const rayHave = lv => RAY_TEST || rayLent || rayCount() >= rayNeed(lv);
 const rayLv = () => Math.min(UP_MAX, UPG.get('ray') || 0), rayNeed = lv => RAY_NEED + RAY_STEP * (lv + 1);
 const rayCd = () => RAY_CD - RAY_CDL * Math.min(UP_MAX, UPG.now('ray') || 0);
 let rayAt = -99, tossHold = -1, rayShot = null, rayPend = false;
@@ -4648,8 +4665,8 @@ function rayHud(){
   let gx = r.left + 4, gy = r.bottom + 6;
   if (up){ const sl = document.getElementById('slow'); if (sl && sl.offsetParent !== null){ const q = sl.getBoundingClientRect(); gx = q.right + 10; gy = q.top + (q.height - 72) / 2; } }
   // Roy 26 Dec, the wave counter: under her card, the ray gun under it (upright: on the gun's row, the gun after it)
-  const wOn = gameOn && !over && !document.body.classList.contains('boss'), wt = wave && wave.test ? 'Test wave' : 'Wave ' + (waveNo + 1) + (ENDLESS ? '' : '/' + WAVES.length);
-  sandboxSkipBtn(wOn && wave && wave.test);
+  const wOn = gameOn && !over && !document.body.classList.contains('boss'), wt = wave && wave.tut ? 'Tutorial' : wave && wave.test ? 'Test wave' : 'Wave ' + (waveNo + 1) + (ENDLESS ? '' : '/' + WAVES.length);
+  sandboxSkipBtn(wOn && wave && (wave.test || (wave.tut && !TUT_FIRST)));
   if (!wOn){ if (waveEl.style.display !== 'none') waveEl.style.display = 'none'; }
   else { if (waveEl.textContent !== wt) waveEl.textContent = wt; waveEl.style.display = 'block';
     const wh = waveEl.offsetHeight || 30, ww = waveEl.offsetWidth || 90;
@@ -4697,12 +4714,70 @@ var wal = { mode: 'off', x: 0, face: 1, ct: 0, hp: WAL.hp, dead: false, on: fals
 wal.wait = rnd(WAL.first[0], WAL.first[1]);
 // his sheet loads with the rest before play (gameReady, at the foot of the page)
 var WAL_PLAN = {};
+// ---- Roy 28 Dec: the tutorial. One prompt at a time, in the words of whatever she's being played with (touch, keys or a pad,
+// swapped as soon as another is used); the next comes only once the last is done. Then two random foes; when they're down,
+// "Congratulations, you earned Granny's respect", the Granny's Respect badge (10 coins) and the main menu
+const TUTOR = (() => {
+  const W = {
+    left: { touch: 'Push the wool ball left to walk left', keys: 'Press \u2190 or A to walk left', pad: 'Push the stick or d-pad left to walk left' },
+    right: { touch: 'Now push it right to walk right', keys: 'Now press \u2192 or D to walk right', pad: 'Now push the stick or d-pad right' },
+    jump: { touch: 'Flick the wool ball up for a jump kick', keys: 'Press \u2191 or W for a jump kick', pad: 'Flick the stick up, or press Y / \u25b3, for a jump kick' },
+    kick: { touch: 'Flick the wool ball down for a low spin kick', keys: 'Press \u2193 or S for a low spin kick', pad: 'Flick the stick or d-pad down for a low spin kick' },
+    swing: { touch: 'Tap the attack button to swing her bag', keys: 'Press Space, J or X to swing her bag', pad: 'Press A / \u2715 to swing her bag' },
+    zim: { touch: 'Her rage meter is full. Hold the attack button through the 3, 2, 1 for the zimmer strike', keys: 'Her rage meter is full. Hold Space, J or X through the 3, 2, 1 for the zimmer strike', pad: 'Her rage meter is full. Hold A / \u2715 through the 3, 2, 1 for the zimmer strike' },
+    teeth: { touch: 'Tap the dentures button to throw her teeth', keys: 'Press L or T to throw her teeth', pad: 'Press X / \u25a1 to throw her teeth' },
+    ray: { touch: 'Hold the dentures button to fire the ray gun', keys: 'Hold L or T to fire the ray gun', pad: 'Hold X / \u25a1 to fire the ray gun' },
+    foes: { all: 'Now see off these two' } };
+  const ORDER = ['left', 'right', 'jump', 'kick', 'swing', 'zim', 'teeth', 'ray', 'foes'];
+  const SUB = { ray: 'One shot, on loan. She earns her own from the alien.' };
+  let i = -1, el = null, x0 = 0, seen = false, okT = 0, zimWas = false, shown = '', start = 0, over = false, ammo0 = null, tooth0 = 0;
+  function box(){ if (!el){ el = document.createElement('div'); el.id = 'tutp'; document.body.appendChild(el); } return el; }
+  function text(){ const w = W[ORDER[i]]; return w.all || w[INPUT_VIA] || w.touch; }
+  function paint(){ const t = text() + '|' + (SUB[ORDER[i]] || ''); if (t === shown) return; shown = t; box().innerHTML = text() + (SUB[ORDER[i]] ? '<small>' + SUB[ORDER[i]] + '</small>' : ''); }
+  function next(g){
+    i++; seen = false; zimWas = false; x0 = g.x; box().classList.remove('ok'); shown = '';
+    const k = ORDER[i];
+    if (k === 'zim') rage = 1;
+    if (k === 'teeth' && haul.tooth < 1) setHaul('tooth', 1);
+    if (k === 'ray'){ try { ammo0 = localStorage.getItem('gvh-rayammo'); } catch (_){} rayLent = true; if (rayAmmo() < 1) setAmmo(1); rayPrep.done = false; rayPrep(); }
+    if (k === 'foes'){ const pool = endlessPool(); wave.list = shuffle(pool).slice(0, 2); wave.next = 0; wave.down = 0;
+      endlessSheets(wave.list); for (const o of goons) if (o.mode === 'gone') o.gone = Math.min(o.gone || 0, 0.8); }
+    paint();
+  }
+  function done(){ const k = ORDER[i]; seen = true; okT = 0.9; box().classList.add('ok'); sfx('s_coin', { gap: 0, rate: 1.2 });
+    if (k === 'ray'){ rayLent = false; try { if (ammo0 === null) localStorage.removeItem('gvh-rayammo'); else localStorage.setItem('gvh-rayammo', ammo0); } catch (_){} } }
+  function step(g, dt){
+    if (!wave || !wave.tut || over || !gameOn) return;
+    if (i < 0){ if ((start += dt) < 1.2) return; tooth0 = haul.tooth; next(g); return; }
+    paint();
+    if (seen){ if ((okT -= dt) <= 0 && ORDER[i] !== 'foes' && !zim && g.mode !== 'power') next(g); return; }
+    const k = ORDER[i], c = g.mode === 'clip' ? g.kind : '';
+    if (k === 'left' && x0 - g.x > 90) done();
+    else if (k === 'right' && g.x - x0 > 90) done();
+    else if (k === 'jump' && c === 'jump') done();
+    else if (k === 'kick' && c === 'kick') done();
+    else if (k === 'swing' && (c === 's1' || c === 's2')) done();
+    else if (k === 'zim'){ if (zim) zimWas = true; else if (zimWas) done(); else if (rage < 1) rage = 1; }
+    else if (k === 'teeth' && c === 'toss') done();
+    else if (k === 'ray' && rayShot) done();
+  }
+  // both foes down: the message, the badge and its coins, then the main menu
+  function won(){
+    if (over) return; over = true; if (i >= 0) box().classList.add('ok');
+    try { localStorage.setItem('gvh-tut-done', '1'); } catch (_){}
+    setTimeout(() => { const b = box(); b.classList.add('big', 'ok'); b.innerHTML = 'Congratulations, you earned Granny\u2019s respect<small>Granny\u2019s Respect badge, 10 coins</small>'; sfx('s_tada', { gap: 0 }); BADGE.earn('respect'); }, 900);
+    setTimeout(leave, 5200);
+  }
+  function leave(){ over = true; try { sessionStorage.setItem('gvh-tut-seen', '1'); } catch (_){} rayLent = false;
+    BLACK.cut ? BLACK.cut(() => location.reload(), { hold: 400 }) : location.reload(); }
+  return { step, won, leave, get on(){ return !!(wave && wave.tut); } };
+})();
 function walWave(i){
   if (!(LEVEL === 4 || ENDLESS) || !wal) return;   // (the first wave is set up before this part of the page has run: see below)
   if (i === 0){ for (const k in WAL_PLAN) delete WAL_PLAN[k]; wal.dead = false; wal.hp = WAL.hp; }
   if (ENDLESS){ const b = Math.floor(i / WAL.endEvery);
     if (WAL_PLAN[b] === undefined) WAL_PLAN[b] = b * WAL.endEvery + (b === 0 ? 1 + Math.floor(Math.random() * (WAL.endEvery - 1)) : Math.floor(Math.random() * WAL.endEvery));
-    wal.on = WAL_PLAN[b] === i; if (wal.on){ wal.dead = false; wal.hp = WAL.hp; } }
+    wal.on = WAL_PLAN[b] === i && !(TUT && i === 0); if (wal.on){ wal.dead = false; wal.hp = WAL.hp; } }
   else wal.on = true;
   if (wal.mode !== 'off' && wal.mode !== 'down') walLeave();
   wal.wait = rnd(WAL.first[0], WAL.first[1]);
@@ -5009,7 +5084,7 @@ function hitGoon(o, kind, n = 1, mult = 1, floor = false){
   const downNow = prev < T.down && o.hp >= T.down;
   if (downNow || o.hp >= T.die) dropLoot(o, o.hp >= T.die ? 0.85 : 0.5);
   if (o.hp >= T.die && prev < T.die && rayOpen() && rayAmmo() + batteries.length < AMMO.max && Math.random() < AMMO.drop) batteries.push({ x: Math.max(60, Math.min(BG_W - 60, o.x + (granny.x < o.x ? 1 : -1) * rnd(30, 80))), t: 0, at: 0.4 });
-  if (o.hp >= T.die){ wave.down++; if (o.w) o.w.out = true; if (wave.down >= wave.list.length) endT = 0; }
+  if (o.hp >= T.die){ wave.down++; if (o.w) o.w.out = true; if (wave.down >= wave.list.length){ if (wave.tut) TUTOR.won(); else endT = 0; } }
   // down: a cry as he goes, the thud as he lands, and stars round his head if he's out for good
   const T2 = o.t === TYPES.third;
   if (downNow || o.hp >= T.die) HAPTIC.go('down');
@@ -7354,6 +7429,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
   const k = Object.keys(KEYS).find(n => keyIs(e, n)); if (!k) return;
+  INPUT_VIA = 'keys';
   if (inGame()){ e.preventDefault(); document.body.classList.add('kb'); }   // no page scrolling under the game
   if (k === 'left') keyL = 1; else if (k === 'right') keyR = 1;
   if (e.repeat || !inGame()) return;
@@ -7370,7 +7446,7 @@ addEventListener('keyup', e => {
   else if (k === 'teeth'){ tossBtn.classList.remove('on'); if (tossHold >= 0){ const tap = performance.now() - tossHold < RAY_TAP * 1000; tossHold = -1; if (tap) press('toss'); } else rayLetGo(); }
 });
 addEventListener('blur', () => { keyL = keyR = 0; atkDown = false; blockHeld = false; });   // keys let go while the window is away
-addEventListener('pointerdown', e => { if (e.pointerType === 'touch') document.body.classList.remove('kb'); }, { capture: true, passive: true });
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch'){ document.body.classList.remove('kb'); INPUT_VIA = 'touch'; } }, { capture: true, passive: true });
 /* Roy 26 Dec: playable with a game controller too (Xbox, PlayStation and most others, through the browser's standard layout).
    Left stick or d-pad to walk, up for the jump kick, down for the sweep; A / cross attack (held for the zimmer or bomb),
    B / circle block (held), X / square dentures (held for the ray gun), Y / triangle jump kick, the shoulder buttons block too,
@@ -7386,7 +7462,7 @@ function padLoop(){
     a: B(0), b: B(1), x: B(2), y: B(3), lb: B(4), rb: B(5), start: B(9), up: B(12) || p.axes[1] < -0.6, down: B(13) || p.axes[1] > 0.6,
     left: B(14) || p.axes[0] < -0.4, right: B(15) || p.axes[0] > 0.4 };
   const was = PAD.was, hit = k => now[k] && !was[k], gone = k => !now[k] && was[k];
-  if (Object.values(now).some(Boolean)) document.body.classList.add('kb');
+  if (Object.values(now).some(Boolean)){ document.body.classList.add('kb'); INPUT_VIA = 'pad'; }
   if (hit('start')){ if (paused && !MENU.open) resumeGame(); else pauseGame(); }
   if (inGame()){
     if (hit('left') || gone('left')) keyL = now.left ? 1 : 0;
