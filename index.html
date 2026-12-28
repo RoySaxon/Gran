@@ -2750,7 +2750,7 @@ function wave4(i){
     return { k: KIND[t], name: ns[j], pic: face4(ns[j], t), ty: 'c4' + t }; }), i);
 }
 // 'WAVE 1', 'WAVE 2'... slams in mid-screen with a shake
-function callWave(){ BLACK.whenClear(() => { sfx('s_wave'); callout = lap && !waveNo ? { text: 'PLAYTHROUGH ' + (lap + 1), t: 0, life: 1.5, size: 140 } : { text: 'WAVE ' + (waveNo + 1), t: 0, life: 1.5, size: 190 }; shake = Math.max(shake, 0.2); }); }
+function callWave(){ BLACK.whenClear(() => { sfx('s_wave'); callout = wave && wave.tut ? { text: 'Welcome to the|whooping school', t: 0, life: 3, big: true } : lap && !waveNo ? { text: 'PLAYTHROUGH ' + (lap + 1), t: 0, life: 1.5, size: 140 } : { text: 'WAVE ' + (waveNo + 1), t: 0, life: 1.5, size: 190 }; shake = Math.max(shake, 0.2); }); }
 // a wave cleared: a little health back, the next wave called, and its goons walk on after a pause
 function startNextWave(){ startAtWave(waveNo + 1); }
 // a wave from its start: straight on from the last, or picked up again where a saved run left off
@@ -4744,27 +4744,31 @@ const TUTOR = (() => {
     right: { touch: 'Now push it right to walk right', keys: 'Now press [\u2192] or [D] to walk right', pad: 'Now push the [stick] or [d-pad] right' },
     jump: { touch: 'Flick the wool ball up for a jump kick', keys: 'Press [\u2191] or [W] for a jump kick', pad: 'Flick the [stick] up, or press [Y / \u25b3], for a jump kick' },
     kick: { touch: 'Flick the wool ball down for a low spin kick', keys: 'Press [\u2193] or [S] for a low spin kick', pad: 'Flick the [stick] or [d-pad] down for a low spin kick' },
+    block: { touch: 'Hold the block button to put her bag up', keys: 'Hold [K], [V] or [Shift] to put her bag up', pad: 'Hold [B / \u25cb], [LB] or [RB] to put her bag up' },
     swing: { touch: 'Tap the attack button to swing her bag', keys: 'Press [Space], [J] or [X] to swing her bag', pad: 'Press [A / \u2715] to swing her bag' },
     zim: { touch: 'Her rage meter is full. Hold the attack button through the 3, 2, 1 for the zimmer strike', keys: 'Her rage meter is full. Hold [Space], [J] or [X] through the 3, 2, 1 for the zimmer strike', pad: 'Her rage meter is full. Hold [A / \u2715] through the 3, 2, 1 for the zimmer strike' },
     teeth: { touch: 'Tap the dentures button to throw her teeth', keys: 'Press [L] or [T] to throw her teeth', pad: 'Press [X / \u25a1] to throw her teeth' },
     ray: { touch: 'Hold the dentures button to fire the ray gun', keys: 'Hold [L] or [T] to fire the ray gun', pad: 'Hold [X / \u25a1] to fire the ray gun' },
     foes: { all: 'Now see off these two' } };
-  const ORDER = ['left', 'right', 'jump', 'kick', 'swing', 'zim', 'teeth', 'ray', 'foes'];
+  const ORDER = ['left', 'right', 'jump', 'kick', 'swing', 'block', 'zim', 'teeth', 'ray', 'foes'];   // Roy 28 Dec: block added
   const SUB = { ray: 'One shot, on loan. She earns her own from the alien.' };
   let i = -1, el = null, x0 = 0, seen = false, okT = 0, zimWas = false, shown = '', start = 0, over = false, ammo0 = null, tooth0 = 0;
   function box(){ if (!el){ el = document.createElement('div'); el.id = 'tutp'; document.body.appendChild(el); } return el; }
   function text(){ const w = W[ORDER[i]]; return w.all || w[INPUT_VIA] || w.touch; }
   // where to touch: which way the wool ball nudges, and which button flashes, for each prompt
-  const NUDGE = { left: 'tutL', right: 'tutR', jump: 'tutU', kick: 'tutD' }, FLASH = { swing: 'atk', zim: 'atk', teeth: 'toss', ray: 'toss' };
+  const NUDGE = { left: 'tutL', right: 'tutR', jump: 'tutU', kick: 'tutD' }, FLASH = { swing: 'atk', block: 'block', zim: 'atk', teeth: 'toss', ray: 'toss' };
   let touched = false;
   function show(on){
     const k = ORDER[i], kn = document.getElementById('knob'), st = document.getElementById('stick');
     for (const c of ['tutL', 'tutR', 'tutU', 'tutD']) if (kn) kn.classList.toggle(c, on && !touched && NUDGE[k] === c);
     if (st) st.classList.toggle('tuton', on && !touched && !!NUDGE[k]);
-    for (const id of ['atk', 'toss']){ const b = document.getElementById(id); if (b) b.classList.toggle('tutf', on && !touched && FLASH[k] === id); }
+    for (const id of ['atk', 'block', 'toss']){ const b = document.getElementById(id); if (!b) continue; const fl = on && !touched && FLASH[k] === id, was = b.classList.contains('tutf');
+      b.classList.toggle('tutf', fl);
+      // the dentures button keeps its look in its own style, which a flash can't get past: it's lifted while it flashes, and put back after
+      if (id === 'toss'){ if (fl){ b.style.removeProperty('filter'); b.style.removeProperty('opacity'); } else if (was){ tossWas = null; teethLook(); } } }
   }
   // the first touch on what's being pointed at stops the nudging and the flashing for that prompt
-  for (const id of ['stick', 'atk', 'toss']){ const el = document.getElementById(id);
+  for (const id of ['stick', 'atk', 'block', 'toss']){ const el = document.getElementById(id);
     if (el) el.addEventListener('pointerdown', () => { const k = ORDER[i]; if (i >= 0 && (id === 'stick' ? NUDGE[k] : FLASH[k] === id)){ touched = true; show(false); } }, { capture: true, passive: true }); }
   function paint(){ const t = text() + '|' + (SUB[ORDER[i]] || ''); if (t === shown) return; shown = t;
     const h = text().replace(/\[([^\]]+)\]/g, (_, k) => INPUT_VIA === 'touch' ? k : '<kbd>' + k + '</kbd>');
@@ -4783,7 +4787,8 @@ const TUTOR = (() => {
     if (k === 'ray'){ rayLent = false; try { if (ammo0 === null) localStorage.removeItem('gvh-rayammo'); else localStorage.setItem('gvh-rayammo', ammo0); } catch (_){} } }
   function step(g, dt){
     if (!wave || !wave.tut || over || !gameOn) return;
-    if (i < 0){ if ((start += dt) < 1.2) return; tooth0 = haul.tooth; next(g); return; }
+    if (i < 0){ if ((start += dt) < 3.3) return;   // Roy 28 Dec: the welcome stays up about three seconds first
+    tooth0 = haul.tooth; next(g); return; }
     paint();
     if (seen){ if ((okT -= dt) <= 0 && ORDER[i] !== 'foes' && !zim && g.mode !== 'power') next(g); return; }
     const k = ORDER[i], c = g.mode === 'clip' ? g.kind : '';
@@ -4792,6 +4797,7 @@ const TUTOR = (() => {
     else if (k === 'jump' && c === 'jump') done();
     else if (k === 'kick' && c === 'kick') done();
     else if (k === 'swing' && (c === 's1' || c === 's2')) done();
+    else if (k === 'block' && (c === 'block' || c === 'blockOut' || c === 'shield')) done();
     else if (k === 'zim'){ if (zim) zimWas = true; else if (zimWas) done(); else if (rage < 1) rage = 1; }
     else if (k === 'teeth' && c === 'toss') done();
     else if (k === 'ray' && rayShot) done();
