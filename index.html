@@ -2178,7 +2178,11 @@ const INTRO = (() => {
     typed = 0; tc = 0; hint.classList.remove('on');
     cur.dur = 560 + TYPEMS(p.t) + HOLD(p.t) + 600;
     place(cur);
-    if (cur.media.tagName === 'VIDEO'){ const v = cur.media; v.defaultPlaybackRate = v.playbackRate = p.rate; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+    if (cur.media.tagName === 'VIDEO'){ const v = cur.media;
+      // Roy 28 Dec: a clip that plays once is slowed so it runs the whole time its picture is up, ending as the next one comes in
+      // (the looping ones, Jimmy picking his nose and the sheep blinking, keep their own pace)
+      const r = !v.loop && v.duration > 0 ? Math.max(0.3, Math.min(p.rate, v.duration / (cur.dur / 1000))) : p.rate;
+      v.defaultPlaybackRate = v.playbackRate = r; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
     // a moving panel brings the sound of its own clip; it fades as the panel goes
     if (introStop){ introStop(0.5); introStop = null; }
     // the clips play silent: only the intro music is heard
