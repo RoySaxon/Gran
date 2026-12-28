@@ -841,6 +841,9 @@ const ENDLESS_TEST = DEV;
 const SANDBOX = DEV;
 let sandboxOn = ENDLESS && SANDBOX;
 const endlessOpen = () => ENDLESS_TEST || RUN.get('lap4') >= 2;
+// Roy 28 Dec: the countryside opens once the riverside has been finished (developer mode keeps it open)
+const lv4Open = () => DEV || RUN.get('beat1') >= 1 || RUN.get('lap') >= 1 || RUN.get('lap4') >= 1;
+const lvOpen = n => n === 1 || (n === 4 && lv4Open()) || (n === 7 && endlessOpen());
 const ENDLESS_BOSS = 0.075;   // the chance, each wave from wave 2 on, of a boss dropping in among the foes
 const endlessK = i => 1 + 0.08 * i;   // how much harder each wave hits
 const ENDLESS_BEST = () => { try { return +localStorage.getItem('gvh-endless-best') || 0; } catch (_){ return 0; } };
@@ -1071,7 +1074,7 @@ function puppet(key, M = C4M, pre = 'c4m-', D0 = null){
     LEAVE_GUARD: { jab: guard, walk: guard }, NEXT: ranged ? { fall: 'raise', kicked: 'raise', sweep: 'raise' } : {}, walkFrom: walk[0],
     // Roy 22 Dec: the goose a bit quicker than the sheep
     speed: () => SPEED.goon * (D.alien ? KEV.speed : D.kind === 'bird' ? 1.7 : beast ? 1.3 : 1), step: () => SPEED.goon * (D.alien ? KEV.speed : D.kind === 'bird' ? 1.7 : beast ? 1.3 : 1) * walk.length / 24,
-    canRaise: k => k % 12 >= 9, jabLands: f => !ranged && f >= (CL && CL.jab ? 3000 + (CL.landI !== undefined ? CL.landI : Math.floor(CL.jab.length / 2)) : 309),
+    canRaise: k => walk.length < 12 || k % 12 >= 9, jabLands: f => !ranged && f >= (CL && CL.jab ? 3000 + (CL.landI !== undefined ? CL.landI : Math.floor(CL.jab.length / 2)) : 309),
     tip: () => ranged ? w * D.K * 0.45 : D.reach, tipY: ranged ? h * D.K * 0.7 : h * D.K * 0.6,
     release, jabKeep: true, fallKeep: true, low: beast,   // the sheep and geese are too low for her jump kick (Roy 21 Dec)
     // Roy 21 Dec: a goose goes down easily but bites twice as hard; a sheep has a man's health and damage, butts and
@@ -1219,7 +1222,7 @@ const LIFETIME = (() => {
 const RUN = (() => {
   // wave, boss: where she is (the wave she is on, or 1 in the Bruiser's fight); tries: her lost goes at him; hp: her health
   // as that wave or fight began, 0 for full. Closing the page picks up from there
-  const v = { lap: 0, lap4: 0, won: 0, penny: 0, bagel: 0, tooth: 0, wave: 0, boss: 0, tries: 0, hp: 0 };   // lap4: the countryside's own playthrough; won: the choice after a win, not yet made
+  const v = { lap: 0, lap4: 0, won: 0, beat1: 0, penny: 0, bagel: 0, tooth: 0, wave: 0, boss: 0, tries: 0, hp: 0 };   // lap4: the countryside's own playthrough; won: the choice after a win, not yet made
   try { const s = JSON.parse(localStorage.getItem('gvh-run') || '{}'); for (const k in v) if (Number.isFinite(s[k]) && s[k] >= 0) v[k] = k === 'hp' ? s[k] : Math.floor(s[k]); } catch (_){}
   // Roy's test purse: 10,000 coins, added once on this phone (Dec 15). Take this out before the demo goes public
   try { if (DEV && !localStorage.getItem('gvh-test10k')){ v.penny += 10000; localStorage.setItem('gvh-run', JSON.stringify(v)); localStorage.setItem('gvh-test10k', '1'); } } catch (_){}
@@ -1478,7 +1481,9 @@ const SFX = (() => {
   const AC = window.AudioContext || window.webkitAudioContext;
   let ctx = null, out = null, fx = null, on = true;
   try { on = localStorage.getItem('gvh-sound') !== 'off'; } catch (_){}
-  const raw = {}, buf = {}, last = {}, hooks = [];
+  const raw = {}, buf = {}, last = {}, hooks = [], resets = [];
+  let away = false;   // the page has been hidden since the sound last ran
+  const IOS_SND = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   // bumped whenever Roy's own sounds replace old ones, so a phone fetches the new files and not what it kept
   const SFX_V = '?v=' + SFX_VER;
   if (AC && window.fetch) NAMES.forEach(n => keepFetch('sfx/' + n + '.mp3' + SFX_V, 'gran-sfx-' + SFX_VER).then(r => r.ok ? r.arrayBuffer() : null, () => null)
@@ -1491,6 +1496,15 @@ const SFX = (() => {
   // the first touch or key makes the sound system, and nudges it awake whenever the page comes back
   function unlock(){
     if (!AC) return;
+    // Roy 28 Dec (iPhone: no sound at all after the game had been in the background, until a restart): Safari leaves the sound
+    // system "interrupted" and won't wake it. Back from the background, the first touch that finds it not running throws it
+    // away and makes a new one inside that touch, which an iPhone always allows; the music builds its players again with it
+    if (ctx && away && (ctx.state !== 'running' || IOS_SND)){   // an iPhone can say running and still play nothing, so there it's always made again
+      for (const f of resets) try { f(); } catch (_){}
+      try { ctx.close(); } catch (_){}
+      ctx = null; out = null; fx = null;
+    }
+    if (ctx && ctx.state === 'running') away = false;
     if (!ctx){
       try { ctx = new AC(); } catch (_){ return; }
       out = ctx.createGain(); out.gain.value = on ? 1 : 0; out.connect(ctx.destination);
@@ -1498,13 +1512,15 @@ const SFX = (() => {
       fx = ctx.createGain(); fx.gain.value = SETTINGS.gain('sfx') * FX_LEVEL; fx.connect(out);
       // an iPhone wakes its sound with one silent sound played inside the touch
       try { const b = ctx.createBuffer(1, 1, 22050), s0 = ctx.createBufferSource(); s0.buffer = b; s0.connect(out); s0.start(0); } catch (_){}
-      for (const n in raw) decode(n);
+      for (const n in raw) if (!buf[n]) { delete buf[n]; decode(n); }   // what's decoded already plays in the new one too
       for (const f of hooks) try { f(); } catch (_){}
+      away = false;
     }
     if (ctx.state !== 'running' && ctx.resume) ctx.resume().catch(() => {});
   }
   for (const ev of ['pointerdown', 'touchend', 'mousedown', 'keydown']) document.addEventListener(ev, unlock, { capture: true, passive: true });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.resume) ctx.resume().catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden){ away = true; return; } if (ctx && ctx.resume) ctx.resume().then(() => { if (!IOS_SND && ctx && ctx.state === 'running') away = false; }, () => {}); });
+  window.addEventListener('pageshow', e => { if (e.persisted) away = true; });
   // play one. opt: vol (on top of its own level), vary (a little higher or lower each time, so repeats don't drone),
   // at (seconds from now), gap (the same sound no closer together than this). Answers a stop function, or null
   function play(n, opt = {}){
@@ -1542,7 +1558,7 @@ const SFX = (() => {
     btn.addEventListener('pointerdown', e => e.stopPropagation()); btn.addEventListener('pointerup', e => e.stopPropagation());
   }
   SETTINGS.on(k => { if (k === 'sfx' && fx) fx.gain.setTargetAtTime(SETTINGS.gain('sfx') * FX_LEVEL, ctx.currentTime, 0.03); });
-  return { play, get on(){ return on; }, get ctx(){ return ctx; }, get out(){ return out; }, onUnlock(f){ hooks.push(f); } };
+  return { play, get on(){ return on; }, get ctx(){ return ctx; }, get out(){ return out; }, onUnlock(f){ hooks.push(f); }, onReset(f){ resets.push(f); } };
 })();
 const sfx = (n, opt) => SFX.play(n, opt);
 // Roy 24 Dec: a click on every button, a soft thud on any other surface that takes a tap (a comic page, Tap to start,
@@ -1640,6 +1656,10 @@ const MUSIC = (() => {
     }
   }
   if (can) SFX.onUnlock(hook);
+  // the sound system is being made again (back from the background on an iPhone): these players belong to the old one, so they go,
+  // and hook() makes new ones that pick up the track that was playing
+  if (can && SFX.onReset) SFX.onReset(() => { for (const d of decks){ try { d.el.pause(); d.el.removeAttribute('src'); d.el.load(); } catch (_){} } decks.length = 0;
+    if (cur && cur.live && cur.name) want = cur.name; cur = null; ctx = null; bus = null; duckG = null; });
   // a track the phone refused to start (it wasn't inside a touch) gets another go on the next touch, which it will allow
   const nudge = () => { if (!ctx) return; if (cur && cur.live && !cur.paused && cur.el.paused){ cur.tries = 0; cur.at = performance.now(); go(cur.el); }
     else if (!cur && want) start(want, 0.5, 0); };
@@ -1653,6 +1673,8 @@ const MUSIC = (() => {
     }
   });
   return {
+    // the track playing now and how far into it (null when nothing is heard): the cutscenes time their pictures to it
+    pos(){ if (!ctx || !cur || !cur.live || cur.el.paused) return null; const t = T[cur.name]; let p = 0; try { p = cur.el.currentTime || 0; } catch (_){ return null; } return { f: t.f, t: p, end: t.end }; },
     // play a track (if it isn't already playing); before the first touch it is only noted, and starts with the touch
     play(name, xf = 1.5){
       if (!T[name]) return;
@@ -1675,6 +1697,16 @@ const MUSIC = (() => {
     get current(){ return cur && cur.live ? cur.name : null; }
   };
 })();
+// Roy 28 Dec: the cutscenes' pictures change on the music. The bar lines of each track that plays under a cutscene, found from
+// its beats (librosa, four beats to the bar, the bar's first beat where the hits are strongest). beatWait(ms): the wait,
+// at least ms (the reading time), stretched to the next bar line of what's playing; just ms when nothing is heard
+const BARS = {'music/story.mp3':[2.02,4.64,7.27,9.89,12.54,15.16,17.79,20.41,23.03,25.66,28.28,30.91,33.53,36.15,38.78,41.40,44.00,46.63,49.25,51.87,54.50,57.12,59.74,62.37,64.99,67.62,70.24,72.86,75.49,78.11,80.74,83.36,85.98,88.61,91.21,93.83,96.46,99.10,101.70,104.35,106.95,109.58,112.20,114.85,117.45,120.07,122.69,125.32,127.94,130.57,133.19,135.81,138.44,141.06,143.69,146.31,148.93,151.56],'music/intro4.mp3':[1.11,2.83,4.55,6.27,8.01,9.73,11.45,13.17,14.91,16.62,18.39,20.09,21.80,23.52,25.26,26.98,28.72,30.44,32.16,33.90,35.83,37.55,39.29,41.01,42.75,44.47,46.21,47.93,49.85,51.57,53.31,55.03,56.77,58.49,60.21,61.95,63.67,65.39,67.13,68.85,70.59,72.31,74.03,75.77,77.48,79.20,80.94,82.66,84.38,86.10,87.84,89.56,91.30,93.02,94.76,96.46,98.20,99.92,101.66,103.40],'music/bintro3.mp3':[1.93,4.13,6.34,8.47,10.68,12.86,15.12,17.39,19.83,22.11,24.36,26.45,28.72,30.98,33.23,35.48,37.92,40.36,42.61,44.86,47.11,49.34,51.59,53.66,55.91,58.17,60.30,62.46,64.55,66.78,69.03,71.28,73.54,75.79,78.04,80.27,82.34,84.75,87.00,89.42,91.67,93.88,96.11,98.34,100.38,102.59,104.81,107.04,109.25,111.48,113.52,115.75,117.96,120.16,122.37,124.60,126.80,129.01,131.22,133.44,135.79,138.25,140.53],'music/jintro.mp3':[1.09,2.79,4.50,6.27,7.94,9.66,11.36,13.07,14.84,16.51,18.23,19.95,21.66,23.36,25.08,26.80,28.51,30.21,31.93,33.65,35.36,37.08,38.80,40.52,42.24,43.93,45.65,47.39,49.09,50.80,52.50,54.22,55.94],'music/win.mp3':[1.65,3.67,5.55,7.50,9.52,11.56,13.58,15.63],'music/jdown.mp3':[1.09,2.95,4.78,6.62,8.47,10.33,12.17,14.03,15.88,17.72,19.60,21.43,23.27,25.15,26.98,28.82,30.67,32.53,34.37,36.20],'music/ew-intro.mp3':[1.65,3.85,6.06,8.27,10.47,12.65,14.86,17.07,19.27,21.48,23.66,25.87,28.07,30.28,32.46,34.67,36.87,39.06,41.26,43.47,45.65,47.86,50.06,52.27,54.45,56.66,58.84,61.05,63.25,65.43,67.64,69.85,72.05,74.23,76.42,78.62,80.83,83.03,85.22,87.42,89.61,91.81,93.99,96.20,98.38,100.59,102.80,105.00,107.18,109.39,111.57,113.78,115.96,118.17,120.35,122.56,124.76,126.94,129.13,131.33,133.51,135.72,137.93,140.11,142.31],'music/ew-outro.mp3':[0.07,2.25,4.27,6.29,8.29,10.33,12.35,14.40,16.42,18.46,20.50,22.52,24.57,26.61,28.63,30.67,32.72,34.78,36.83,38.87,40.91,42.96,45.00,47.30,49.37,51.43,53.45,55.50,57.54,59.56,61.60,63.65,65.71,67.78,69.82,71.84,73.91,75.93,77.97,80.04]};
+function beatWait(ms){
+  const p = MUSIC.pos && MUSIC.pos(), B = p && BARS[p.f]; if (!B || !B.length) return ms;
+  const want = p.t + ms / 1000; let bar = B.find(b => b >= want);
+  if (bar === undefined){ const end = p.end || (B[B.length - 1] + 2); const w2 = want - end; bar = end + (B.find(b => b >= w2) ?? B[0]); }   // past the loop point: the bars of the next time round
+  return Math.max(ms, (bar - p.t) * 1000);
+}
 // ---- a moment of black between scenes. The screen goes dark, the next scene's music starts in the dark,
 // the scene is swapped in behind, and the black lifts after a short hold, so each scene arrives with its music already going
 const BLACK = (() => {
@@ -1932,9 +1964,9 @@ const MENU = (() => {
     if (!lvStory) return;
     $('lv-story-h').textContent = (L.bonus ? 'Bonus: ' : 'Level ' + L.n + ': ') + L.name;
     $('lv-story-t').textContent = STORY[L.n] || '';
-    const playable = L.n === 1 || L.n === 4 || (L.n === 7 && endlessOpen());
-    $('lv-story-demo').hidden = playable; $('lv-story-go').hidden = !playable;
-    const lk = $('lv-story-lock'); if (lk) lk.hidden = !(L.n === 7 && !endlessOpen());
+    const playable = lvOpen(L.n), locked = (L.n === 4 || L.n === 7) && !playable;
+    $('lv-story-demo').hidden = playable || locked; $('lv-story-go').hidden = !playable;
+    const lk = $('lv-story-lock'); if (lk){ lk.hidden = !locked; lk.textContent = L.n === 4 ? 'Finish the Riverside to unlock the Countryside.' : 'Beat the game twice to unlock Endless Hordes.'; }
     const bw = $('lv-story-best'); if (bw){ bw.hidden = L.n !== 7 || !ENDLESS_BEST(); bw.textContent = 'Best so far: wave ' + ENDLESS_BEST(); }
     lvStory.hidden = false; if (lvStory.parentElement) lvStory.parentElement.classList.add('split');
     if (!(window.matchMedia && matchMedia('(orientation:landscape)').matches)){ try { lvStory.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_){} }
@@ -1946,7 +1978,7 @@ const MENU = (() => {
     g.innerHTML = LEVELS.map(L => '<button class="ltile" type="button" data-lv="' + L.n + '">'
       + (L.pic ? '<img src="' + L.pic + '" alt="" decoding="async">' : '<span class="lq">' + (L.bonus ? '\u221e' : L.n) + '</span>')
       + '<span class="ln">' + (L.bonus ? 'Bonus' : 'Level ' + L.n) + '<small>' + (L.name || 'Full version') + '</small></span>'
-      + (L.n === 1 || L.n === 4 || (L.n === 7 && endlessOpen()) ? '' : '<span class="llock bico" aria-label="Locked" style="' + badgeIco(BADGE_ICO_LOCK, true) + '"></span>') + '</button>').join('');   // Roy 26 Dec: a padlock on the ones she can't play
+      + (lvOpen(L.n) ? '' : '<span class="llock bico" aria-label="Locked" style="' + badgeIco(BADGE_ICO_LOCK, true) + '"></span>') + '</button>').join('');   // Roy 26 Dec: a padlock on the ones she can't play
   }
   const lvPop = $('lv-pop'), lvCoffee = $('lv-coffee');
   if (lvCoffee) lvCoffee.href = COFFEE_URL;
@@ -1959,7 +1991,7 @@ const MENU = (() => {
     const n = +t.dataset.lv;
     if (lvPick !== n){ lvPick = n; for (const b of $('lv-grid').querySelectorAll('.ltile')) b.classList.toggle('pick', b === t); sfx('s_tap', { gap: 0.1, flat: 1 }); showStory(LEVELS.find(L => L.n === n)); return; }
     // the second tap plays it; the full version's levels stay on their story and the note about the demo
-    if (n === 1 || n === 4 || (n === 7 && endlessOpen())){ sfx('s_whoosh_big', { gap: 0 }); return pickLevel(n); }
+    if (lvOpen(n)){ sfx('s_whoosh_big', { gap: 0 }); return pickLevel(n); }
     sfx('s_tap', { gap: 0.1, flat: 1 });
   });
   // level 1 and level 4 can be played. Changing level starts that level's run afresh; mid-game the page starts again on it
@@ -2179,7 +2211,7 @@ const INTRO = (() => {
   const TYPEMS = t => [...t].reduce((s, c) => s + (c === '.' ? 160 : c === ',' ? 120 : 34), 0);
   function typeOn(){
     const t = P[k].t;
-    if (typed >= t.length){ tc = now(); advTo = setTimeout(advance, HOLD(t)); return; }   // Roy 20 Dec: the pictures run on by themselves; only the title at the end waits for a tap
+    if (typed >= t.length){ tc = now(); advTo = setTimeout(advance, cur && cur.due ? Math.max(300, cur.due - now()) : HOLD(t)); return; }   // Roy 20 Dec: the pictures run on by themselves; only the title at the end waits for a tap
     typed++;
     on.textContent = t.slice(0, typed); off.textContent = t.slice(typed);
     const c = t[typed - 1];
@@ -2200,7 +2232,8 @@ const INTRO = (() => {
     k = n; cur = o;
     const p = P[n];
     typed = 0; tc = 0; hint.classList.remove('on');
-    cur.dur = 560 + TYPEMS(p.t) + HOLD(p.t) + 600;
+    const wait = beatWait(560 + TYPEMS(p.t) + HOLD(p.t)); cur.due = now() + wait;   // Roy 28 Dec: it goes on a bar line of the music
+    cur.dur = wait + 600;
     place(cur);
     if (cur.media.tagName === 'VIDEO'){ const v = cur.media;
       // Roy 28 Dec: a clip that plays once is slowed so it runs the whole time its picture is up, ending as the next one comes in
@@ -6839,7 +6872,7 @@ function endFight(won){
   // sends the counter back to playthrough 1
   const his = !won && lostToHim() && !ENDLESS;
   retryHim = false;
-  if (won){ lap++; RUN.save({ [LAPK]: lap, won: 1 }); bossLost = 0; BADGE.bossWon(); }
+  if (won){ lap++; RUN.save({ [LAPK]: lap, won: 1 }); if (LEVEL === 1) RUN.save({ beat1: 1 }); bossLost = 0; BADGE.bossWon(); }   // beat1: the riverside finished once, for good (it opens the countryside)
   if (ENDLESS) bossLost = 0;   // the run is over: three fresh hearts for the next
   else {
     setHaul('bagel', 0); setHaul('tooth', 0);
@@ -6986,7 +7019,7 @@ function COMIC(P, closing, opt = {}){
     function typeOn(){
       const o = panels[k], t = o.parts[o.pi];
       if (typed >= t.length && o.pi + 1 < o.parts.length){ typeTo = setTimeout(() => nextPart(o), HOLD(t)); return; }
-      if (typed >= t.length){ tc = now(); if (k + 1 < panels.length || (closing && !endCard) || (opt.choices && !chosen)) advTo = setTimeout(advance, opt.choices && k + 1 >= panels.length ? (fastEnd ? 200 : 1100) : HOLD(t)); else hint.classList.add('on'); return; }   // Roy 20 Dec: the panels run on by themselves; the last waits for a tap
+      if (typed >= t.length){ tc = now(); if (k + 1 < panels.length || (closing && !endCard) || (opt.choices && !chosen)) advTo = setTimeout(advance, opt.choices && k + 1 >= panels.length ? (fastEnd ? 200 : 1100) : beatWait(HOLD(t))); else hint.classList.add('on'); return; }   // Roy 20 Dec: the panels run on by themselves; the last waits for a tap
       typed++;
       o.on.textContent = t.slice(0, typed); o.off.textContent = t.slice(typed);
       const ch = t[typed - 1];
