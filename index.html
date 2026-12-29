@@ -1424,7 +1424,7 @@ const BADGE_STORY = {
   max_kick: 'She had steel fitted into her Sunday shoes after a bus conductor trod on her foot in 1977. He apologised from the pavement, two stops later.',
   max_teeth: 'Her dentist made these from a melted down medal. They have bitten through a padlock, a parking ticket and the front tyre of a very rude postman’s bicycle.',
   max_zim: 'Lightning struck Irina twice in 1966. The second time, it apologised.',
-  wmax_bag: 'The tartan bag has carried her shopping for thirty years, and a fair few getaway drivers’ teeth. It has never once torn. Neither has Irina.',
+  wmax_bag: 'The red shopping bag with the white flower has carried her shopping for thirty years, and a fair few getaway drivers’ teeth. It has never once torn. Neither has Irina.',
   wmax_cucumber: 'Every summer Irina grows one cucumber worth fighting for. This year’s has goggles. The village show gave it first prize and kept their distance.',
   wmax_turkey: 'Christmas 1989, the oven broke and the turkey stayed frozen. Irina found a better use for it before the pudding. The neighbours still bring their own dinner.',
   wmax_rapier: 'She learned fencing and knitting from the same aunt, on the same afternoon. She has never dropped a stitch or lost a duel.',
@@ -6462,12 +6462,13 @@ const STAGE = (() => {
       x.beginPath(); x.arc(38, 168, 11, 0, Math.PI * 2); x.fillStyle = '#e63a2e'; x.fill(); x.strokeStyle = '#6a120a'; x.stroke();
       x.fillStyle = 'rgba(255,255,255,.8)'; x.beginPath(); x.arc(35, 164, 3.5, 0, Math.PI * 2); x.fill();
     },
-    bag(x){   // her tartan shopping bag
+    bag(x){   // her red shopping bag with the white flower (Roy 29 Dec: the same bag everywhere, never tartan)
       x.strokeStyle = '#3a1406'; x.lineWidth = 7; x.beginPath(); x.arc(100, 70, 34, Math.PI, 0); x.stroke();
       x.beginPath(); x.moveTo(46, 70); x.lineTo(154, 70); x.lineTo(166, 176); x.lineTo(34, 176); x.closePath();
       x.fillStyle = '#c4231e'; x.fill();
-      x.save(); x.clip(); x.strokeStyle = 'rgba(20,40,90,.55)'; x.lineWidth = 9; for (let i = 0; i < 5; i++){ x.beginPath(); x.moveTo(30 + i * 30, 60); x.lineTo(30 + i * 30, 190); x.stroke(); x.beginPath(); x.moveTo(20, 84 + i * 22); x.lineTo(180, 84 + i * 22); x.stroke(); }
-      x.strokeStyle = 'rgba(255,215,90,.6)'; x.lineWidth = 2; for (let i = 0; i < 5; i++){ x.beginPath(); x.moveTo(44 + i * 30, 60); x.lineTo(44 + i * 30, 190); x.stroke(); } x.restore();
+      x.save(); x.translate(100, 124); x.fillStyle = '#ffffff'; x.strokeStyle = 'rgba(120,20,10,.45)'; x.lineWidth = 1.5;
+      for (let i = 0; i < 8; i++){ x.save(); x.rotate(i * Math.PI / 4); x.beginPath(); x.ellipse(0, -19, 8, 17, 0, 0, Math.PI * 2); x.fill(); x.stroke(); x.restore(); }
+      x.beginPath(); x.arc(0, 0, 9, 0, Math.PI * 2); x.fillStyle = '#ffd23a'; x.fill(); x.strokeStyle = '#a06a00'; x.stroke(); x.restore();
       x.strokeStyle = '#3a0e02'; x.lineWidth = 4; x.beginPath(); x.moveTo(46, 70); x.lineTo(154, 70); x.lineTo(166, 176); x.lineTo(34, 176); x.closePath(); x.stroke();
     }
   };
