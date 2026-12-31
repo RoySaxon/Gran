@@ -48,7 +48,7 @@ with open(os.path.join(DST, 'comic-data.js'), 'a') as fh:
     fh.write('// added by the game: the chapters as the game uses them (granny-comic/data.js), their music, and the chapter menu text\n')
     fh.write('window.COMIC.chapters = %s;\nwindow.COMIC.tracks = %s;\nwindow.COMIC.totalPages = %d;\nwindow.COMIC.game = { real: %d, about: %s };\n'
              % (json.dumps(chapters, ensure_ascii=False), json.dumps(tracks), CH[-1]['from'] + CH[-1]['len'] - 1, real, json.dumps(ABOUT, ensure_ascii=False)))
-for f in ('game.js', 'game.css'): shutil.copy(os.path.join('tools', 'comic-game', f), os.path.join(DST, f))
+for f in ('game.js', 'game.css', 'game-music.js'): shutil.copy(os.path.join('tools', 'comic-game', f), os.path.join(DST, f))
 h = open(os.path.join(DST, 'index.html')).read()
 def put(a, b):
     global h
@@ -57,5 +57,7 @@ def put(a, b):
 put('</head>', '<link rel="stylesheet" href="game.css">\n</head>')
 put('function goPage(n,noCard){\n', 'function goPage(n,noCard){\n  if(window.GAME_GATE&&!window.GAME_GATE(n))return;\n')
 put('</body>', '<script src="game.js"></script>\n</body>')
+put('<script src="comic-data.js"></script>\n', '<script src="comic-data.js"></script>\n<script src="game-music.js"></script>\n')
+put('function music(p){\n', 'function music(p){\n  if(window.GAME_MUSIC)return window.GAME_MUSIC(p);\n')
 open(os.path.join(DST, 'index.html'), 'w').write(h)
 print('comic synced:', sum(len(fs) for _, _, fs in os.walk(DST)), 'files')

@@ -146,6 +146,7 @@ body:not(.started) #reader,body:not(.started) #ctl,body:not(.started) #cbar{visi
 <div id="hint"></div>
 <div id="turn"><p>Please turn your phone upright</p></div>
 <script src="comic-data.js"></script>
+<script src="game-music.js"></script>
 <script>
 {
 const C=window.COMIC, S=C.settings, $=id=>document.getElementById(id);
@@ -382,6 +383,7 @@ let ac=null, cur=null, pl=[], on=0;
 function trackAt(p){let t=null;for(const k of C.tracks)if(parseInt(String(k.from),10)-1<=p)t=k;return t&&t.file?t:null}
 function makePlayers(){if(!ac)return;pl=[0,1].map(()=>{const a=new Audio();a.loop=true;a.preload='auto';const g=ac.createGain();g.gain.value=0;ac.createMediaElementSource(a).connect(g).connect(ac.destination);return{a,g,file:''}})}
 function music(p){
+  if(window.GAME_MUSIC)return window.GAME_MUSIC(p);
   if(!ac||!pl.length)return;const t=trackAt(p), f=S.fade||2, now=ac.currentTime;
   if((t&&t.file)===(cur&&cur.file))return;
   const old=pl[on];

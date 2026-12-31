@@ -157,7 +157,7 @@ body.boss #hearts,body.endless #hearts{display:flex}   /* Roy 25 Dec: three hear
   html.lve #mmain .mlogo{left:44vw;width:min(36vw, 78vh)}   /* Roy 25 Dec: half as big again */
 }
 @media (orientation:portrait){
-  html.lve #menu .mbg{--pw:max(106vw, calc((106vh + 48px) * .4615));background-image:url(titleE-port.webp);background-position:calc(53vw - .5 * var(--pw)) 0%}
+  html.lve #menu .mbg{--pw:max(106vw, calc(var(--apph, calc(100vh + 46px)) * 1.04 * .4615));background-image:url(titleE-port.webp);background-position:calc(53vw - .5 * var(--pw)) 0%}
   /* Roy 25 Dec: on this picture the Menu button and its list sit on the right, under the title's right edge */
   html.lve #mmain .mmenu,html.lve #mmain .mlist{left:auto;right:calc(50% - var(--w) / 2)}
   html.lve #mmain .mlist #m-endless.mb.sm{align-self:flex-end}
@@ -412,8 +412,10 @@ body.boss #lapc{display:none!important}
 @media (orientation:portrait){
   /* Roy 24 Dec: an empty strip along the bottom: the phone shows a little more than the page's own height, so the
      picture now runs on past the bottom edge, drawn big enough to fill it */
+  /* Roy 31 Dec: still a strip on the Home Screen app, whose 100vh falls short of the screen; the picture is now sized from the
+     app's real height (--apph) where it is known */
   #menu{overflow:visible}
-  #menu .mbg{bottom:calc(-3% - 48px);--pw:max(106vw, calc((106vh + 48px) * .5628));background-image:url(title-port.webp);background-size:var(--pw) auto;background-position:calc(53vw - .44 * var(--pw)) 0%}
+  #menu .mbg{bottom:calc(-3% - 48px);--pw:max(106vw, calc(var(--apph, calc(100vh + 46px)) * 1.04 * .5628));background-image:url(title-port.webp);background-size:var(--pw) auto;background-position:calc(53vw - .44 * var(--pw)) 0%}
   #mmain{--w:min(92vw, 62vh);--top:max(22px, calc(env(safe-area-inset-top) + 20px))}   /* Roy 26 Dec: further from the status bar */
   #mmain .mlogo{left:50%;transform:translateX(-50%);top:var(--top);width:var(--w)}
   #mmain .mcol{left:calc(50% - var(--w) / 2);top:calc(var(--top) + var(--w) * .424);width:var(--w);grid-template-columns:repeat(3,minmax(0,1fr));--gap:calc(var(--w) * .02)}
@@ -1682,6 +1684,7 @@ const MUSIC = (() => {
     d.name = name; d.live = true; cur = d; d.at = performance.now(); d.tries = 0;
     const src = kept[t.f] || t.f; if (!kept[t.f]) grab(t.f);   // from the phone's own copy once it's in; the network the first time
     if (d.el.getAttribute('src') !== src) d.el.src = src;
+    d.el.loop = !!t.loop;   // the comic's tracks loop on their own player
     try { d.el.currentTime = from || 0; } catch (_){}
     // every track starts at full volume; only the one it replaces fades out
     try { d.g.gain.cancelScheduledValues(ctx.currentTime); d.g.gain.setValueAtTime(1, ctx.currentTime); } catch (_){} d.g.gain.value = 1;
@@ -1752,9 +1755,13 @@ const MUSIC = (() => {
     hold(){ for (const d of decks) if (!d.el.paused || d.held || (d === cur && d.live)){ d.paused = true; d.held = false; try { d.el.pause(); } catch (_){} } },
     release(){ for (const d of decks) if (d.paused){ d.paused = false; if (d.live) go(d.el); } },
     drop(){ for (const d of decks) d.paused = false; },
-    get current(){ return cur && cur.live ? cur.name : null; }
+    get current(){ return cur && cur.live ? cur.name : null; },
+    add(name, t){ if (!T[name]) T[name] = t; }
   };
 })();
+// Roy 31 Dec: the comic's music plays through the game's own sound, so chapter 1's track starts the moment the comic opens
+// (a phone won't let the comic's page start sound before a touch inside it). The comic says which track; null is silence
+window.COMIC_MUSIC = f => { if (!f) return MUSIC.stop(1.5); const n = 'cm:' + f; MUSIC.add(n, { f, loop: true, xf: 1.5 }); MUSIC.play(n, 1.5); };
 // Roy 28 Dec: the cutscenes' pictures change on the music. The bar lines of each track that plays under a cutscene, found from
 // its beats (librosa, four beats to the bar, the bar's first beat where the hits are strongest). beatWait(ms): the wait,
 // at least ms (the reading time), stretched to the next bar line of what's playing; just ms when nothing is heard
@@ -1773,7 +1780,7 @@ const COMIC_BOOK = (() => {
   let box = null;
   function close(){ if (!box) return; box.remove(); box = null; MUSIC.play('panel', 0.8); }
   function open(){
-    if (box) return; MUSIC.stop(0.4);
+    if (box) return; COMIC_MUSIC('comic/music/ch1.mp3');   // Roy 31 Dec: chapter 1's music from the moment the comic menu opens
     box = document.createElement('div'); box.id = 'comicbox';
     // Roy 31 Dec: the comic opens on its chapter menu; a level's chapter unlocks once that level is finished (developer mode: all of them)
     const open = [lv4Open() ? 'riverside' : '', (RUN.get('beat4') >= 1 || RUN.get('lap4') >= 1) ? 'countryside' : ''].filter(Boolean).join(',');
