@@ -705,8 +705,10 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
 /* Roy 31 Dec: the comic, Irina: The Dawn of the Granny, on a smaller brass button under Unleash; it opens over the menu */
 #mmain .mb.mcomic{position:fixed;z-index:2;color:#3a0e02}
 @media (orientation:landscape){
-  #mmain .mb.mcomic{left:calc(var(--sl) + var(--uw) * .11);top:calc(var(--top) + var(--uw) * 178 / 760 + 8px);width:calc(var(--uw) * .78);--fs:calc(var(--uw) * .78 / 17.5)}
-  #mmain .mlap{top:calc(var(--top) + var(--uw) * 178 / 760 + var(--uw) * .78 * 178 / 760 + 18px)}
+  /* Roy 31 Dec: the comic button lines up with Unleash on the left, and the playthrough line sits top centre, between Unleash and Menu */
+  #mmain .mb.mcomic{left:var(--sl);top:calc(var(--top) + var(--uw) * 178 / 760 + 8px);width:calc(var(--uw) * .78);--fs:calc(var(--uw) * .78 / 17.5)}
+  #mmain .mlap{left:calc((var(--sl) + var(--uw) + 100vw - var(--sr) - var(--mw)) / 2);right:auto;top:calc(var(--top) + var(--uw) * 178 / 760 / 2);bottom:auto;transform:translate(-50%, -50%);white-space:nowrap;text-align:center}
+  #menu.heard #mmain .mlap{translate:none}
 }
 @media (orientation:portrait){
   #mmain .mb.mcomic{left:50%;transform:translateX(-50%);bottom:max(18px, calc(env(safe-area-inset-bottom) + 10px));width:calc(var(--w) * .66);--fs:calc(var(--w) * .66 / 17.5)}
