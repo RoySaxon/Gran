@@ -396,8 +396,9 @@ body.boss #lapc{display:none!important}
      little bigger and further left, so the screen's left edge falls on the wall (.17 of the picture) and Granny stays
      right of middle (at half the picture's width) */
   #menu .mbg{--bw:max(126vw, 199.5vh);background-size:var(--bw) auto;background-position:calc(3vw - .17 * var(--bw)) 58%}
-  #mmain{--lw:min(45.6vw, 74.4vh);--bh:min(9vh, 40px);--uw:min(32vw, 58vh);--top:max(8px, env(safe-area-inset-top));--sl:calc(14px + env(safe-area-inset-left))}
-  #mmain .mlogo{left:calc(50vw - .12 * max(119vw, 188.4vh));transform:translateX(-50%);top:auto;bottom:max(6px, env(safe-area-inset-bottom));width:var(--lw)}
+  #mmain{--lw:min(54.72vw, 89.28vh);--bh:min(9vh, 40px);--uw:min(32vw, 58vh);--top:max(8px, env(safe-area-inset-top));--sl:calc(14px + env(safe-area-inset-left))}
+  /* Roy 31 Dec: the title a fifth bigger, its right edge just clear of her shopping bag (the bag starts .373 of the picture in from where its .17 mark sits) */
+  #mmain .mlogo{left:calc(1.5vw + .373 * max(126vw, 199.5vh) - var(--lw) / 2);transform:translateX(-50%);top:auto;bottom:max(6px, env(safe-area-inset-bottom));width:var(--lw)}
   #mmain .mcol{left:max(calc(50vw - (var(--bh) * 760 / 178 * 3 + 16px) / 2), calc(var(--sl) + var(--uw) + 14px));top:calc(var(--top) + (var(--uw) * 178 / 760 - var(--bh)) / 2);display:flex;gap:8px}
   #mmain .mb.sm{flex:none;height:var(--bh);width:calc(var(--bh) * 760 / 178);--fs:calc(var(--bh) * .5)}
   #mmain .mb.big{position:fixed;z-index:2;left:var(--sl);top:var(--top);transform:none;width:var(--uw);--fs:calc(var(--uw) * .07)}
