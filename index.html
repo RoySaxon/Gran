@@ -441,6 +441,8 @@ body.boss #lapc{display:none!important}
 #menu .mnav{width:min(620px, 100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px;flex:none}
 #menu .mnav .mb{aspect-ratio:auto;height:min(12vw, 52px);padding:0 4% .1em;--fs:min(4.6vw, 21px)}
 #menu .mcard .mend{margin-top:14px;font-style:italic;color:#ffcf4a}
+/* Roy 31 Dec: a screen where a tap reveals more says so under its heading */
+#menu .sub h2 .hhint{display:block;margin-top:6px;font:600 min(3.6vw, 15px)/1.25 'Baloo 2',system-ui,sans-serif;letter-spacing:0;color:#f1e8ff;-webkit-text-stroke:0;text-shadow:0 1px 2px #000}
 @media (orientation:portrait){#menu .sub h2{margin-top:calc(min(34vw,150px) * .234 + 22px)}}
 @media (orientation:landscape){#menu .sub h2{font-size:min(7vh, 34px)}}
 /* settings */
@@ -688,6 +690,22 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
 /* Roy 26 Dec: the wave counter, top left under her card (and above the ray gun when she has it) */
 #sbskip{display:none;position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:16px;background:rgba(20,10,40,.82);border:2px solid rgba(255,214,120,.8);color:#ffe7a8;font:700 16px/1.2 'Baloo 2',system-ui,sans-serif;touch-action:manipulation;pointer-events:auto}
 #wavec{display:none;position:fixed;z-index:6;pointer-events:none;padding:3px 12px;border-radius:14px;background:rgba(20,10,40,.72);border:2px solid rgba(255,255,255,.45);font:700 17px/1.2 'Baloo 2',system-ui,sans-serif;color:#ffcf4a;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+/* Roy 31 Dec: the comic, Irina: The Dawn of the Granny, on a smaller brass button under Unleash; it opens over the menu */
+#mmain .mb.mcomic{position:fixed;z-index:2;color:#3a0e02}
+@media (orientation:landscape){
+  #mmain .mb.mcomic{left:calc(var(--sl) + var(--uw) * .11);top:calc(var(--top) + var(--uw) * 178 / 760 + 8px);width:calc(var(--uw) * .78);--fs:calc(var(--uw) * .78 / 17.5)}
+  #mmain .mlap{top:calc(var(--top) + var(--uw) * 178 / 760 + var(--uw) * .78 * 178 / 760 + 18px)}
+}
+@media (orientation:portrait){
+  #mmain .mb.mcomic{left:50%;transform:translateX(-50%);bottom:max(18px, calc(env(safe-area-inset-bottom) + 10px));width:calc(var(--w) * .66);--fs:calc(var(--w) * .66 / 17.5)}
+  #mmain .mb.mcomic:active{transform:translateX(-50%) scale(.94)}
+  #mmain .mb.big{bottom:calc(max(18px, calc(env(safe-area-inset-bottom) + 10px)) + var(--w) * .66 * .234 + 10px)}
+  #mmain .mtap{bottom:calc(max(18px, calc(env(safe-area-inset-bottom) + 10px)) + var(--w) * .86 * .234 + var(--w) * .66 * .234 + 20px)}
+  #mmain .mlap{bottom:calc(max(18px, calc(env(safe-area-inset-bottom) + 10px)) + var(--w) * .86 * .234 + var(--w) * .66 * .234 + 48px)}
+}
+#comicbox{position:fixed;inset:0;z-index:90;background:#000}
+#comicbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#comicbox .cback{position:absolute;z-index:2;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:min(34vw, 150px);--fs:min(4.2vw, 18px);opacity:.92}
 </style>
 </head>
 <body>
@@ -731,6 +749,7 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
 <div class="mcol">
 <button class="mb big" type="button" data-go="play">Unleash the Granny</button>
 </div>
+<button class="mb mcomic" type="button" data-go="comic">Irina: The Dawn of the Granny</button>
 <button class="mb mmenu" type="button" id="mmenu" aria-expanded="false" aria-controls="mlist">Menu</button>
 <div class="mlist" id="mlist" hidden>
 <button class="mb sm" type="button" data-go="endless" id="m-endless" hidden>Endless waves</button>
@@ -788,7 +807,7 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
 <div class="etabs" id="en-tabs"><button class="mb sm" type="button" data-et="1">Riverside</button><button class="mb sm" type="button" data-et="4">Countryside</button><button class="mb sm" type="button" data-et="7">Endless</button></div>
 <div id="en-list"></div>
 </div></section>
-<section class="mscr sub" id="m-levels"><button class="mb back" type="button" data-go="back">Back</button><h2>Levels</h2><div class="mcard">
+<section class="mscr sub" id="m-levels"><button class="mb back" type="button" data-go="back">Back</button><h2>Levels<small class="hhint">Tap a level for its story, tap it again to play</small></h2><div class="mcard">
 <div class="lgrid" id="lv-grid"></div>
 <div class="lstory" id="lv-story" hidden><h3 id="lv-story-h"></h3><p id="lv-story-t"></p><p id="lv-story-lock" hidden>Beat the game twice to unlock Endless Hordes.</p><p id="lv-story-best" hidden></p><p id="lv-story-demo" hidden>This level is in the full version, coming soon. One payment, everything unlocked, no ads, no nonsense.</p><p class="lgo" id="lv-story-go">Tap the picture again to play</p></div>
 <p class="mnote">Tap a level for the story so far. Tap an open level again to play.</p>
@@ -799,7 +818,7 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
 <button class="sbuy" id="lv-ok" type="button">OK</button>
 </div></div>
 </section>
-<section class="mscr sub" id="m-badges"><button class="mb back" type="button" data-go="back">Back</button><h2>Collectibles</h2><div class="mcard">
+<section class="mscr sub" id="m-badges"><button class="mb back" type="button" data-go="back">Back</button><h2>Collectibles<small class="hhint">Tap a badge for Granny’s story, tap it again to close it</small></h2><div class="mcard">
 <p class="mnote" id="badge-count"></p>
 <div class="badge bomb" id="badge-bomb"><span class="medal bico" style="background-position:33.333% 42.857%"></span><div><b>The Tzar Bomba</b><span id="badge-bomb-what">The ultimate weapon of destruction. Earn 15 badges and fully upgrade the zimmer strike to unlock it.</span><div class="bprog"><i></i><span></span></div></div></div>
 <h3>Badges</h3>
@@ -1743,6 +1762,21 @@ function beatWait(ms){
 }
 // ---- a moment of black between scenes. The screen goes dark, the next scene's music starts in the dark,
 // the scene is swapped in behind, and the black lifts after a short hold, so each scene arrives with its music already going
+// Roy 31 Dec: the backstory comic inside the game. The reader (comic/, copied from granny-comic/reader) opens in a frame over the
+// menu with its own music; the menu's music stops while it's open and comes back on Back
+const COMIC_BOOK = (() => {
+  let box = null;
+  function close(){ if (!box) return; box.remove(); box = null; MUSIC.play('panel', 0.8); }
+  function open(){
+    if (box) return; MUSIC.stop(0.4);
+    box = document.createElement('div'); box.id = 'comicbox';
+    box.innerHTML = '<iframe src="comic/index.html" title="Irina: The Dawn of the Granny" allow="autoplay; fullscreen"></iframe><button class="mb cback" type="button">Back</button>';
+    box.querySelector('.cback').addEventListener('click', e => { e.stopPropagation(); sfx('s_tap', { gap: 0.1, flat: 1 }); close(); });
+    for (const ev of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend']) box.addEventListener(ev, e => e.stopPropagation());   // the game's own handlers stay out of it
+    document.body.appendChild(box);
+  }
+  return { open, close, get on(){ return !!box; } };
+})();
 const BLACK = (() => {
   const el = document.getElementById('blk');
   const real = !!(el && el.animate && el.classList);
@@ -1831,6 +1865,7 @@ const MENU = (() => {
     if (name === 'main' && subBack){ const f = subBack; subBack = null; el.hidden = true; el.classList.remove('sub'); return f(); }
     if (leaving) return;
     if (name === 'play') return play();
+    if (name === 'comic') return COMIC_BOOK.open();
     if (name === 'endless') return endlessOpen() ? pickLevel(7) : undefined;   // Roy 25 Dec: straight into a run from the Menu, once it's open
     for (const s of el.querySelectorAll('.mscr')) s.classList.toggle('on', s.id === (name === 'main' ? 'mmain' : 'm-' + name));
     el.classList.toggle('sub', name !== 'main'); cur = name;
@@ -7025,7 +7060,7 @@ function endFight(won){
   if (won){ lap++; RUN.save({ [LAPK]: lap, won: 1 }); if (LEVEL === 1) RUN.save({ beat1: 1 }); bossLost = 0; BADGE.bossWon(); }   // beat1: the riverside finished once, for good (it opens the countryside)
   if (ENDLESS) bossLost = 0;   // the run is over: three fresh hearts for the next
   else {
-    setHaul('bagel', 0); setHaul('tooth', 0);
+    if (!won){ setHaul('bagel', 0); setHaul('tooth', 0); }   // Roy 30 Dec: a win keeps her bagels and teeth, into the next level too (it used to empty them either way)
     if (his){ bossLost++; if (bossLost >= LAP.tries){ bossLost = 0; lap = 0; RUN.save({ [LAPK]: lap }); } else retryHim = true; }
   }
   // what a fresh start of the page picks up: his fight again, or wave 1 of whichever playthrough she is on

@@ -91,6 +91,7 @@ self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url); if (u.origin !== location.origin) return;
   const p = rel(u); if (p === null || p === 'sw.js' || p === LIST) return;
-  if (req.mode === 'navigate' || p === '' || p === 'index.html'){ e.respondWith(page(req)); return; }
+  if (p === '' || p === 'index.html'){ e.respondWith(page(req)); return; }   // the game's own page (Roy 31 Dec: the comic is a page of its own, in comic/, and mustn't be kept in its place)
+  if (req.mode === 'navigate') return;
   e.respondWith(asset(req, p, e));
 });

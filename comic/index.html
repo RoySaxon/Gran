@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Irina: the backstory comic</title>
+<meta name="claude:search" content="A comic book reader for a hand-painted crime comic set in 1980s Moscow, opening on its cover. Each page fills the screen; tap a picture to open it full screen, step through panel by panel in guided view, pinch to zoom, pick a chapter from the menu, and pages turn by themselves after a reading pause. Like a digital comic or webcomic reader app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#f4ede0;--red:#d8262c;--ctl:46px;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 "Comic Neue",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#reader,#cover,#view,#chap,#menu{position:fixed;inset:0;touch-action:none}
+body:not(.started) #reader,body:not(.started) #ctl,body:not(.started) #cbar{visibility:hidden}
+#page{position:absolute;background:#fff;transform-origin:0 0;transition:opacity .45s}
+#page.out{opacity:0}
+#page.zt{transition:opacity .45s,transform .25s ease-out}
+#page{perspective:2400px}
+#pimg{position:relative;z-index:1;display:block;width:100%;height:100%;pointer-events:none}
+#under{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:none;pointer-events:none}
+#hits{position:absolute;inset:0;z-index:2}
+#ushade{position:absolute;inset:0;z-index:3;display:none;pointer-events:none;background:linear-gradient(to right,rgba(0,0,0,.6),rgba(0,0,0,.15) 45%,rgba(0,0,0,0) 80%)}
+#leaf{position:absolute;inset:0;z-index:4;display:none;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform;pointer-events:none}
+#leaf .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+#leaf .face img{display:block;width:100%;height:100%}
+#leaf .back{transform:rotateY(180deg);background:#efe9dd}
+#leaf .back i,#lsh{position:absolute;inset:0;display:block}
+#lsh{opacity:0;background:linear-gradient(to left,rgba(255,255,255,.35),rgba(255,255,255,0) 12%,rgba(0,0,0,0) 45%,rgba(0,0,0,.45))}
+#leaf .back i{background:linear-gradient(to right,rgba(0,0,0,.25),rgba(0,0,0,0) 30%,rgba(255,255,255,.4) 90%)}
+#leaf.lift{filter:drop-shadow(-8px 6px 14px rgba(0,0,0,.45))}
+.hit{position:absolute;background:none;border:0;padding:0;margin:0;cursor:zoom-in}
+.hit:focus-visible{outline:4px solid var(--red);outline-offset:-4px}
+#prog{position:absolute;z-index:5;left:0;bottom:0;height:3px;width:0;background:var(--red);opacity:.85;pointer-events:none}
+#cbar{position:fixed;left:0;right:0;top:var(--st);height:2px;background:#ffffff1a;z-index:3;pointer-events:none}
+#cbar i{display:block;height:100%;width:0;background:#ffffffb0;transition:width .4s}
+#ctl{position:fixed;left:calc(var(--sl) + 8px);right:calc(var(--sr) + 8px);bottom:calc(var(--sb) + 6px);height:var(--ctl);display:flex;align-items:center;gap:6px;pointer-events:none}
+#ctl>*{pointer-events:auto}
+#ctl .sp{flex:1;pointer-events:none}
+#ctl button{font:700 14px "Comic Neue",sans-serif;color:var(--ink);background:#ffffff1f;border:0;border-radius:20px;height:38px;padding:0 12px;white-space:nowrap}
+#ctl button[aria-pressed=true]{background:var(--red);color:#fff}
+#ctl button:focus-visible,#menu button:focus-visible{outline:3px solid var(--red)}
+#count{font-size:12px;opacity:.6;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fs[hidden]{display:none}
+#view{display:none;background:#000;z-index:8}
+#view.on{display:block}
+#vbox{position:absolute;left:50%;top:50%;transform-origin:50% 50%;transition:opacity .25s,transform .3s ease-out}
+#vbox.pre{opacity:0}
+#vbox img,#vbox video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#vbox .ov{position:absolute;inset:0}
+#vhint{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 14px);text-align:center;font-size:14px;opacity:0;transition:opacity .6s;pointer-events:none}
+#vhint.on{opacity:.8}
+#vstep{position:absolute;right:calc(var(--sr) + 12px);top:calc(var(--st) + 10px);font-size:13px;opacity:.6;pointer-events:none}
+#chap{display:none;z-index:15;background:#000;place-items:center;text-align:center;cursor:pointer;opacity:0;transition:opacity .6s}
+#chap.on{display:grid}
+#chap.in{opacity:1}
+#chap p{margin:0;font:400 clamp(20px,4vw,28px) Bangers,Impact,sans-serif;letter-spacing:3px;color:#bbb}
+#chap h2{margin:8px 0 0;font:400 clamp(44px,11vw,84px)/1 Bangers,Impact,sans-serif;letter-spacing:2px;color:var(--red);text-shadow:3px 3px 0 #111}
+#menu{display:none;z-index:18;background:#0b0a0dF2;overflow:auto;touch-action:pan-y;padding:calc(var(--st) + 16px) calc(var(--sr) + 16px) calc(var(--sb) + 20px) calc(var(--sl) + 16px)}
+#menu.on{display:block}
+#menu .top{display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:0 auto 14px}
+#menu h2{margin:0;font:400 34px Bangers,Impact,sans-serif;letter-spacing:2px;color:var(--red)}
+#menu .x{font:700 15px "Comic Neue",sans-serif;color:var(--ink);background:#ffffff1f;border:0;border-radius:20px;height:40px;padding:0 16px}
+#menu ul{list-style:none;margin:0 auto;padding:0;max-width:560px;display:grid;gap:10px}
+#menu li button{width:100%;display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;text-align:left;background:#ffffff0f;border:0;border-radius:10px;padding:8px;color:var(--ink);font:inherit;min-height:44px}
+#menu li button:disabled{opacity:.45}
+#menu .th{width:64px;height:96px;background:#222 center/cover no-repeat;border-radius:4px}
+#menu .nm{font:400 22px Bangers,Impact,sans-serif;letter-spacing:1px;display:block}
+#menu .sm{font-size:13px;opacity:.7}
+#menu .cur{outline:2px solid var(--red)}
+#menu .opts{max-width:560px;margin:18px auto 0;display:grid;gap:10px}
+#menu label{display:flex;align-items:center;gap:12px;font-size:16px;min-height:44px}
+#menu input{width:22px;height:22px;accent-color:var(--red)}
+#cover{z-index:20;background:#000;cursor:pointer}
+#card{position:absolute;background:#111 center/cover no-repeat;opacity:0;transition:opacity 1s ease}
+#card.in{opacity:1}
+#ttl{position:absolute;left:0;right:0;top:6%;text-align:center}
+#ttl h1{font:400 clamp(56px,14vh,124px)/.9 Bangers,Impact,sans-serif;letter-spacing:3px;margin:0;color:var(--red);text-shadow:4px 4px 0 #000}
+#ttl p{margin:6px 0 0;font:400 clamp(18px,3vh,26px) Bangers,Impact,sans-serif;letter-spacing:2px;color:#fff;text-shadow:2px 2px 0 #000}
+#how{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#0000,#000d 26%);color:#fff;padding:12% 5% 5%;text-align:center;opacity:0;transform:translateY(10px);transition:opacity .8s,transform .8s}
+#how.in{opacity:1;transform:none}
+#snd{position:absolute;left:0;right:0;bottom:7%;text-align:center;transition:opacity .5s}
+#snd .go{display:inline-block;font:400 22px Bangers,Impact,sans-serif;letter-spacing:1px;background:var(--red);color:#fff;border:3px solid #000;border-radius:10px;padding:5px 22px;box-shadow:3px 3px 0 #000;animation:pulse 1.6s ease-in-out infinite}
+#snd small{display:block;margin-top:8px;font-size:13px;color:#fff;text-shadow:1px 1px 0 #000;opacity:.85}
+#snd small.ok{visibility:hidden}
+#snd.gone{opacity:0;pointer-events:none}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#snd .go{animation:none}}
+#how p{margin:0 0 3px;font-size:clamp(12px,1.8vh,15px);line-height:1.4}
+#how b{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:1px;font-size:1.2em;color:#ff5a4f}
+#how .go{display:inline-block;margin-top:8px;font:400 22px Bangers,Impact,sans-serif;letter-spacing:1px;background:var(--red);color:#fff;border:3px solid #000;border-radius:10px;padding:5px 22px;box-shadow:3px 3px 0 #000}
+#how .again{display:none;margin:8px auto 0;font:700 14px "Comic Neue",sans-serif;color:#fff;background:none;border:0;text-decoration:underline;min-height:36px}
+.touch{display:none}
+@media (pointer:coarse){#how p.touch{display:block;color:#ffd36b}}
+#hint{position:fixed;left:50%;top:calc(var(--st) + 12px);transform:translateX(-50%);background:#000c;padding:6px 14px;border-radius:20px;font-size:14px;z-index:19;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#hint.on{opacity:1}
+#turn{display:none;position:fixed;inset:0;z-index:30;background:#000;place-items:center;text-align:center;padding:24px;font:400 30px Bangers,Impact,sans-serif;letter-spacing:1px}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:600px){body:not(.viewing) #turn{display:grid}}
+@media (prefers-reduced-motion:reduce){#page,#page.zt,#card,#how,#vhint,#vbox,#chap,#cbar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="reader">
+  <div id="page"><img id="under" alt=""><img id="pimg" alt=""><div id="hits"></div><div id="ushade"></div><div id="leaf"><div class="face front"><img id="lfront" alt=""><i id="lsh"></i></div><div class="face back"><i></i></div></div><div id="prog"></div></div>
+</div>
+<div id="cbar"><i id="cfill"></i></div>
+<div id="ctl">
+  <button id="play" type="button">Pause</button>
+  <button id="guide" type="button" aria-pressed="false">Guided</button>
+  <button id="chapters" type="button">Chapters</button>
+  <span id="count"></span>
+  <span class="sp"></span>
+  <button id="fs" type="button" hidden>Full screen</button>
+</div>
+<div id="view"><div id="vbox"></div><div id="vstep"></div><div id="vhint">Turn your phone sideways to read it</div></div>
+<div id="chap"><div><p id="chT"></p><h2 id="chN"></h2></div></div>
+<div id="menu" role="dialog" aria-label="Chapters">
+  <div class="top"><h2>Chapters</h2><button class="x" id="mclose" type="button">Close</button></div>
+  <ul id="mlist"></ul>
+  <div class="opts">
+    <label><input type="checkbox" id="oguide"> Guided view: tap steps through the pictures one by one</label>
+    <label id="lvib"><input type="checkbox" id="ovib"> Light vibration on page turns</label>
+  </div>
+</div>
+<div id="cover">
+  <div id="card">
+    <div id="ttl"><h1 id="t1"></h1><p id="t2"></p></div>
+    <div id="snd"><span class="go">Tap for sound</span><small id="sload">Loading music…</small></div>
+    <div id="how">
+      <p><b>Tap a picture</b> to see it big, tap again to go back</p>
+      <p><b>Swipe left</b> next page &nbsp; <b>Swipe right</b> back a page</p>
+      <p><b>Guided</b> steps through the pictures one tap at a time</p>
+      <p><b>Double-tap</b> or pinch to zoom. Pages turn by themselves; <b>Pause</b> stops that.</p>
+      <p class="touch">Hold your phone upright. Turn it sideways for the wide pictures.</p>
+      <span class="go" id="go">Tap to start</span>
+      <button class="again" id="again" type="button">Start from the beginning</button>
+    </div>
+  </div>
+</div>
+<div id="hint"></div>
+<div id="turn"><p>Please turn your phone upright</p></div>
+<script src="comic-data.js"></script>
+<script>
+{
+const C=window.COMIC, S=C.settings, $=id=>document.getElementById(id);
+const pageEl=$('page'), pimg=$('pimg'), hits=$('hits'), prog=$('prog'), view=$('view'), vbox=$('vbox'), card=$('card');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const side=matchMedia('(pointer:coarse) and (orientation:landscape) and (max-height:600px)');
+const CH=C.chapters||[{title:'',name:'',from:1}];
+const store={get(){try{return JSON.parse(localStorage.getItem('irina-reader')||'{}')}catch(_){return{}}},set(o){try{localStorage.setItem('irina-reader',JSON.stringify(Object.assign(store.get(),o)))}catch(_){}}};
+const saved=store.get();
+let pg=0, auto=S.autoTurn!==false, viewing=-1, started=false, turning=false, guided=!!saved.guided, gDone=false, inCard=false;
+let vib=saved.vib??(S.vibrate!==false);
+let left=0, last=0, raf=0, z=1, tx=0, ty=0;
+
+function flash(t){const h=$('hint');h.textContent=t;h.classList.add('on');clearTimeout(flash.t);flash.t=setTimeout(()=>h.classList.remove('on'),1600)}
+function insets(){const cs=getComputedStyle(document.documentElement),g=v=>parseFloat(cs.getPropertyValue(v))||0;return{t:g('--st'),b:g('--sb'),l:g('--sl'),r:g('--sr'),c:g('--ctl')}}
+function chapterOf(p){let k=0;CH.forEach((c,i)=>{if(c.from-1<=p)k=i});return k}
+function buzz(){if(vib&&navigator.vibrate)try{navigator.vibrate(12)}catch(_){}}
+
+/* cover: comes in on its own, the controls a moment later */
+card.style.backgroundImage=`url("${C.cover.img}")`;$('t1').textContent=C.title;$('t2').textContent=C.subtitle||'';
+if(!C.cover.showTitle)$('ttl').style.display='none';
+const resumeAt=Math.min(Math.max(0,saved.pg|0),C.pages.length-1);
+if(resumeAt>0){$('go').textContent=`Tap to carry on from page ${resumeAt+1}`;$('again').style.display='block'}
+function fitCard(){const W=innerWidth,H=innerHeight,i=insets();let h=H-i.t-i.b-16,w=h*2/3;if(w>W-16){w=W-16;h=w*1.5}
+  Object.assign(card.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:(i.t+(H-i.t-i.b-h)/2)+'px'})}
+fitCard();
+/* the controls appear once sound is on: after the first touch on a phone, or by themselves where the browser lets music start */
+function showHow(delay){$('snd').classList.add('gone');setTimeout(()=>$('how').classList.add('in'),delay)}
+const coverImg=new Image();coverImg.onload=coverImg.onerror=()=>{requestAnimationFrame(()=>card.classList.add('in'))};coverImg.src=C.cover.img;
+
+/* page layout: the whole page fits upright, nothing cropped */
+let PW=0,PH=0;
+function fitPage(){const W=innerWidth,H=innerHeight,i=insets(),pad=4;
+  const aw=W-i.l-i.r-pad*2, ah=H-i.t-i.b-i.c-12-pad*2;let w=aw,h=w*1.5;if(h>ah){h=ah;w=h/1.5}PW=w;PH=h;
+  Object.assign(pageEl.style,{width:w+'px',height:h+'px',left:(i.l+pad+(aw-w)/2)+'px',top:(i.t+pad+(ah-h)/2)+'px'});applyZoom()}
+
+/* zoom on the page: double-tap or pinch */
+function clampZ(){z=Math.min(4,Math.max(1,z));tx=Math.min(0,Math.max(PW-PW*z,tx));ty=Math.min(0,Math.max(PH-PH*z,ty));if(z===1){tx=0;ty=0}}
+function applyZoom(anim){clampZ();pageEl.classList.toggle('zt',!!anim);pageEl.style.transform=z===1?'':`translate(${tx}px,${ty}px) scale(${z})`;last=performance.now()}
+function zoomAt(cx,cy,nz,anim){const r=pageEl.getBoundingClientRect(),ox=r.left-tx,oy=r.top-ty;const lx=(cx-ox-tx)/z,ly=(cy-oy-ty)/z;z=nz;tx=cx-ox-lx*z;ty=cy-oy-ly*z;applyZoom(anim)}
+function resetZoom(anim){z=1;tx=0;ty=0;applyZoom(anim)}
+
+function build(n){
+  const p=C.pages[n];pimg.src=p.img;under.style.display='none';resetZoom();gDone=false;
+  hits.innerHTML=p.panels.map((q,k)=>{const [x,y,w,h]=q.box;return `<button class="hit" type="button" data-k="${k}" aria-label="Open picture ${k+1}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button>`}).join('');
+  const k=chapterOf(n), c=CH[k], end=(CH[k+1]?CH[k+1].from:(C.totalPages||C.pages.length)+1)-1;
+  $('count').textContent=`${c.name?c.name+' · ':''}page ${n+1}`;
+  $('cfill').style.width=Math.min(100,100*(n-(c.from-1)+1)/Math.max(1,end-c.from+1))+'%';
+  store.set({pg:n});
+  p.panels.forEach(q=>{new Image().src=q.img});
+  const nx=C.pages[n+1];if(nx){const im=new Image();im.src=nx.img;im.decode?.().catch(()=>{});nx.panels.forEach(q=>{new Image().src=q.img})}
+}
+
+/* chapter title card, then the page */
+function titleCard(k,prep,then){
+  const c=CH[k];if(!c||!c.title&&!c.name){prep();then();return}
+  inCard=true;$('chT').textContent=c.title||'';$('chN').textContent=c.name||'';
+  const el=$('chap');el.style.transition='none';el.classList.add('on','in');el.offsetWidth;el.style.transition='';
+  prep(); /* the page is put together behind the card, so it never shows first */
+  let done=false;const fin=()=>{if(done)return;done=true;el.classList.remove('in');setTimeout(()=>{el.classList.remove('on');inCard=false;then()},reduce?0:500)};
+  el.onclick=fin;setTimeout(fin,(S.card??2.5)*1000);
+}
+/* page turn: the page peels over from its right edge like a real comic page, with the next page underneath */
+const under=$('under'), leaf=$('leaf'), lfront=$('lfront'), lsh=$('lsh'), ushade=$('ushade');
+const F={dir:0,p:0,active:false,drag:false,raf:0};
+function flipPrep(dir){
+  F.dir=dir;F.active=true;F.p=0;
+  F.card=dir>0&&cardAt(pg+1);
+  if(dir>0){if(F.card){under.style.display='none';pageEl.style.background='#000'}else{under.src=C.pages[pg+1].img;under.style.display='block'}pimg.style.visibility='hidden';lfront.src=C.pages[pg].img}
+  else{lfront.src=C.pages[pg-1].img}
+  ushade.style.display='block';leaf.style.display='block';leaf.classList.add('lift');flipSet(0);
+}
+function flipSet(p){F.p=p;const a=F.dir>0?-180*p:-180*(1-p);
+  leaf.style.transform=`rotateY(${a}deg)`;
+  const turned=F.dir>0?p:1-p; /* how far the moving leaf is from lying flat */
+  lsh.style.opacity=Math.min(1,turned*1.6);
+  ushade.style.opacity=F.dir>0?(1-p)*.85:p*.7;
+}
+function flipClean(){pageEl.style.background='';leaf.style.display='none';leaf.classList.remove('lift');ushade.style.display='none';pimg.style.visibility='';F.active=false}
+function flipAnim(to,done){
+  cancelAnimationFrame(F.raf);const from=F.p, dur=Math.max(160,650*Math.abs(to-from)), t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3);flipSet(from+(to-from)*e);
+    if(k<1){F.raf=requestAnimationFrame(step);return}
+    if(to===1&&F.card){flipClean();done&&done();return}
+    if(to===1){const n=pg+F.dir;pimg.src=C.pages[n].img;pimg.style.visibility='';
+      const fin=()=>{flipClean();done&&done()};(pimg.decode?pimg.decode().then(fin,fin):setTimeout(fin,30))}
+    else{flipClean();under.style.display='none';done&&done()}};
+  F.raf=requestAnimationFrame(step);
+}
+function cardAt(n,noCard){return !noCard&&started&&CH[chapterOf(n)].from-1===n&&chapterOf(n)!==chapterOf(pg)}
+function afterTurn(n,noCard){
+  const prep=()=>{pg=n;build(pg);pageEl.classList.remove('out');music(pg)}, go=()=>{turning=false;resetClock()};
+  if(cardAt(n,noCard))titleCard(chapterOf(n),prep,go);else{prep();go()}
+}
+function goPage(n,noCard){
+  if(n<0||n>=C.pages.length||turning||inCard)return;
+  turning=true;closeView(true);resetZoom();
+  if(reduce||!started){afterTurn(n,noCard);return}
+  fx('pageTurn');buzz();
+  if(Math.abs(n-pg)===1){flipPrep(n>pg?1:-1);flipAnim(1,()=>afterTurn(n,noCard));return}
+  pageEl.classList.add('out');setTimeout(()=>afterTurn(n,noCard),450);
+}
+
+/* automatic page turn */
+function resetClock(){left=(C.pages[pg].read||40)*1000;last=performance.now();prog.style.width='0';tick()}
+function running(){return auto&&started&&viewing<0&&!side.matches&&!turning&&!inCard&&z===1&&!$('menu').classList.contains('on')&&!document.hidden}
+function tick(){cancelAnimationFrame(raf);const now=performance.now(),dt=Math.min(now-last,250);last=now;
+  if(running()){left-=dt;const tot=(C.pages[pg].read||40)*1000;prog.style.width=Math.min(100,100*(1-left/tot))+'%';
+    if(left<=0){if(pg<C.pages.length-1){goPage(pg+1);return}prog.style.width='100%';flash('That is all the pages so far');return}}
+  raf=requestAnimationFrame(tick)}
+
+/* picture viewer: upright and square pictures upright; wide pictures sideways on an upright phone, filling the screen */
+function layoutView(){
+  if(viewing<0)return;const q=C.pages[pg].panels[viewing], W=innerWidth, H=innerHeight, i=insets();
+  const r=q._r||1, rot=q.wide&&H>W;let w,h;
+  if(rot){const aw=H-i.t-i.b-8, ah=W-i.l-i.r-8;w=aw;h=w/r;if(h>ah){h=ah;w=h*r}}
+  else{const aw=W-i.l-i.r-8, ah=H-i.t-i.b-8;w=aw;h=w/r;if(h>ah){h=ah;w=h*r}}
+  Object.assign(vbox.style,{width:w+'px',height:h+'px',marginLeft:-w/2+'px',marginTop:-h/2+'px',transform:rot?'rotate(90deg)':'none'});
+  const vh=$('vhint');vh.classList.toggle('on',rot);clearTimeout(layoutView.t);if(rot)layoutView.t=setTimeout(()=>vh.classList.remove('on'),2500);
+}
+function openView(k){
+  const P=C.pages[pg].panels;if(k<0||k>=P.length)return;
+  const q=P[k], first=viewing<0;viewing=k;document.body.classList.add('viewing');
+  q._r=(q.box[2]*2)/(q.box[3]*3);
+  vbox.innerHTML='';vbox.classList.add('pre');
+  if(q.video){const v=document.createElement('video');Object.assign(v,{src:q.video,muted:true,loop:true,playsInline:true,autoplay:true,poster:q.img});v.setAttribute('playsinline','');v.setAttribute('muted','');
+    v.onerror=()=>{const im=new Image();im.src=q.img;v.replaceWith(im)};vbox.appendChild(v);v.play?.().catch(()=>{});
+    if(q.overlay){const o=new Image();o.className='ov';o.src=q.overlay;vbox.appendChild(o)}}
+  else{const im=new Image();im.src=q.img;im.alt='';vbox.appendChild(im)}
+  view.classList.add('on');layoutView();$('vstep').textContent=guided?`${k+1} / ${P.length}`:'';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>vbox.classList.remove('pre')));
+  fx(first?'open':'tap');
+}
+function closeView(quiet){if(viewing<0)return;viewing=-1;view.classList.remove('on');vbox.innerHTML='';document.body.classList.remove('viewing');last=performance.now();if(!quiet){fx('close');tick()}}
+function viewStep(d){
+  if(!guided){closeView();return}
+  const n=viewing+d, P=C.pages[pg].panels;
+  if(n>=P.length){gDone=true;closeView()}else if(n<0)closeView();else openView(n);
+}
+
+/* gestures on the page: tap a picture (or anywhere in guided view), double-tap or pinch to zoom, swipe to turn pages */
+const pts=new Map();let pinch=null, sx=0, sy=0, st=0, moved=false, lastTap=0, lastX=0, lastY=0, tapT=null, panFrom=null;
+const R=$('reader');
+R.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:z,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2};clearTimeout(tapT);return}
+  sx=e.clientX;sy=e.clientY;st=performance.now();moved=false;panFrom={x:e.clientX,y:e.clientY,tx,ty}});
+R.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pts.size>=2){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(pinch.cx,pinch.cy,pinch.z0*d/pinch.d);pinch.z0=z;pinch.d=d;moved=true;return}
+  if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)moved=true;
+  if(z===1&&!pinch&&pts.size===1){const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(!F.drag&&!turning&&!inCard&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.2){const dir=dx<0?1:-1;
+      if((dir>0&&pg<C.pages.length-1)||(dir<0&&pg>0)){F.drag=true;turning=true;clearTimeout(tapT);flipPrep(dir)}}
+    if(F.drag){flipSet(Math.min(1,Math.max(0,(F.dir>0?-dx:dx)/(PW*.85))));return}}
+  if(z>1&&panFrom&&!pinch){tx=panFrom.tx+(e.clientX-panFrom.x);ty=panFrom.ty+(e.clientY-panFrom.y);applyZoom()}});
+function up(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
+  if(pinch){if(pts.size===0){pinch=null;if(z<1.05)resetZoom(true)}return}
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(F.drag){F.drag=false;const v=(F.dir>0?-dx:dx)/Math.max(1,performance.now()-st), n=pg+F.dir;
+    if(F.p>.4||(v>.5&&F.p>.08)){fx('pageTurn');buzz();flipAnim(1,()=>afterTurn(n))}else flipAnim(0,()=>{turning=false;last=performance.now();tick()});return}
+  if(z>1){if(!moved)maybeDouble(e,()=>{});return}
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){if(dx<0){if(pg<C.pages.length-1)goPage(pg+1);else flash('That is all the pages so far')}else goPage(pg-1);return}
+  if(!moved)maybeDouble(e,()=>single(e.target))}
+R.addEventListener('pointerup',up);R.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(!pts.size)pinch=null;if(F.drag){F.drag=false;flipAnim(0,()=>{turning=false;last=performance.now();tick()})}});
+function maybeDouble(e,onSingle){
+  const now=performance.now();
+  if(now-lastTap<300&&Math.hypot(e.clientX-lastX,e.clientY-lastY)<40){clearTimeout(tapT);lastTap=0;if(z>1)resetZoom(true);else zoomAt(e.clientX,e.clientY,2.5,true);return}
+  lastTap=now;lastX=e.clientX;lastY=e.clientY;clearTimeout(tapT);tapT=setTimeout(onSingle,260)}
+function single(t){
+  if(turning||inCard)return;
+  if(guided){if(gDone){if(pg<C.pages.length-1)goPage(pg+1);else flash('That is all the pages so far')}else openView(0);return}
+  const b=t&&t.closest&&t.closest('.hit');if(b)openView(+b.dataset.k);else fx('tap')}
+
+/* gestures in the viewer: tap = next picture (guided) or back to the page; swipe left/right = next/previous picture (guided) or back */
+{let vx=0,vy=0,vd=false;
+view.addEventListener('pointerdown',e=>{vd=true;vx=e.clientX;vy=e.clientY});
+view.addEventListener('pointerup',e=>{if(!vd)return;vd=false;const dx=e.clientX-vx,dy=e.clientY-vy;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){viewStep(dx<0?1:-1);return}
+  if(rot90Swipe(dx,dy))return;
+  if(Math.abs(dx)<14&&Math.abs(dy)<14)viewStep(1)});
+view.addEventListener('pointercancel',()=>{vd=false})}
+/* a sideways picture is read with the phone turned (top to the left), so the reader's left is the screen's top */
+function rot90Swipe(dx,dy){if(!vbox.style.transform.includes('rotate'))return false;if(Math.abs(dy)>50&&Math.abs(dy)>Math.abs(dx)*1.3){viewStep(dy<0?1:-1);return true}return false}
+
+hits.addEventListener('keydown',e=>{const b=e.target.closest('.hit');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openView(+b.dataset.k)}});
+addEventListener('keydown',e=>{if(!started||$('menu').classList.contains('on'))return;
+  if(viewing>=0){if(e.key==='Escape'){closeView();return}if(['ArrowRight','Enter',' '].includes(e.key)){e.preventDefault();viewStep(1)}if(e.key==='ArrowLeft')viewStep(-1);return}
+  if(e.key==='ArrowRight')goPage(pg+1);if(e.key==='ArrowLeft')goPage(pg-1);if(e.key===' '&&guided){e.preventDefault();single(null)}});
+
+/* controls */
+function setGuided(v){guided=v;$('guide').setAttribute('aria-pressed',v);$('oguide').checked=v;store.set({guided:v});gDone=false}
+setGuided(guided);
+$('guide').addEventListener('click',()=>{fx('tap');setGuided(!guided);flash(guided?'Guided view: tap to step through the pictures':'Guided view off')});
+$('play').addEventListener('click',e=>{fx('tap');auto=!auto;e.currentTarget.textContent=auto?'Pause':'Play';flash(auto?'Pages turn by themselves':'Automatic page turn off');last=performance.now();tick()});
+
+/* chapter menu */
+function openMenu(){
+  const cur=chapterOf(pg);
+  $('mlist').innerHTML=CH.map((c,i)=>{const end=(CH[i+1]?CH[i+1].from:(C.totalPages||C.pages.length)+1)-1, ok=c.from-1<C.pages.length;
+    return `<li><button type="button" data-p="${c.from-1}" ${ok?'':'disabled'} class="${i===cur?'cur':''}"><span class="th" style="${c.thumb?`background-image:url('${c.thumb}')`:''}"></span><span><span class="nm"></span><span class="sm">${ok?`Pages ${c.from} to ${end}`:'Coming soon'}</span></span></button></li>`}).join('');
+  [...$('mlist').querySelectorAll('.nm')].forEach((el,i)=>{el.textContent=`${CH[i].title}${CH[i].name?': '+CH[i].name:''}`});
+  $('menu').classList.add('on');
+}
+$('chapters').addEventListener('click',()=>{fx('tap');openMenu()});
+$('mclose').addEventListener('click',()=>{fx('tap');$('menu').classList.remove('on');last=performance.now();tick()});
+$('mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;$('menu').classList.remove('on');const n=+b.dataset.p;if(n===pg)return;turning=false;goPage(n)});
+$('oguide').addEventListener('change',e=>setGuided(e.target.checked));
+if(!navigator.vibrate)$('lvib').style.display='none';
+$('ovib').checked=vib;$('ovib').addEventListener('change',e=>{vib=e.target.checked;store.set({vib});if(vib)buzz()});
+
+/* full screen where the browser allows it */
+const fsOK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||!fsOK)return;try{const p=f.call(d);if(p&&p.catch)p.catch(()=>{})}catch(_){}}
+if(fsOK){$('fs').hidden=false;$('fs').addEventListener('click',()=>{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else goFull()})}
+
+/* sound effects */
+const SF=C.sfx||{}, buf={}, lvl={pageTurn:.35,tap:.25,open:.3,close:.25};
+/* built-in sounds, made in code: a soft paper swish for page turns and a short soft click for taps.
+   A file named in comic-data.js sfx replaces the built-in one. */
+function synth(){
+  const sr=ac.sampleRate, mk=(sec,f)=>{const b=ac.createBuffer(1,Math.round(sr*sec),sr),d=b.getChannelData(0);f(d,sr);return b};
+  buf.pageTurn=buf.pageTurn||mk(.42,(d,sr)=>{let lp=0,hp=0,prev=0;for(let i=0;i<d.length;i++){const t=i/sr,n=Math.random()*2-1;
+    const cut=.05+.35*Math.min(1,t/.25);lp+=cut*(n-lp);hp=lp-prev;prev=lp;
+    const env=Math.min(1,t/.03)*Math.exp(-Math.max(0,t-.12)*9)*(1+.35*Math.sin(t*90));d[i]=(lp*.6+hp*.9)*env*.8}});
+  buf.tap=buf.tap||mk(.06,(d,sr)=>{let lp=0;for(let i=0;i<d.length;i++){const t=i/sr,n=Math.random()*2-1;lp+=.5*(n-lp);
+    d[i]=(Math.sin(2*Math.PI*1650*t)*.5+(n-lp)*.5)*Math.exp(-t*90)}});
+}
+function loadSfx(){if(!ac)return;synth();for(const k of ['pageTurn','tap','open','close'])if(SF[k])fetch(SF[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(d=>{buf[k]=d}).catch(()=>{})}
+function fx(k){if(!ac||ac.state!=='running')return;const d=buf[k]||((k==='open'||k==='close')&&buf.tap);if(!d)return;const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=(SF.volume??.8)*(SF[k]?1:lvl[k]);s.buffer=d;s.connect(g).connect(ac.destination);s.start()}
+
+/* music: one track per chapter, starts with its chapter, loops, crossfades.
+   Two players take turns, both unlocked on the first tap (phones only let a tapped player make sound). */
+let ac=null, cur=null, pl=[], on=0;
+function trackAt(p){let t=null;for(const k of C.tracks)if(parseInt(String(k.from),10)-1<=p)t=k;return t&&t.file?t:null}
+function makePlayers(){if(!ac)return;pl=[0,1].map(()=>{const a=new Audio();a.loop=true;a.preload='auto';const g=ac.createGain();g.gain.value=0;ac.createMediaElementSource(a).connect(g).connect(ac.destination);return{a,g,file:''}})}
+function music(p){
+  if(!ac||!pl.length)return;const t=trackAt(p), f=S.fade||2, now=ac.currentTime;
+  if((t&&t.file)===(cur&&cur.file))return;
+  const old=pl[on];
+  if(cur){old.g.gain.cancelScheduledValues(now);old.g.gain.setValueAtTime(old.g.gain.value,now);old.g.gain.linearRampToValueAtTime(0,now+f);const oa=old.a;setTimeout(()=>{if(pl[on].a!==oa)oa.pause()},f*1000+150)}
+  cur=t;if(!t)return;
+  on=1-on;const n=pl[on];if(n.file!==t.file){n.a.src=t.file;n.file=t.file}n.a.currentTime=0;n.a.play().catch(()=>{});
+  n.g.gain.cancelScheduledValues(now);n.g.gain.setValueAtTime(0,now);n.g.gain.linearRampToValueAtTime(t.volume??1,now+f);
+}
+
+/* sound starts on the cover: try straight away; phones allow it only after the first touch,
+   so the first touch on the cover starts the music and the next tap starts the comic */
+let heard=false;
+function initAudio(){
+  try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){ac=null}
+  if(!ac){showHow(1500);return}loadSfx();makePlayers();music(resumeAt);
+  const a=pl[on].a, ready=()=>$('sload').classList.add('ok');if(a.readyState>=3)ready();else{a.addEventListener('canplaythrough',ready,{once:true});a.addEventListener('canplay',ready,{once:true})}
+  setTimeout(()=>{if(ac.state==='running'&&!pl[on].a.paused){heard=true;showHow((S.intro??1.5)*1000)}},700);
+}
+function unlock(){
+  if(!ac)return false;const was=heard;
+  try{ac.resume()}catch(_){}
+  const c=pl[on];if(c&&c.file&&c.a.paused)c.a.play().catch(()=>{});
+  const x=pl[1-on];if(x&&!x.file){const here=trackAt(resumeAt), nt=C.tracks.find(t=>t.file&&parseInt(t.from,10)-1>resumeAt)||C.tracks.find(t=>t.file&&t!==here);
+    if(nt){x.a.src=nt.file;x.file=nt.file;x.a.play().then(()=>{if(pl[on]!==x)x.a.pause()}).catch(()=>{})}}
+  heard=true;return !was;
+}
+function begin(from){
+  if(started)return;started=true;goFull();unlock();fx('tap');
+  $('cover').style.display='none';
+  const k=chapterOf(from), prep=()=>{pg=from;build(pg);music(pg);document.body.classList.add('started')};
+  if(CH[k].from-1===from)titleCard(k,prep,resetClock);else{prep();resetClock()}
+}
+$('cover').addEventListener('click',e=>{
+  const onButton=e.target.closest&&e.target.closest('#go');
+  /* first touch on the cover: the music starts right here, inside the touch (phones need that), and the controls come up; the comic waits for the next tap */
+  if(unlock()){showHow(reduce?0:700);return}
+  if(!$('how').classList.contains('in')){showHow(0);return}
+  begin(resumeAt)});
+$('again').addEventListener('click',e=>{e.stopPropagation();if(resumeAt!==0){music(0)}begin(0)});
+initAudio();
+
+function relayout(){fitCard();fitPage();layoutView()}
+addEventListener('resize',relayout);addEventListener('orientationchange',()=>setTimeout(relayout,200));
+side.addEventListener?.('change',()=>{last=performance.now()});
+document.addEventListener('visibilitychange',()=>{last=performance.now()});
+fitPage();
+}
+</script>
+</body>
+</html>
