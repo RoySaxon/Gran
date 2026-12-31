@@ -20,7 +20,7 @@ import json, subprocess
 CH = json.loads(subprocess.check_output(['node', '-e', '''const d=require("/mnt/project-files/granny-comic/data.js");let n=1;
 console.log(JSON.stringify(d.map(c=>{const o={t:c.t,unlock:c.unlock,from:n,len:c.pages.length};n+=c.pages.length;return o})))''']).decode())
 WORDS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve']
-LEVELS = {   # where each level chapter unlocks, and who says so on its locked tile (lines waiting on Roy's OK)
+LEVELS = {   # where each level chapter unlocks, and who says so on its locked tile (Roy OK'd these lines 31 Dec)
     'riverside': ('the Riverside', 'Sergei', 'You want my side of it, babushka? Get past me on the Riverside first.'),
     'tube': ('The Tube', 'Blind Pete', 'Can\u2019t see you, but I can hear you coming. Beat me down the Tube, then we\u2019ll talk.'),
     'kingscross': ('King\u2019s Cross', 'Skinny Tom', 'Clear King\u2019s Cross first. Then I might tell you. Might.'),
