@@ -593,7 +593,10 @@ body.boss #lapc{display:none!important}
 }
 /* Roy 26 Dec: the Enemies screen, under a brass button in Info */
 #menu .mcard .einfo{display:block;width:min(260px, 70%);margin:0 auto 14px;--fs:22px}
-.etabs{display:flex;gap:8px;margin:0 0 12px}.etabs .mb{flex:1 1 0;--fs:min(4.6vw, 19px);opacity:.6}.etabs .mb.on{opacity:1}
+.etabs{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 4px}.etabs::-webkit-scrollbar{display:none}
+.etabs .mb{flex:0 0 calc((100% - 16px) / 3);min-width:0;scroll-snap-align:start;--fs:min(4.2vw, 18px);white-space:nowrap}.etabs .mb.on{filter:brightness(1.18) drop-shadow(0 0 5px rgba(255,207,74,.8))}
+.etabs .mb.egrey{filter:grayscale(1) brightness(.6)}.etabs .mb.egrey.on{filter:grayscale(1) brightness(.85)}   /* Roy 31 Dec: one tab per level, rolling sideways; the full version's levels grey */
+.enote{margin:28px 0;text-align:center;font-size:17px;line-height:1.6}.enote a{color:#ffcf4a;font-weight:800;text-decoration:underline}
 body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:none!important}
 .kbmap table{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 10px}.kbmap td{padding:4px 6px;border-bottom:1px solid rgba(255,207,74,.18)}
 .kbmap kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:1px 2px;border-radius:5px;border:1px solid rgba(255,207,74,.55);background:rgba(255,255,255,.08);font:600 12px/1.5 system-ui,sans-serif;text-align:center;color:#ffe9a8}
@@ -709,6 +712,16 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
 #comicbox{position:fixed;inset:0;z-index:90;background:#000}
 #comicbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 #comicbox .cback{position:absolute;z-index:2;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:min(34vw, 150px);--fs:min(4.2vw, 18px);opacity:.92}
+/* Roy 31 Dec: on the Home Screen app an empty strip stayed along the bottom, under the menu. The page there ends a little above
+   the screen's bottom edge, and only the page's own background is drawn below it, so that background is now the menu's picture,
+   placed exactly where the menu draws it (darkened under the other menu screens, as they are) */
+@media (orientation:portrait){
+  html.mon{--pw:max(106vw, calc(var(--apph, calc(100vh + 46px)) * 1.04 * .5628));--px:calc(53vw - .44 * var(--pw));--pi:url(title-port.webp);
+    background:linear-gradient(transparent,transparent),var(--pi) #1b0f2e no-repeat;background-size:100% 100%,var(--pw) auto;background-position:0 0,var(--px) calc(var(--apph, 100vh) * -.03)}
+  html.mon.lv4{--px:calc(53vw - .56 * var(--pw));--pi:url(title4-port.webp)}
+  html.mon.lve{--pw:max(106vw, calc(var(--apph, calc(100vh + 46px)) * 1.04 * .4615));--px:calc(53vw - .5 * var(--pw));--pi:url(titleE-port.webp)}
+  html.mon.msub{background-image:linear-gradient(rgba(18,10,32,.66),rgba(18,10,32,.66)),var(--pi)}
+}
 </style>
 </head>
 <body>
@@ -810,7 +823,8 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
 <p>Produced by Roy Saxon Inc.<br>Ideation, test and story - Roy Saxon<br>Code: Claude<br>Image generation: ChatGPT<br>Animations: Grok and Gemini</p>
 </div></section>
 <section class="mscr sub" id="m-enemies"><button class="mb back" type="button" data-go="back">Back</button><h2>Enemies</h2><div class="mcard">
-<div class="etabs" id="en-tabs"><button class="mb sm" type="button" data-et="1">Riverside</button><button class="mb sm" type="button" data-et="4">Countryside</button><button class="mb sm" type="button" data-et="7">Endless</button></div>
+<div class="etabs" id="en-tabs"><button class="mb sm" type="button" data-et="1">Riverside</button><button class="mb sm egrey" type="button" data-et="2">The Tube</button><button class="mb sm egrey" type="button" data-et="3">King’s Cross</button><button class="mb sm" type="button" data-et="4">Countryside</button><button class="mb sm egrey" type="button" data-et="5">Stonehenge</button><button class="mb sm egrey" type="button" data-et="6">MI6</button><button class="mb sm" type="button" data-et="7">Endless</button></div>
+<p class="enote" id="en-note" hidden>This will be available in the full version<br>Tap <a href="#" data-go="info">here</a> for more info</p>
 <div id="en-list"></div>
 </div></section>
 <section class="mscr sub" id="m-levels"><button class="mb back" type="button" data-go="back">Back</button><h2>Levels<small class="hhint">Tap a level for its story, tap it again to play</small></h2><div class="mcard">
@@ -1780,6 +1794,10 @@ function beatWait(ms){
 // the scene is swapped in behind, and the black lifts after a short hold, so each scene arrives with its music already going
 // Roy 31 Dec: the backstory comic inside the game. The reader (comic/, copied from granny-comic/reader) opens in a frame over the
 // menu with its own music; the menu's music stops while it's open and comes back on Back
+// Roy 31 Dec: the page's own background shows the menu's picture while the menu is up (the strip along the bottom, see the style)
+{ const m = document.getElementById('menu'), r = document.documentElement;
+  const look = () => { r.classList.toggle('mon', !!m && !m.hidden); r.classList.toggle('msub', !!m && m.classList.contains('sub')); };
+  if (m && window.MutationObserver){ new MutationObserver(look).observe(m, { attributes: true, attributeFilter: ['hidden', 'class'] }); look(); } }
 const COMIC_BOOK = (() => {
   let box = null;
   function close(){ if (!box) return; box.remove(); box = null; MUSIC.play('panel', 0.8); }
@@ -2030,8 +2048,13 @@ const MENU = (() => {
         cx2.drawImage(im, F[1], F[2], F[3] * r, F[4] * r, F[5], F[6], F[3], F[4]);
       }
     }
-    if (tabs) tabs.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-et]'); if (!b) return; e.stopPropagation(); if (+b.dataset.et !== tab){ letGo(); tab = +b.dataset.et; render(); } });
-    return { open(){ if (!raf) raf = requestAnimationFrame(frame); render(); }, close(){ if (raf) cancelAnimationFrame(raf); raf = 0; cans = []; letGo(); } };
+    // Roy 31 Dec: the full version's levels only say so, with a way to the Info screen
+    const note = $('en-note');
+    if (tabs) tabs.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-et]'); if (!b) return; e.stopPropagation();
+      if (b.classList.contains('egrey')){ sfx('s_tap', { gap: 0.1, flat: 1 }); for (const x of tabs.querySelectorAll('[data-et]')) x.classList.toggle('on', x === b); if (note) note.hidden = false; if (list) list.hidden = true; return; }
+      if (note) note.hidden = true; if (list) list.hidden = false;
+      if (+b.dataset.et !== tab){ letGo(); tab = +b.dataset.et; render(); } else render(); });
+    return { open(){ if (note) note.hidden = true; if (list) list.hidden = false; if (!raf) raf = requestAnimationFrame(frame); render(); }, close(){ if (raf) cancelAnimationFrame(raf); raf = 0; cans = []; letGo(); } };
   })();
   // Levels (Roy 16 Dec): six tiles in two columns of three. The first tap on a tile enlarges it, the second plays level 1;
   // the others are for the full version, so the second tap on one of them shows the thanks-for-playing note
