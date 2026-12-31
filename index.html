@@ -4945,15 +4945,18 @@ function walStep(g, dt){
   if (wal.mode === 'in'){
     wal.face = wal.side < 0 ? 1 : -1;
     const d = stopAt - wal.x;
-    if (Math.abs(d) <= WAL.walk * dt){ wal.x = stopAt; wal.mode = 'aim'; wal.ct = 0; wal.face = towards; }
+    if (Math.abs(d) <= WAL.walk * dt){ wal.x = stopAt; wal.mode = 'aim'; wal.ct = 0; wal.face = towards; wal.keep = Math.max(WAL.near, Math.min(WAL.near + 250, gap)); }
     else wal.x += Math.sign(d) * WAL.walk * dt;
     return;
   }
   // she comes at him before he's fired: he backs away, keeping her out of reach
   if ((wal.mode === 'aim' && !wal.shot) || wal.mode === 'back'){
     wal.face = towards;
-    if (gap < WAL.near && edgeOK(wal.x - towards * 60)){ if (wal.mode !== 'back'){ wal.mode = 'back'; wal.ct = 0; } wal.x -= towards * WAL.back * dt; return; }
-    if (wal.mode === 'back'){ if (gap > WAL.near + 40){ wal.mode = 'aim'; wal.ct = 0; } else return; }
+    // Roy 31 Dec: as she walks towards him he keeps the distance he had, backing off, until he can shoot (she stops coming, or
+    // the edge of the screen is at his back) or a denture of hers catches him
+    const keep = wal.keep || WAL.near, nx = wal.x - towards * 60, onScreen = nx > camX + 40 && nx < camX + viewW - 40;
+    if (gap < keep - 15 && edgeOK(nx) && onScreen){ if (wal.mode !== 'back'){ wal.mode = 'back'; wal.ct = 0; } wal.x -= towards * Math.max(WAL.back, SPEED.granny * upK('speed')) * dt; return; }
+    if (wal.mode === 'back'){ if (gap >= keep || !edgeOK(nx) || !onScreen){ wal.mode = 'aim'; wal.ct = 0; } else return; }
   }
   if (wal.mode === 'aim'){
     const f = Math.floor(wal.ct * WAL.fireFps), L = WALJ.clips.fire;
@@ -5377,15 +5380,16 @@ function bChoose(gap){
   }
   if (trevOn()){   // Roy 31 Dec: Jimmy on Trevor mixes his attacks: mostly a different one from the last, never the same three times
     const near = gap <= BOSS.near + 40, far = gap >= chargeGap();
-    const W = near ? [['combo', 0.5], ['slam', 0.4], ['chargeIn', 0.1]] : far ? [['chargeIn', 0.55], ['slam', 0.25], ['walk', 0.2]] : [['walk', 0.4], ['slam', 0.35], ['chargeIn', 0.25]];
+    const W = near ? [['combo', 0.6], ['slam', 0.4]] : far ? [['chargeIn', 0.8], ['slam', 0.2]] : [['slam', 0.55], ['walk', 0.45]];   // Roy 31 Dec: far the charge, in between the rear and stamp or a walk in, up close the tusk toss or the stamp
     const L = b.trevLast || [], ok = W.map(([m, w]) => [m, m === 'walk' ? w : L[0] === m ? (L[1] === m ? 0 : w * 0.3) : w]), tot = ok.reduce((a, [, w]) => a + w, 0);
     let q = Math.random() * tot, pick = ok.find(([, w]) => (q -= w) <= 0)[0];
     if (pick !== 'walk') b.trevLast = [pick].concat(L).slice(0, 2);
     bPlay(pick); return;
   }
+  // Roy 31 Dec, Sergei's rules: far off, the shoulder charge; in between, the ground slam's wave or a walk in; up close, the combo two times in three
   if (gap <= BOSS.near + 40){ bPlay(r < 0.65 ? 'combo' : 'slam'); return; }
-  if (gap >= chargeGap()){ if (r < 0.6) bPlay('chargeIn'); else if (r < 0.75) bPlay('slam'); else bPlay('walk'); return; }
-  bPlay(r < 0.85 ? 'walk' : 'slam');
+  if (gap >= chargeGap()){ if (r < 0.75) bPlay('chargeIn'); else if (r < 0.9) bPlay('slam'); else bPlay('walk'); return; }
+  bPlay(r < 0.65 ? 'walk' : 'slam');
 }
 /* Roy 26 Dec, Jimmy on foot, dumb as an anvil (his six clips, J1-J6). He walks up, stops a step away, has a think, then:
    - the high swing (J1): rake hoisted over his shoulder, a long wobble, then round at head height. Her low spin kick goes
@@ -5416,7 +5420,9 @@ function jimChoose(gap){
   const b = boss, H = b.jimLast || [];
   let pick;
   if (b.rush){ if (gap > JIM2.close + 30){ bPlay('walk'); return; } b.rush = false; pick = Math.random() < 0.5 ? 'hi' : 'lo'; b.jimLast = [pick].concat(H).slice(0, 2); b.face = granny.x > b.x ? 1 : -1; bPlay(pick); return; }
-  if (gap > JIM2.close + 30){ if (gap < 650 || Math.random() < 0.8){ bPlay('walk'); return; } pick = 'dung'; }
+  if (b.hiNext && gap <= JIM2.close + 30){ b.hiNext = false; pick = 'hi'; b.jimLast = [pick].concat(H).slice(0, 2); b.face = granny.x > b.x ? 1 : -1; bPlay(pick); return; }   // Roy 31 Dec: out of her daze, the high swing
+  // Roy 31 Dec: at a distance he flings dung (a hit and he rushes in after it); otherwise he walks in
+  if (gap > JIM2.close + 30){ const now = performance.now(); if (gap < 380 || now - (b.dungT || 0) < 3500 || Math.random() < 0.45){ bPlay('walk'); return; } b.dungT = now; pick = 'dung'; }
   else {
     const two = H.length >= 2 && H[0] === H[1] ? H[0] : null;
     if (H[0] && H[0] !== two && Math.random() < 0.12) pick = H[0];   // the same again now and then, as he's forgotten he just tried it (Roy 31 Dec: much less often, so he mixes it up)
@@ -5437,7 +5443,7 @@ function jimFootStep(b, g, dt, gap, face, edge){
   }
   if (a === 'stagger'){ if (b.ct >= jimHurt().length / JIM2.hurtFps) bGuard(); return true; }
   if (!['hi', 'lo', 'spin', 'tread', 'dung', 'dazeOut'].includes(a) && !(a === 'daze' && b.standDaze)) return false;
-  if (a === 'daze'){ b.dazeT -= dt; if (b.dazeT <= 0 || b.dazeLeft <= 0){ b.standDaze = false; bPlay('dazeOut'); } return true; }
+  if (a === 'daze'){ b.dazeT -= dt; if (b.dazeT <= 0 || b.dazeLeft <= 0){ b.standDaze = false; b.hiNext = true; bPlay('dazeOut'); } return true; }
   const J = j2at(a, b.ct), front = (g.x - b.x) * b.face > -20, near = gap < JIM2.reach && front;
   const strike = (how, dmg, knock) => {
     if (!near){ b.missed = true; return; }
@@ -5517,9 +5523,11 @@ function bossStep(g, dt){
         if (gap < (b.reach || BOSS.near + 70) && (g.x - b.x) * b.face > -20){
           const r = grannyHurt(b, { dmg: BOSS.punchHurt * (b.punchK || 1) * bossK() * trevK(), how: b.how || 'punch', x: b.x, combo: !b.tossK, knock: b.tossK || 0 });
           if (r === true || r === 'blocked'){ shake = r === true ? 0.12 : 0.06; spark = { x: b.x + b.face * 200, y: FEET.granny - 200, t: 0 }; }
+          if (r === 'blocked' && !(JIMB && jimOnFoot())) b.blockedCombo = true;
         }
       });
-      if (end) bGuard();
+      // Roy 31 Dec: she blocked his combo (Sergei) or Trevor's tusk toss, so he follows straight up with the slam (the rear and stamp), which her bag can't stop
+      if (end){ if (b.blockedCombo){ b.blockedCombo = false; b.face = face; bPlay('slam'); } else bGuard(); }
       break;
     case 'dung':
       if (b.dungAt != null && n >= b.dungAt && !b.done.dung){ b.done.dung = true; dungThrow(b, g); }
