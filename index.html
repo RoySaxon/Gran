@@ -947,7 +947,7 @@ const C4 = Object.assign({"road": [[0, 0, 712, 494], [716, 0, 708, 494], [1428, 
 // Roy 25 Dec: Endless Hordes in his Blackpool scrapyard, drawn by the countryside's own code from his four pictures: the dusk
 // sky with the Tower (e-sky), the backstreet with the scrap behind the fence (e-street, not mirrored, so its signs read the
 // right way round), three stretches of scrapyard ground (e-road) and the props sheet (e-props) along the yard
-if (ENDLESS) Object.assign(C4, {"road": [[0, 0, 1086, 724]], "order": [0, 0, 0, 0, 0, 0, 0, 0], "props": {"cars": [30, 38, 400, 317], "fridge": [452, 177, 287, 175], "dodgem": [758, 152, 311, 196], "horse": [1090, 86, 322, 266], "drum": [1427, 31, 203, 325], "cabin": [1630, 12, 528, 339], "tyres": [13, 465, 287, 222], "trolley": [300, 469, 224, 227], "kisshat": [545, 421, 217, 269], "crusher": [762, 376, 439, 314], "kennel": [1215, 479, 269, 229], "lamp": [1500, 375, 195, 317], "deckchair": [1695, 489, 210, 211], "gull": [1905, 544, 253, 149]}, "line": [["cars", 700, 478, 0.6], ["crusher", 2300, 478, 0.6], ["cabin", 3900, 478, 0.8], ["horse", 5600, 478, 0.6], ["dodgem", 7200, 480, 0.55], ["cars", 8900, 478, 0.6], ["crusher", 10600, 478, 0.6], ["cabin", 12200, 478, 0.8], ["lamp", 300, 600, 1.4], ["tyres", 1500, 612, 0.8], ["drum", 2900, 606, 0.75], ["fridge", 4500, 610, 0.8], ["kisshat", 6100, 604, 0.8], ["trolley", 7700, 612, 0.7], ["kennel", 9300, 610, 0.8], ["lamp", 10400, 600, 1.4], ["deckchair", 11400, 612, 0.7], ["gull", 12500, 614, 0.45]]}, { sky: { K: 0.75, base: 396, par: 0.12 }, fields: { K: 0.5, base: 452, par: 0.35, flat: true }, roadK: 0.55, roadTop: 440, propK: 0.9, fence: { K: 0.27, base: 490 },
+if (ENDLESS) Object.assign(C4, {"road": [[0, 0, 1086, 724]], "order": [0, 0, 0, 0, 0, 0, 0, 0], "props": {"cars": [30, 38, 400, 317], "fridge": [452, 177, 287, 175], "dodgem": [758, 152, 311, 196], "horse": [1090, 86, 322, 266], "drum": [1427, 31, 203, 325], "cabin": [1630, 12, 528, 339], "tyres": [13, 465, 287, 222], "trolley": [300, 469, 224, 227], "kisshat": [545, 421, 217, 269], "crusher": [762, 376, 439, 314], "kennel": [1215, 479, 269, 229], "lamp": [2172, 375, 195, 317], "deckchair": [1655, 489, 247, 211], "gull": [1905, 544, 253, 149]}, "line": [["cars", 700, 478, 0.6], ["crusher", 2300, 478, 0.6], ["cabin", 3900, 478, 0.8], ["horse", 5600, 478, 0.6], ["dodgem", 7200, 480, 0.55], ["cars", 8900, 478, 0.6], ["crusher", 10600, 478, 0.6], ["cabin", 12200, 478, 0.8], ["lamp", 300, 600, 1.4], ["tyres", 1500, 612, 0.8], ["drum", 2900, 606, 0.75], ["fridge", 4500, 610, 0.8], ["kisshat", 6100, 604, 0.8], ["trolley", 7700, 612, 0.7], ["kennel", 9300, 610, 0.8], ["lamp", 10400, 600, 1.4], ["deckchair", 11400, 612, 0.7], ["gull", 12500, 614, 0.45]]}, { sky: { K: 0.75, base: 396, par: 0.12 }, fields: { K: 0.5, base: 452, par: 0.35, flat: true }, roadK: 0.55, roadTop: 440, propK: 0.9, fence: { K: 0.27, base: 490 },
   skyFill: '#2a1838', groundFill: '#3a2b24', noInn: true });
 // Roy's A6 sheet (25 Dec): the zap growing into a bolt (4 frames), its impact burst (3), and the goo pile from splash to steaming heap (6)
 C4.zap = {"bolt": [[112, 141, 91, 89], [341, 134, 149, 100], [589, 132, 235, 101], [887, 120, 447, 121]], "burst": [[1433, 138, 96, 91], [1633, 111, 165, 142], [1861, 67, 259, 220]], "goo": [[32, 434, 313, 196], [390, 438, 316, 192], [750, 432, 317, 198], [1109, 405, 316, 225], [1467, 394, 317, 235], [1828, 395, 315, 233]]};
@@ -2200,9 +2200,9 @@ const INTRO = (() => {
     { m: 'intro-1', v: 1, rate: .7, t: 'Dark times had descended upon the streets of London.' },
     { m: 'intro-2', z: [[.55, .5, 1], [.4, .45, 1.12]], t: 'Dark times indeed, when a chubby old lady ran into trouble on her regular trip to the local supermarket.' },
     { m: 'intro-3', z: [[0, 0, 1.05], [1, 0, 1.05]], t: 'Little did she know that her afternoon tea appointment with the girls is about to be postponed indefinitely.' },   // Roy 27 Dec, his words
-    { m: 'intro-4', v: 1, rate: 1, t: 'Sergei, the Bruiser sent one of his boys to take something very precious from her. A small locket with a big secret.' },
+    { m: 'intro-4', v: 1, rate: 1, t: 'Sergei, the Bruiser, sent one of his boys to take something very precious from her. A small locket with a big secret.' },
     { m: 'intro-5', v: 1, rate: .75, t: 'The one thing she’d never let go of.' },
-    { m: 'intro-6', v: 1, rate: .75, t: 'What Sergei did not know however, is that asset recovery used to be her specialty.' }
+    { m: 'intro-6', v: 1, rate: .75, t: 'What Sergei did not know however, is that asset recovery used to be her speciality.' }
   ];
   // the countryside opens with its own story pictures (Roy 22 Dec). Until his pictures come (c4intro-1 to 5), each panel
   // shows a stand-in from what's already here (fb), picked to fit its caption
@@ -2823,7 +2823,7 @@ function endlessBossStep(dt){
   callout = { text: 'BOSS!', t: 0, life: 1.5, size: 190 }; shake = Math.max(shake, 0.25); sfx('s_wave', { rate: 0.85 });   // Roy 25 Dec: the brawl track carries on
 }
 // beaten in Endless: he lies there a moment and is gone; the wave goes on
-function endlessBossGone(){ freeList(BOSS_LIST); boss = null; shocks.length = 0; document.body.classList.remove('boss'); MUSIC.play('waves', 0.5); }
+function endlessBossGone(){ grannyCalm(), freeList(BOSS_LIST); boss = null; shocks.length = 0; document.body.classList.remove('boss'); MUSIC.play('waves', 0.5); }
 // a countryside wave: two of each foe new to this wave, the rest drawn from every foe met so far, the throwers kept to the
 // wave's limit. Each foe's kind (him, her, third) keeps the stats it always had: the farmhands, the animals, the throwers
 function wave4(i){
@@ -3299,7 +3299,7 @@ let backAsk = 0;
 function backAgain(){
   if (performance.now() - backAsk < 4000) return; backAsk = performance.now();
   for (const n of ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-fence']){ const im = imgs[n]; if (im && im.width) continue;
-    if (!ENDLESS && n === 'c4-fence') continue; delete imgs[n]; load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (ENDLESS && ESRC[n] ? '?v=e2&r=' + Date.now() : '?r=' + Date.now())).catch(() => {}); }
+    if (!ENDLESS && n === 'c4-fence') continue; delete imgs[n]; load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (ENDLESS && ESRC[n] ? '?v=e3&r=' + Date.now() : '?r=' + Date.now())).catch(() => {}); }
 }
 function drawCountryCode(){
   const viewW = vw / s, W = vw, X0 = -40, X1 = viewW + 40;
@@ -5865,6 +5865,8 @@ for (const k in BOSS_LISTS) BOSS_LISTS[k] = BOSS_LISTS[k].concat(Array.from({ le
 let BOSS_LIST = BOSS_LISTS[LEVEL === 4 ? 'jimmy' : 'sergei'];   // in Endless it changes to whichever boss is on his way
 const loadList = L => Promise.all(L.filter(([n]) => !imgs[n]).map(([n, src]) => load(n, src)));
 SHEETS_READY = true;
+// she lowers the zimmer and stands: before the boss's pictures (her shield's among them) are let go
+function grannyCalm(){ const g = granny; if (g.mode === 'clip' && (g.kind === 'shield' || g.kind === 'jolt' || g.kind === 'blockOut')){ Object.assign(g, { mode: 'idle', kind: '', seq: null, ct: 0, it: 0, hit: 0, hitDone: false }); } }
 function freeList(L){ for (const [n] of L) if (imgs[n]){ if (imgs[n].close) imgs[n].close(); delete imgs[n]; } }
 const bossBar = document.getElementById('bossbar'), bossFill = bossBar ? bossBar.querySelector('b') : null;
 let hudBoss = -1;
@@ -6036,6 +6038,10 @@ function drawGrannyDaze(){ const g = granny; if (!(g.dazeT > 0)) return;
   cx.restore(); }
 function drawGrannyAs(){
   const g = granny; let f = grannyFrame(), F = GF(f);
+  // Roy 31 Dec (an outside tester's freeze): her shield pictures go with the boss's when his fight ends; if she was still in that
+  // pose, she stands instead of the draw failing every frame
+  if (F && !imgs[GIMG(f)] && (g.kind === 'shield' || g.kind === 'jolt' || g.kind === 'blockOut')){ grannyCalm(); f = grannyFrame(); F = GF(f); }
+  if (F && !imgs[GIMG(f)]) return;
   // Roy 26 Dec (error launching Endless): a frame that isn't in her tables. She is put back to standing so the game goes on,
   // and the first time it happens a note says which move it was, so the cause can be found
   if (!F){ if (!drawGrannyAs.told){ drawGrannyAs.told = true; console.warn('granny frame', f, g.mode, g.kind);
@@ -7463,7 +7469,7 @@ function startBoss(){
 // beaten: he lies there a moment, then the last page, then the cleared card
 function bossWon(){
   over = true; endStick(); blockHeld = false; queued = false; pend = null; holdT0 = -1; atkDown = false;
-  BLACK.cut(() => (LEVEL === 4 ? OUT4.run : OUTRO.run)(() => { freeList(BOSS_LIST); boss = null; shocks.length = 0; document.body.classList.remove('boss'); endFight(true); }), { music: 'win' });
+  BLACK.cut(() => (LEVEL === 4 ? OUT4.run : OUTRO.run)(() => { grannyCalm(), freeList(BOSS_LIST); boss = null; shocks.length = 0; document.body.classList.remove('boss'); endFight(true); }), { music: 'win' });
 }
 // the end of a wave: a short break, with the chance to eat a bagel or two if she has any and isn't at full health
 const brkEl = document.getElementById('brk');
@@ -7502,7 +7508,7 @@ function restart(){
     if (restart.busy) return;
     restart.busy = true; over = true; againBtn.hidden = true;
     endEl.querySelector('h2').textContent = 'Back to the high street\u2026'; endEl.querySelector('p').textContent = '';
-    freeList(BOSS_LIST); boss = null;
+    grannyCalm(), freeList(BOSS_LIST); boss = null;
     LOADING.show(300); loadList(GOON_LIST).then(() => { LOADING.hide(); restart.busy = false; warmUp(); restart(); }, () => { LOADING.hide(); restart.busy = false; endEl.querySelector('p').textContent = 'The pictures did not load. Try reopening the page.'; });
     return;
   }
@@ -7713,7 +7719,7 @@ const FACE_KEEP = [];   // the portraits, held so they stay ready for the row to
    dusk copies); the rest come wave by wave as before. On the riverside the big lad, who first comes in wave 2, follows after */
 const ENDLESS_FIRST = () => { const need = new Set(); for (const w of (wave.test ? wave.list.slice(0, 3) : wave.list.concat(E_NEXT && E_NEXT.list || []))) entrySheets(w).forEach(n => need.add(n)); return GOON_LIST.filter(([n]) => need.has(n)); };
 const gameReady = INTRO.go.then(() => Promise.all((LEVEL === 4 ? ['bird', 'pickups', 'teeth', 'zimmer'] : ['sky', 'river', 'pave', 'shops', 'ends', 'bus', 'boat', 'bird', 'pickups', 'teeth', 'zimmer']).concat(   // Roy 25 Dec (freezes): the riverside's own pictures only on the riverside
-LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4-shots', 'c4-inn', 'c4-zap', 'c4-fence', 'dung-splats'].filter(n => ENDLESS ? (n !== 'c4-geese' && n !== 'c4-inn') : n !== 'c4-fence').concat(ENDLESS ? [] : C4M_FOES.map(i => 'c4m-' + i)) : []).map(n => load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (n.startsWith('c4m-') ? C4M_V : (ENDLESS && ESRC[n] ? '?v=e2' : ''))))
+LEVEL === 4 ? ['c4-sky', 'c4-fields', 'c4-road', 'c4-props', 'c4-geese', 'c4-foes', 'c4-boss', 'c4-shots', 'c4-inn', 'c4-zap', 'c4-fence', 'dung-splats'].filter(n => ENDLESS ? (n !== 'c4-geese' && n !== 'c4-inn') : n !== 'c4-fence').concat(ENDLESS ? [] : C4M_FOES.map(i => 'c4m-' + i)) : []).map(n => load(n, (ENDLESS && ESRC[n] || n) + '.webp' + (n.startsWith('c4m-') ? C4M_V : (ENDLESS && ESRC[n] ? '?v=e3' : '')   /* e3: Roy 31 Dec, the lamppost without the deckchair sliver */)))
     .concat(Array.from({ length: GG.sheets }, (_, i) => load('granny' + i, 'gA2-' + i + '.webp')))
     .concat(ENDLESS ? [loadList(ENDLESS_FIRST())] : [])
     .concat(LEVEL === 4 ? [] : Array.from({ length: GV.sheets }, (_, i) => load('goonv' + i, 'vA2-' + i + '.webp')))
