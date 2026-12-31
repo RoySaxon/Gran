@@ -905,7 +905,7 @@ if (ENDLESS) document.body && document.body.classList.add('endless');
 // frames make each move. Played at 12 a second
 // Roy 26 Dec: Kev is a far tougher foe and quicker on his feet: four times a quad yob's health (twice a poacher's),
 // and 1.6 times their walking speed
-const KEV = { die: 12, speed: 2.4, anim: 1.4, gap: 0.3, probe: 0.55, dwell: 0.25, probeHurt: 1.1, close: 200, tries: 0.7 };   // close/tries: Roy 31 Dec, he goes for her with the probe 7 times in 10 when she's this close
+const KEV = { die: 12, speed: 2.4, anim: 1.4, gap: 0.3, probe: 0.55, dwell: 0.25, probeHurt: 1.1, close: 200, tries: 1 };   // close/tries: Roy 31 Dec, up close he always goes for her with the probe (he dropped the 7 in 10)
 // one roll each time she comes close: 7 in 10 he probes; otherwise he lets this approach go and backs off as before
 // Roy 31 Dec: while her bag or weapon is coming his way he hops clear (his dodge) and doesn't probe
 const kevSwungAt = o => granny.mode === 'clip' && (granny.kind === 's1' || granny.kind === 's2') && (o.x - granny.x) * granny.dir > -10;
