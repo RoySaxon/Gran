@@ -39,6 +39,7 @@ try { var TU = localStorage.getItem('gvh-dev') === '0' && !localStorage.getItem(
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#1b0f2e;color:#fff;overflow:hidden;font:600 15px/1.3 'Baloo 2',system-ui,sans-serif;
   touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#1b0f2e;font-size:20px;z-index:5}
 #fault{position:fixed;left:8px;right:8px;top:45%;z-index:30;pointer-events:none;font:600 13px/1.35 system-ui,sans-serif;color:#fff;background:rgba(160,20,40,.85);border-radius:10px;padding:8px 10px;text-align:center}
@@ -263,6 +264,11 @@ body.boss #toboss,body.endless #toboss{display:none}
 #bskip{position:absolute;z-index:4;top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));min-height:40px;padding:6px 16px;border-radius:999px;
   border:2px solid rgba(255,255,255,.7);background:rgba(10,5,20,.6);color:#fff;font:700 15px/1 'Comic Neue',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em}
 html,body{height:100dvh}
+/* Roy 31 Dec, the strip along the bottom of the Home Screen app: a known WebKit fault (bugs 237961, 254868). With the page drawn
+   under the notch, 100%, 100dvh and the visible-area height all come out short by the safe areas; 100vh is the one that doesn't.
+   So there the page and every full-screen layer take the larger of 100vh and the screen height the page works out (--apph) */
+html.sa,html.sa body{height:100vh;min-height:var(--apph,100vh)}
+html.sa #game,html.sa #load,html.sa #fx,html.sa #end,html.sa #pmenu,html.sa #intro,html.sa #blk,html.sa #bpage,html.sa #brk,html.sa #menu,html.sa .lpop,html.sa #comicbox{height:max(var(--apph, 100vh), 100vh)}
 /* the Bruiser's health bar, across the top in his fight */
 #bossbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:3;pointer-events:none;display:none;flex-direction:column;align-items:center;gap:2px;width:min(40vw,420px)}
 body.boss #bossbar{display:flex}
@@ -6432,6 +6438,14 @@ function press(kind, tv = 0){
 }
 /* walking by keyboard: see KEYS further down */
 document.addEventListener('contextmenu', e => e.preventDefault());
+// Roy 31 Dec: on Android (and iPhone) the browser's own tap tricks stay out of the game: no text selection, no dragging pictures
+// out, no pinch zoom (iPhone ignores the page's no-zoom setting for pinches), no double-tap zoom
+{ const typing = e => { const t = e.target; return t && t.closest && t.closest('input, textarea, [contenteditable], .lbox p'); };
+  document.addEventListener('selectstart', e => { if (!typing(e)) e.preventDefault(); });
+  document.addEventListener('dragstart', e => e.preventDefault());
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1 && !(e.target.closest && e.target.closest('#comicbox'))) e.preventDefault(); }, { passive: false });
+  document.addEventListener('dblclick', e => { if (!(e.target.closest && e.target.closest('#comicbox'))) e.preventDefault(); }, { passive: false }); }
 
 const atkBtn = document.getElementById('atk');
 // the Swing button names what's in her hand
