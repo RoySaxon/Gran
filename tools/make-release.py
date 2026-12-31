@@ -30,6 +30,12 @@ edit('index.html', [
     ('<button class="sbuy ureset" type="button" id="m-dev">Developer mode: On</button>\n<p class="mnote" id="m-devnote"></p>\n', '', 1),
     ('gvh-', 'dgr-', None),
 ])
+# no Buy Me a Coffee page yet, so the release shows no coffee lines: the credits block and the line after Jimmy's defeat go (Roy 31 Dec, until he sends the address)
+if "COFFEE_URL = 'https://www.buymeacoffee.com/';" in open(os.path.join(OUT, 'index.html'), encoding='utf-8').read():
+    edit('index.html', [
+        ('<h3>Support the granny</h3>\n<p>This demo is free to play. Enjoyed it? You can buy me a coffee. It unlocks nothing except my everlasting gratitude.</p>\n<a class="mcoffee" id="coffee" href="#" target="_blank" rel="noopener">&#9749; Buy me a coffee</a>\n', '', 1),
+        ("ec.hidden = LEVEL !== 4 || ENDLESS;", "ec.hidden = true;", 1),
+    ])
 edit('sw.js', [('gvh-', 'dgr-', None)])
 # its own file list, with the git ids of the files as they are in the copy
 ids = {}
