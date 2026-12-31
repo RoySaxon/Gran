@@ -478,6 +478,7 @@ body.boss #lapc{display:none!important}
 .ltile .ln{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(transparent,rgba(10,4,20,.85));
   font:400 20px/1 'Bangers','Impact',system-ui,sans-serif;letter-spacing:.05em;color:#ffcf4a;text-align:left}
 .ltile .ln small{display:block;font:600 11px/1.3 system-ui,sans-serif;letter-spacing:0;color:#e8dcff;margin-top:2px}
+.ltile.lgrey{filter:grayscale(1) brightness(.5);pointer-events:none}
 .ltile[data-lv="7"]{grid-column:1/-1;aspect-ratio:32/9;background:radial-gradient(circle at 50% 40%,#5a2a78,#1a0a28)}
 .ltile[data-lv="7"] .lq{color:rgba(255,207,74,.7);font-size:64px;padding-bottom:18px}
 .ltile .llock{position:absolute;right:6px;top:6px;width:38px;height:38px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
@@ -791,17 +792,20 @@ body.kb #stick,body.kb #pad,body.kb #atk,body.kb #block,body.kb #toss{display:no
 <div class="mrow"><span class="ic"><span class="kb te" style="font-size:11px">Again</span></span><p><b>Go again.</b> Beat the Bruiser and Go again starts the next playthrough. You keep what you collected, each wave has two more goons, they hit harder and move faster, the Bruiser gets tougher, and coins come down twice as thick. Lose and only your coins stay with you. Against the Bruiser she has three hearts. Each time he puts her down she loses one, gets straight back up at full health and flickers for two seconds while nothing can touch her, and the fight carries on. Lose the third heart and you’re back to wave 1 and playthrough 1. Lose to the goons and Go again starts from wave 1.</p></div>
 </div></section>
 <section class="mscr sub" id="m-info"><button class="mb back" type="button" data-go="back">Back</button><h2>Info</h2><div class="mcard">
+<h3>About the game</h3>
+<p>The Dawn of the Granny is a 2D brawler about Irina, a retired grandmother who just wants a quiet life in England. The local hooligans have other ideas. Fight them off with her handbag, her zimmer frame and her dentures, and find out why you never cross a granny.</p>
 <button class="mb einfo" type="button" data-go="enemies">Enemies</button>
-<h3>The story so far</h3>
-<div class="mstory"><p>Dark times had descended upon the streets of London. Dark times indeed, when a chubby old lady ran into trouble on her regular trip to the local supermarket.</p>
-<p>Sergei the Bruiser and his lot had ruled the high street for months. Nobody dared say a word. Until the day his boys nicked her locket, the one thing she’d never let go of.</p>
-<p>And Granny had done this before.</p></div>
+<button class="mb einfo" type="button" data-go="controls">Controls</button>
+<p>This game is a passion project of mine, and I hope you enjoy playing it as much as I enjoyed making it.</p>
+<h3>Support the granny</h3>
+<p>If you’d like to see the rest of Irina’s story, you can support the game’s development with a coffee. Every one keeps the next level coming.</p>
+<a class="mcoffee" id="coffee" href="#" target="_blank" rel="noopener">&#9749; Buy me a coffee</a>
+<p class="mend">Irina isn’t finished yet. Keep an eye out for The Call of Mother Russia.</p>
+<h3>Tell me what you think</h3>
+<p>The game should work on phones, tablets and computers, with touch, keyboard or controller, but so far it has only been properly tested on iPhone. If something doesn’t work on your device, I’d love to hear about it.</p>
+<p>Contact: <a class="mmail" href="mailto:bela.szasz@icloud.com">bela.szasz@icloud.com</a></p>
 <h3>Credits</h3>
 <p>Produced by Roy Saxon Inc.<br>Ideation, test and story - Roy Saxon<br>Code: Claude<br>Image generation: ChatGPT<br>Animations: Grok and Gemini</p>
-<p class="mend">The story has just begun</p>
-<h3>Support the granny</h3>
-<p>This demo is free to play. Enjoyed it? You can buy me a coffee. It unlocks nothing except my everlasting gratitude.</p>
-<a class="mcoffee" id="coffee" href="#" target="_blank" rel="noopener">&#9749; Buy me a coffee</a>
 </div></section>
 <section class="mscr sub" id="m-enemies"><button class="mb back" type="button" data-go="back">Back</button><h2>Enemies</h2><div class="mcard">
 <div class="etabs" id="en-tabs"><button class="mb sm" type="button" data-et="1">Riverside</button><button class="mb sm" type="button" data-et="4">Countryside</button><button class="mb sm" type="button" data-et="7">Endless</button></div>
@@ -1271,7 +1275,7 @@ const LIFETIME = (() => {
 const RUN = (() => {
   // wave, boss: where she is (the wave she is on, or 1 in the Bruiser's fight); tries: her lost goes at him; hp: her health
   // as that wave or fight began, 0 for full. Closing the page picks up from there
-  const v = { lap: 0, lap4: 0, won: 0, beat1: 0, penny: 0, bagel: 0, tooth: 0, wave: 0, boss: 0, tries: 0, hp: 0 };   // lap4: the countryside's own playthrough; won: the choice after a win, not yet made
+  const v = { lap: 0, lap4: 0, won: 0, beat1: 0, beat4: 0, penny: 0, bagel: 0, tooth: 0, wave: 0, boss: 0, tries: 0, hp: 0 };   // lap4: the countryside's own playthrough; won: the choice after a win, not yet made
   try { const s = JSON.parse(localStorage.getItem('gvh-run') || '{}'); for (const k in v) if (Number.isFinite(s[k]) && s[k] >= 0) v[k] = k === 'hp' ? s[k] : Math.floor(s[k]); } catch (_){}
   // Roy's test purse: 10,000 coins, added once on this phone (Dec 15). Take this out before the demo goes public
   try { if (DEV && !localStorage.getItem('gvh-test10k')){ v.penny += 10000; localStorage.setItem('gvh-run', JSON.stringify(v)); localStorage.setItem('gvh-test10k', '1'); } } catch (_){}
@@ -1425,6 +1429,7 @@ const BADGES = [
   { k: 'end50',    name: 'Still Standing',      what: 'Clear wave 50 of Endless Hordes.',                         coins: 500, mark: '50', ico: 28 },
   // Roy 28 Dec: for finishing the tutorial. Roy's icon, the 30th on the sheet
   { k: 'respect',  name: 'Granny\u2019s Respect', what: 'Finish the tutorial.',                                     coins: 10, mark: 'R', ico: 29 }];
+if (!DEV) for (const k of ['end10', 'end25', 'end50']){ const i = BADGES.findIndex(b => b.k === k); if (i >= 0) BADGES.splice(i, 1); }   // Roy 31 Dec: no Endless Hordes for players yet, so no badges for it
 // Roy 20 Dec: 15 badges and a fully upgraded zimmer strike unlock the ultimate weapon, the Tzar Bomba (it replaced the golden
 // desert eagle). It shows on the wall as a locked reward until then
 // the icons, cut from Roy's sheet (16 Dec): badges2.webp holds 7 across, the 22 in colour on rows 1 to 4 (the 22nd is the
@@ -1770,7 +1775,9 @@ const COMIC_BOOK = (() => {
   function open(){
     if (box) return; MUSIC.stop(0.4);
     box = document.createElement('div'); box.id = 'comicbox';
-    box.innerHTML = '<iframe src="comic/index.html" title="Irina: The Dawn of the Granny" allow="autoplay; fullscreen"></iframe><button class="mb cback" type="button">Back</button>';
+    // Roy 31 Dec: the comic opens on its chapter menu; a level's chapter unlocks once that level is finished (developer mode: all of them)
+    const open = [lv4Open() ? 'riverside' : '', (RUN.get('beat4') >= 1 || RUN.get('lap4') >= 1) ? 'countryside' : ''].filter(Boolean).join(',');
+    box.innerHTML = '<iframe src="comic/index.html?open=' + open + (DEV ? '&all=1' : '') + '" title="Irina: The Dawn of the Granny" allow="autoplay; fullscreen"></iframe><button class="mb cback" type="button">Back</button>';
     box.querySelector('.cback').addEventListener('click', e => { e.stopPropagation(); sfx('s_tap', { gap: 0.1, flat: 1 }); close(); });
     for (const ev of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend']) box.addEventListener(ev, e => e.stopPropagation());   // the game's own handlers stay out of it
     document.body.appendChild(box);
@@ -1821,7 +1828,8 @@ const MENU = (() => {
   let autoPlay = false; try { autoPlay = localStorage.getItem('gvh-autoplay') === '1' || TUT; localStorage.removeItem('gvh-autoplay'); } catch (_){}
   if (!el){ return { start(f){ f(); }, get open(){ return false; } }; }
   const $ = id => document.getElementById(id);
-  const coffee = $('coffee'); if (coffee) coffee.href = COFFEE_URL;
+  const coffee = $('coffee');
+  if (coffee){ if (COFFEE_URL === 'https://www.buymeacoffee.com/'){ if (DEV){ coffee.textContent += ' (link to come)'; coffee.removeAttribute('target'); coffee.addEventListener('click', e => e.preventDefault()); } else coffee.hidden = true; } else coffee.href = COFFEE_URL; }   // Roy 31 Dec: a marked slot until he sends his page's address
   // the logo, the brass and this way round's title picture come in before the menu shows, so it never shows half drawn;
   // the other way round's picture follows, ready for a turn of the phone
   (function waitPictures(){
@@ -1858,7 +1866,7 @@ const MENU = (() => {
   if (vtog) vtog.addEventListener('click', () => { SETTINGS.set('vib', !SETTINGS.get('vib')); showVib(); HAPTIC.go('hurt'); });
   let subBack = null;   // Settings or Upgrades opened from the pause menu: Back goes back to the game, still paused
   // Controls, Upgrades and Collectibles open from Info (Roy, 16 Dec), so their Back goes to Info; the rest go to the main menu
-  const PARENT = {}; let cur = 'main';   // Roy 24 Dec: every screen opens from the Menu column, so Back always goes to the main menu
+  const PARENT = {}; let cur = 'main', goNext = null;   // Roy 24 Dec: every screen opens from the Menu column, so Back always goes to the main menu
   PARENT.enemies = 'info';   // Roy 26 Dec: Enemies opens from Info, so its Back goes there
   function go(name){
     if (name === 'back') name = subBack ? 'main' : (PARENT[cur] || 'main');
@@ -1866,6 +1874,7 @@ const MENU = (() => {
     if (leaving) return;
     if (name === 'play') return play();
     if (name === 'comic') return COMIC_BOOK.open();
+    if (name === 'controls'){ if (cur === 'info') PARENT.controls = 'info'; else delete PARENT.controls; }
     if (name === 'endless') return endlessOpen() ? pickLevel(7) : undefined;   // Roy 25 Dec: straight into a run from the Menu, once it's open
     for (const s of el.querySelectorAll('.mscr')) s.classList.toggle('on', s.id === (name === 'main' ? 'mmain' : 'm-' + name));
     el.classList.toggle('sub', name !== 'main'); cur = name;
@@ -1929,6 +1938,7 @@ const MENU = (() => {
         pts.push([px * K, py * K]); }
       return { pts }; }
     const list = $('en-list'), tabs = $('en-tabs');
+    if (!DEV && tabs){ const b = tabs.querySelector('[data-et="7"]'); if (b) b.remove(); }   // Roy 31 Dec: no Endless Hordes for players yet
     const ready = T => { try { const fs = (T.walk || []).concat((T.SEQ && T.SEQ.jab) || []); return fs.length && fs.every(f => imgs[T.IMG(f)] && T.F(f)); } catch (_){ return false; } };
     // the pictures this tab's foes need, loaded while the screen is open and let go again when it closes (unless a game is on,
     // which needs them anyway). Only this page's own sheets: another level's foes show their portraits
@@ -2044,7 +2054,7 @@ const MENU = (() => {
   function renderLevels(){
     const g = $('lv-grid'); if (!g) return; lvPick = 0; if (lvStory){ lvStory.hidden = true; if (lvStory.parentElement) lvStory.parentElement.classList.remove('split'); }
     const p = $('lv-pop'); if (p) p.hidden = true;   // the thank-you note never greets you on the way back in
-    g.innerHTML = LEVELS.map(L => '<button class="ltile" type="button" data-lv="' + L.n + '">'
+    g.innerHTML = LEVELS.filter(L => DEV || !L.bonus).map(L => '<button class="ltile' + (L.n === 1 || L.n === 4 || L.n === 7 ? '' : ' lgrey') + '" type="button" data-lv="' + L.n + '"' + (L.n === 1 || L.n === 4 || L.n === 7 ? '' : ' disabled') + '>'
       + (L.pic ? '<img src="' + L.pic + '" alt="" decoding="async">' : '<span class="lq">' + (L.bonus ? '\u221e' : L.n) + '</span>')
       + '<span class="ln">' + (L.bonus ? 'Bonus' : 'Level ' + L.n) + '<small>' + (L.name || 'Full version') + '</small></span>'
       + (lvOpen(L.n) ? '' : '<span class="llock bico" aria-label="Locked" style="' + badgeIco(BADGE_ICO_LOCK, true) + '"></span>') + '</button>').join('');   // Roy 26 Dec: a padlock on the ones she can't play
@@ -2056,7 +2066,7 @@ const MENU = (() => {
   if (lvPop) lvPop.addEventListener('click', e => { e.stopPropagation(); if (e.target === lvPop) lvClose(); });
   if ($('lv-grid')) $('lv-grid').addEventListener('click', e => {
     e.stopPropagation();
-    const t = e.target && e.target.closest ? e.target.closest('.ltile') : null; if (!t) return;
+    const t = e.target && e.target.closest ? e.target.closest('.ltile') : null; if (!t || t.disabled) return;
     const n = +t.dataset.lv;
     if (lvPick !== n){ lvPick = n; for (const b of $('lv-grid').querySelectorAll('.ltile')) b.classList.toggle('pick', b === t); sfx('s_tap', { gap: 0.1, flat: 1 }); showStory(LEVELS.find(L => L.n === n)); return; }
     // the second tap plays it; the full version's levels stay on their story and the note about the demo
@@ -2107,7 +2117,7 @@ const MENU = (() => {
   // Roy 24 Dec: one brass Menu button under the title; a tap drops the rest down under it in a column, another tap folds them away
   const mBtn = document.getElementById('mmenu'), mList = document.getElementById('mlist');
   if (mBtn && mList) mBtn.addEventListener('click', e => { e.stopPropagation(); sfx('s_tap', { gap: 0.1, flat: 1 });
-    const open = mList.hidden; mList.hidden = !open; const eb = document.getElementById('m-endless'); if (eb) eb.hidden = !endlessOpen(); mBtn.setAttribute('aria-expanded', String(open)); mBtn.classList.toggle('open', open); });
+    const open = mList.hidden; mList.hidden = !open; const eb = document.getElementById('m-endless'); if (eb) eb.hidden = !DEV || !endlessOpen(); mBtn.setAttribute('aria-expanded', String(open)); mBtn.classList.toggle('open', open); });
   for (const b of el.querySelectorAll('[data-go]')){
     b.addEventListener('click', e => { e.stopPropagation(); if (b.dataset.go === 'play') sfx('s_whoosh_big', { gap: 0 }); go(b.dataset.go); });
   }
@@ -2119,7 +2129,8 @@ const MENU = (() => {
       if (SFX.ctx || !BLACK.hold()) setTimeout(() => go('play'), 120);
       else { const b = $('blk'), on = e => { e.stopPropagation(); b.removeEventListener('click', on); BLACK.lift(); setTimeout(() => go('play'), 150); }; b.addEventListener('click', on); } } },
     // back from the game: the menu again, and Unleash now picks the run up where it was
-    reopen(f){ onPlay = f; leaving = false; subBack = null; el.hidden = false; go('main'); },
+    reopen(f){ onPlay = f; leaving = false; subBack = null; el.hidden = false; const n = goNext; goNext = null; go('main'); if (n) go(n); },
+    after(n){ goNext = n; },
     // one screen of the menu over the paused game, with Back to the game
     sub(name, back){ subBack = back || (() => {}); leaving = false; el.hidden = false; go(name); },
     get open(){ return !el.hidden; },
@@ -7067,7 +7078,7 @@ function endFight(won){
   // sends the counter back to playthrough 1
   const his = !won && lostToHim() && !ENDLESS;
   retryHim = false;
-  if (won){ lap++; RUN.save({ [LAPK]: lap, won: 1 }); if (LEVEL === 1) RUN.save({ beat1: 1 }); bossLost = 0; BADGE.bossWon(); }   // beat1: the riverside finished once, for good (it opens the countryside)
+  if (won){ lap++; RUN.save({ [LAPK]: lap, won: 1 }); if (LEVEL === 1) RUN.save({ beat1: 1 }); if (LEVEL === 4 && !ENDLESS) RUN.save({ beat4: 1 }); bossLost = 0; BADGE.bossWon(); }   // beat1: the riverside finished once, for good (it opens the countryside)
   if (ENDLESS) bossLost = 0;   // the run is over: three fresh hearts for the next
   else {
     if (!won){ setHaul('bagel', 0); setHaul('tooth', 0); }   // Roy 30 Dec: a win keeps her bagels and teeth, into the next level too (it used to empty them either way)
@@ -7104,7 +7115,7 @@ function winCard(){
   showLap();
   endEl.querySelector('h2').textContent = LEVEL === 4 ? 'Countryside cleared' : 'Streets cleared';
   endEl.querySelector('p').textContent = (LEVEL === 4 ? 'Jimmy\u2019s down.' : 'The Bruiser\u2019s down.') + ' Coins ' + haul.penny + ', bagels ' + haul.bagel + ', teeth ' + haul.tooth + '. Go again for playthrough ' + (lap + 1) + ': more foes a wave, quicker and harder, a tougher boss, and bigger drops.' + (LEVEL === 4 ? '' : ' Or carry on to the countryside.');
-  const ec = document.getElementById('end-coffee'); if (ec){ ec.hidden = LEVEL !== 4 || ENDLESS; const ea = document.getElementById('end-coffee-a'); if (ea) ea.href = COFFEE_URL; }   // Roy 26 Dec: after Jimmy, when she's happiest
+  const ec = document.getElementById('end-coffee'); if (ec){ ec.hidden = LEVEL !== 4 || ENDLESS; }   // Roy 26 Dec: after Jimmy, when she's happiest
   againBtn.hidden = false; nextBtn.hidden = false; nextBtn.disabled = LEVEL === 4; nextBtn.textContent = LEVEL === 4 ? 'Level 5 soon' : 'Next level';
   endEl.classList.toggle('oncomic', !!COMIC.closeLast);   // over the win comic's last picture when it's still up
   endEl.hidden = false;
@@ -7462,6 +7473,7 @@ function nextLevel(){
 }
 if (nextBtn) nextBtn.addEventListener('click', e => { e.stopPropagation(); nextLevel(); });
 document.getElementById('again').addEventListener('click', e => { e.stopPropagation(); again(); });
+{ const ea = document.getElementById('end-coffee-a'); if (ea){ ea.removeAttribute('target'); ea.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); MENU.after('info'); toMenu(); }); } }   // Roy 31 Dec: the coffee line opens the Info screen
 const toMenuBtn = document.getElementById('tomenu');
 if (toMenuBtn) toMenuBtn.addEventListener('click', e => { e.stopPropagation(); toMenu(); });
 // ---- the pause button and its drop-down: Resume, Settings, Upgrades, Main menu, and the sound on and off.

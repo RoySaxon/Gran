@@ -1,0 +1,30 @@
+/* added by the game (tools/sync-comic.py): the comic's own chapter menu, opened from the game (Roy 31 Dec) */
+body.gm #cover{display:none}
+body.gm.gcover #cover{display:block}
+body.gm.gcover #snd,body.gm.gcover #how{display:none!important}
+#gmenu{position:fixed;inset:0;z-index:25;display:none;overflow:auto;touch-action:pan-y;background:radial-gradient(ellipse at 50% 30%,#2a1a14,#0b0a0d 75%);
+  padding:calc(var(--st) + 62px) calc(var(--sr) + 14px) calc(var(--sb) + 24px) calc(var(--sl) + 14px)}
+#gmenu.on{display:block}
+#gmenu .gtop{position:absolute;left:0;right:0;top:calc(var(--st) + 10px);height:44px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#gmenu h2{margin:0;font:400 30px Bangers,Impact,sans-serif;letter-spacing:2px;color:var(--red);text-shadow:2px 2px 0 #000}
+#ginfo{position:absolute;right:calc(var(--sr) + 12px);top:0;pointer-events:auto;width:44px;height:44px;border-radius:50%;border:3px solid #f4ede0;background:#d8262c;color:#fff;font:400 26px/1 Bangers,Impact,sans-serif;cursor:pointer}
+#gmenu .gsec{max-width:560px;margin:18px auto 8px;font:400 18px Bangers,Impact,sans-serif;letter-spacing:2px;color:#bba}
+#gmenu ul{list-style:none;margin:0 auto;padding:0;max-width:560px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#gmenu li button{position:relative;width:100%;aspect-ratio:2/3;border:3px solid #f4ede0;border-radius:4px;box-shadow:0 0 0 2px #000,0 8px 20px #0009;background:#3a2a22 center/cover no-repeat;color:#fff;padding:0;overflow:hidden;cursor:pointer;font:inherit;text-align:left}
+#gmenu li button .gt{position:absolute;left:0;right:0;bottom:0;padding:26px 8px 8px;background:linear-gradient(transparent,#000d 45%)}
+#gmenu li button .gn{display:block;font:400 21px/1.05 Bangers,Impact,sans-serif;letter-spacing:1px}
+#gmenu li button .gs{display:block;margin-top:3px;font:700 12px/1.2 "Comic Neue",system-ui,sans-serif;color:#ddd}
+#gmenu li button .gk{position:absolute;left:8px;top:6px;font:400 15px Bangers,Impact,sans-serif;letter-spacing:1px;color:#ffe45c;text-shadow:1px 1px 0 #000}
+#gmenu li button.lock{filter:grayscale(1) brightness(.55);border-color:#888}
+#gmenu li button.lock .gk::after{content:" \1F512"}
+#gmenu li button.soon{filter:brightness(.7)}
+#gsay,#gabout{position:fixed;inset:0;z-index:27;display:none;place-items:center;background:#000a;padding:20px}
+#gsay.on,#gabout.on{display:grid}
+#gsay .bub{max-width:min(86vw,420px);background:#fff;color:#14090a;border:3px solid #14090a;border-radius:22px;padding:16px 20px 18px;box-shadow:5px 5px 0 #14090a;font:700 19px/1.3 "Comic Neue",system-ui,sans-serif}
+#gsay .who{display:block;margin-bottom:6px;font:400 24px Bangers,Impact,sans-serif;letter-spacing:1px;color:#d8262c}
+#gabout .pan{max-width:min(92vw,520px);max-height:80vh;overflow:auto;touch-action:pan-y;background:#ffe45c;color:#14090a;border:3px solid #14090a;box-shadow:5px 5px 0 #14090a;padding:16px 18px;font:700 16px/1.4 "Comic Neue",system-ui,sans-serif}
+#gabout h3{margin:0 0 8px;font:400 26px Bangers,Impact,sans-serif;letter-spacing:1px;color:#d8262c}
+#gabout h4{margin:14px 0 4px;font:400 20px Bangers,Impact,sans-serif;letter-spacing:1px}
+#gabout p{margin:0 0 8px}
+#gabout .touch{display:block}
+#gabout button,#gsay button{margin-top:10px;padding:8px 18px;border-radius:999px;border:3px solid #14090a;background:#d8262c;color:#fff;font:400 20px Bangers,Impact,sans-serif;letter-spacing:1px;cursor:pointer}

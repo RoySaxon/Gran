@@ -103,6 +103,7 @@ body:not(.started) #reader,body:not(.started) #ctl,body:not(.started) #cbar{visi
 @media (pointer:coarse) and (orientation:landscape) and (max-height:600px){body:not(.viewing) #turn{display:grid}}
 @media (prefers-reduced-motion:reduce){#page,#page.zt,#card,#how,#vhint,#vbox,#chap,#cbar i{transition:none}}
 </style>
+<link rel="stylesheet" href="game.css">
 </head>
 <body>
 <div id="reader">
@@ -240,6 +241,7 @@ function afterTurn(n,noCard){
   if(cardAt(n,noCard))titleCard(chapterOf(n),prep,go);else{prep();go()}
 }
 function goPage(n,noCard){
+  if(window.GAME_GATE&&!window.GAME_GATE(n))return;
   if(n<0||n>=C.pages.length||turning||inCard)return;
   turning=true;closeView(true);resetZoom();
   if(reduce||!started){afterTurn(n,noCard);return}
@@ -428,5 +430,6 @@ document.addEventListener('visibilitychange',()=>{last=performance.now()});
 fitPage();
 }
 </script>
+<script src="game.js"></script>
 </body>
 </html>
