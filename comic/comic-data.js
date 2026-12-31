@@ -123,6 +123,16 @@ window.COMIC = {
         { img: "img/p11-3.jpg", box: [50.635, 36.361, 47.168, 24.674], wide: false, video: "", overlay: "" },
         { img: "img/p11-4.jpg", box: [2.197, 61.882, 95.605, 36.654], wide: true, video: "", overlay: "" },
     ]},
+    { img: "img/page12.jpg", read: 72, panels: [  // page 12
+        { img: "img/p12-1.jpg", box: [2.197, 1.465, 47.168, 37.695], wide: false, video: "", overlay: "" },
+        { img: "img/p12-2.jpg", box: [50.635, 1.465, 47.168, 9.961], wide: true, video: "", overlay: "" },
+        { img: "img/p12-3.jpg", box: [50.635, 12.272, 47.168, 9.961], wide: true, video: "", overlay: "" },
+        { img: "img/p12-4.jpg", box: [50.635, 23.079, 47.168, 16.081], wide: true, video: "", overlay: "" },
+        { img: "img/p12-5.jpg", box: [2.197, 40.007, 47.168, 28.841], wide: false, video: "", overlay: "" },
+        { img: "img/p12-6.jpg", box: [50.635, 40.007, 47.168, 28.841], wide: false, video: "", overlay: "" },
+        { img: "img/p12-7.jpg", box: [2.197, 69.694, 47.168, 28.841], wide: false, video: "", overlay: "" },
+        { img: "img/p12-8.jpg", box: [50.635, 69.694, 47.168, 28.841], wide: false, video: "", overlay: "" },
+    ]},
   ]
 };
 
@@ -132,4 +142,4 @@ window.COMIC.pages.push({ img: "img/end.jpg", read: 8, panels: [] });
 window.COMIC.chapters = [{"title": "Chapter One", "name": "Moscow", "from": 1, "unlock": "free", "thumb": "img/thumb01.jpg"}, {"title": "Chapter Two", "name": "Retirement Plan", "from": 5, "unlock": "free", "thumb": "img/thumb05.jpg"}, {"title": "Chapter Three", "name": "A Quiet Life", "from": 10, "unlock": "free", "thumb": "img/thumb10.jpg"}, {"title": "Chapter Four", "name": "Thirty-Two Years On", "from": 17, "unlock": "free", "thumb": ""}, {"title": "Chapter Five", "name": "Riverside", "from": 20, "unlock": "riverside", "thumb": "", "level": "the Riverside", "boss": "Sergei", "line": "You want my side of it, babushka? Get past me on the Riverside first."}, {"title": "Chapter Six", "name": "The Tube", "from": 21, "unlock": "tube", "thumb": "", "level": "The Tube", "boss": "Blind Pete", "line": "Can’t see you, but I can hear you coming. Beat me down the Tube, then we’ll talk."}, {"title": "Chapter Seven", "name": "King's Cross", "from": 22, "unlock": "kingscross", "thumb": "", "level": "King’s Cross", "boss": "Skinny Tom", "line": "Clear King’s Cross first. Then I might tell you. Might."}, {"title": "Chapter Eight", "name": "Countryside", "from": 23, "unlock": "countryside", "thumb": "", "level": "the Countryside", "boss": "Jimmy Le’ Dimwuit", "line": "Oi! You no read this before you beat Jimmy in Countryside. Is rule."}, {"title": "Chapter Nine", "name": "Stonehenge", "from": 25, "unlock": "stonehenge", "thumb": "", "level": "Stonehenge", "boss": "Lubatiov", "line": "Stonehenge first, Irina. Then you may read how it ends for you."}, {"title": "Chapter Ten", "name": "MI6", "from": 28, "unlock": "mi6", "thumb": "", "level": "MI6", "boss": "The MI6 boss", "line": "Classified. Clear MI6 and you’ll have the clearance."}];
 window.COMIC.tracks = [{"from": "1", "file": "music/ch1.mp3"}, {"from": "5", "file": "music/ch2.mp3"}, {"from": "10", "file": "music/ch3.mp3"}, {"from": "17", "file": "music/ch4.mp3"}, {"from": "20", "file": ""}, {"from": "21", "file": ""}, {"from": "22", "file": ""}, {"from": "23", "file": ""}, {"from": "25", "file": ""}, {"from": "28", "file": ""}];
 window.COMIC.totalPages = 31;
-window.COMIC.game = { real: 11, about: "This is Irina’s story in comic form. The first four chapters are free and tell her life before the game: Moscow, her escape and the quiet years in England. After that there is one chapter for each level, telling the fight from Irina’s side, and it unlocks when you finish that level. Locked chapters are greyed out. Tap one to see who stands in your way." };
+window.COMIC.game = { real: 12, about: "This is Irina’s story in comic form. The first four chapters are free and tell her life before the game: Moscow, her escape and the quiet years in England. After that there is one chapter for each level, telling the fight from Irina’s side, and it unlocks when you finish that level. Locked chapters are greyed out. Tap one to see who stands in your way." };
